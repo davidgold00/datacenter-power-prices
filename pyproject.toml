@@ -1,0 +1,55 @@
+[project]
+name = "datacenter-power-prices"
+version = "0.1.0"
+description = "Causal estimate of the effect of data-center load on U.S. regional electricity prices"
+readme = "README.md"
+requires-python = ">=3.11,<3.12"
+
+dependencies = [
+    # --- core data ---
+    "pandas>=2.2,<3",
+    "numpy>=1.26,<2.2",
+    "pyarrow>=16.0",
+    "pyyaml>=6.0",
+    "python-dotenv>=1.0",
+    "requests>=2.32",
+    "tenacity>=9.0",            # retry/backoff on API pulls
+    # --- estimation ---
+    "scikit-learn>=1.5,<1.6",   # econml pins <1.6
+    "lightgbm>=4.5",
+    "doubleml>=0.9",            # DoubleMLPLR: headline orthogonal estimate
+    "econml>=0.15",             # LinearDML, CausalForestDML, dose-response
+    "pyfixest>=0.25",           # Sun & Abraham event study, fast FE regressions
+    "pysyncon>=1.4",            # Synthetic Control + Synthetic DiD
+    "statsmodels>=0.14",
+    "scipy>=1.13",
+    # --- output ---
+    "matplotlib>=3.9",
+    "tabulate>=0.9",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.3",
+    "pytest-xdist>=3.6",
+    "ruff>=0.7",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q --strict-markers"
+markers = [
+    "slow: estimator-recovery tests that fit ML nuisances (deselect with '-m \"not slow\"')",
+    "network: requires live API access",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"

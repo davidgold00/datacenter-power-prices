@@ -1,0 +1,225 @@
+# =====================================================================
+# Single source of truth for the study. No magic numbers live in code.
+# =====================================================================
+
+seed: 20260721
+
+paths:
+  raw: data/raw
+  processed: data/processed
+  tables: results/tables
+  figures: results/figures
+  reports: reports
+
+# ---------------------------------------------------------------------
+# Panel coverage  (confirmed with user 2026-07-21)
+# ---------------------------------------------------------------------
+panel:
+  start: "2015-01"
+  end: "2026-06"
+  freq: "MS"                 # month-start; hourly panel built separately
+  unit_col: "zone"
+  time_col: "month"
+
+markets:
+  # Treated/analysis panel: PJM zones. Dominion = "Data Center Alley".
+  primary_iso: "PJM"
+  pjm_zones:
+    - DOM          # Dominion  -- treated unit for synthetic control
+    - AEP
+    - APS
+    - ATSI
+    - BGE
+    - COMED
+    - DAY
+    - DEOK
+    - DPL
+    - DUQ
+    - EKPC
+    - JCPL
+    - METED
+    - PECO
+    - PENELEC
+    - PEPCO
+    - PPL
+    - PSEG
+    - RECO
+  # Non-PJM balancing authorities: controls + synthetic-control donor pool.
+  # Chosen for minimal data-center growth over the sample.
+  donor_bas:
+    - MISO
+    - SWPP        # SPP
+    - SOCO        # Southern Company
+    - TVA
+    - DUK         # Duke Carolinas
+    - CPLE        # Duke Progress East
+    - FPL
+    - ISNE        # ISO New England
+    - NYIS        # NYISO
+    - TEC
+    - SC
+    - LGEE
+
+# ---------------------------------------------------------------------
+# Treatment definition
+# ---------------------------------------------------------------------
+treatment:
+  continuous_col: "dc_load_gw"
+  # Two constructions, both built; (b) is primary, (a) is the sensitivity.
+  variants:
+    request_based:   "dc_load_gw_request"     # conservative: queue request date
+    energized_based: "dc_load_gw_energized"   # primary: in-service date
+  primary_variant: "energized_based"
+  # Staggered-DiD binarization: zone is treated the first month cumulative
+  # DC load exceeds baseline by this many GW.
+  threshold_gw: 1.0
+  threshold_sensitivities: [0.5, 2.0]
+  lags_months: [0, 3, 6, 12]    # lag treatment as a reverse-causality sensitivity
+
+# ---------------------------------------------------------------------
+# Outcomes (pipeline runs for each)
+# ---------------------------------------------------------------------
+outcomes:
+  retail:
+    col: "retail_price_usd_mwh"
+    label: "Residential retail price ($/MWh)"
+    source: "EIA-861M"
+    headline: true
+  wholesale:
+    col: "lmp_usd_mwh"
+    label: "Day-ahead LMP ($/MWh)"
+    source: "PJM Data Miner 2"
+    headline: false
+  capacity:
+    col: "capacity_price_usd_mwday"
+    label: "Capacity clearing price ($/MW-day)"
+    source: "PJM BRA"
+    headline: false
+
+# ---------------------------------------------------------------------
+# Confounders X  (see docs/data_dictionary.md)
+# ---------------------------------------------------------------------
+confounders:
+  blocks:                       # used by the coefficient-stability table
+    none: []
+    fuel:
+      - henry_hub_usd_mmbtu
+    weather:
+      - cooling_degree_days
+      - heating_degree_days
+    demand:
+      - total_system_load_mwh
+    supply:
+      - gas_share
+      - coal_share
+      - renewable_share
+      - reserve_margin
+  calendar:
+    - month_of_year
+    - year
+
+# ---------------------------------------------------------------------
+# Estimators
+# ---------------------------------------------------------------------
+estimation:
+  cluster_col: "zone"
+  n_folds: 5                    # cross-fitting folds
+  n_rep: 1                      # DML repetitions
+  alpha: 0.05                   # -> 95% CI
+
+  learner:
+    kind: "lightgbm"            # fallback: "random_forest"
+    lightgbm:
+      n_estimators: 1000
+      learning_rate: 0.02
+      num_leaves: 8
+      min_child_samples: 20
+      subsample: 0.8
+      colsample_bytree: 0.8
+      verbose: -1
+    random_forest:
+      n_estimators: 500
+      min_samples_leaf: 5
+
+  causal_forest:
+    n_estimators: 1000
+    min_samples_leaf: 10
+    max_depth: null
+
+  dose_response:
+    grid_points: 25
+    spline_degree: 3
+    n_knots: 4
+
+  event_study:
+    leads: 12                   # pre-treatment periods to plot/test
+    lags: 24                    # post-treatment periods
+    reference_period: -1
+
+  synthetic_control:
+    treated_unit: "DOM"
+    treatment_period: null      # null -> inferred from threshold crossing
+    placebo_inference: true     # RMSPE-ratio permutation across donors
+
+# ---------------------------------------------------------------------
+# Phase 1: synthetic-data validation (run BEFORE touching real data)
+# ---------------------------------------------------------------------
+synthetic_validation:
+  n_units: 40
+  n_periods: 72
+  true_theta: 4.0               # $/MWh per GW -- the effect we must recover
+  confounding_strength: 3.0     # how hard gas/weather push both D and Y
+  selection_strength: -2.0      # siting selection: DCs go where price is LOW
+  unit_fe_sd: 8.0
+  time_fe_sd: 5.0
+  noise_sd: 3.0
+  n_treated: 12
+  first_treat_range: [24, 60]   # staggered adoption window
+  tolerance_bias: 0.5           # |theta_hat - theta*| must be under this ($/MWh)
+  synth_min_pre_periods: 18
+  synth_min_post_periods: 10
+  synth_outcome_predictors: 10
+  synth_optimizer_maxiter: 350
+
+# ---------------------------------------------------------------------
+# External validation (§7) -- Monitoring Analytics published attribution
+# ---------------------------------------------------------------------
+external_validation:
+  source: "Monitoring Analytics / PJM Independent Market Monitor"
+  cumulative_cost_billion_usd: 29.4      # across four capacity auctions
+  latest_auction_cost_billion_usd: 6.3
+  pjm_annual_load_twh: 800               # approx; refreshed from EIA-930 at runtime
+  acceptable_ratio_range: [0.33, 3.0]    # order-of-magnitude agreement bar
+
+# ---------------------------------------------------------------------
+# Data sources
+# ---------------------------------------------------------------------
+sources:
+  eia:
+    base_url: "https://api.eia.gov/v2"
+    api_key_env: "EIA_API_KEY"
+    routes:
+      retail_sales: "electricity/retail-sales/data"
+      rto_region: "electricity/rto/region-data/data"
+      rto_fuel: "electricity/rto/fuel-type-data/data"
+      henry_hub: "natural-gas/pri/fut/data"
+    max_rows_per_call: 5000
+  pjm:
+    base_url: "https://api.pjm.com/api/v1"
+    api_key_env: "PJM_API_KEY"
+    feeds:
+      da_lmp: "da_hrl_lmps"
+      capacity: "rpm_bra_results"
+  noaa:
+    base_url: "https://www.ncei.noaa.gov/cdo-web/api/v2"
+    token_env: "NOAA_TOKEN"
+    dataset: "GSOM"
+  lbnl:
+    # "Queued Up" interconnection queue -- manual CSV download, cached.
+    url: "https://emp.lbl.gov/queues"
+    local_file: "data/raw/lbnl/queues_latest.csv"
+
+http:
+  timeout_s: 60
+  max_retries: 5
+  backoff_factor: 2.0
