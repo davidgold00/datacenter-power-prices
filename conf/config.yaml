@@ -26,6 +26,7 @@ markets:
   primary_iso: "PJM"
   pjm_zones:
     - DOM          # Dominion  -- treated unit for synthetic control
+    - AECO
     - AEP
     - APS
     - ATSI
@@ -223,3 +224,354 @@ http:
   timeout_s: 60
   max_retries: 5
   backoff_factor: 2.0
+
+# =====================================================================
+# PHASE 2: DATA INGESTION
+# Every endpoint, facet, window, and threshold used by src/data/ lives
+# here. Ingestion code contains no magic strings.
+# =====================================================================
+data:
+  log_file: "logs/ingest.log"
+  reference_dir: "data/reference"
+
+  # Study window. `end` is the last full month targeted; sources that lag
+  # (EIA-861M runs ~2 months behind) report their true max in the coverage table.
+  window:
+    start: "2015-01"
+    end: "2026-06"
+
+  cache:
+    raw_format: "parquet"          # small/reference pulls fall back to csv
+    manifest_suffix: ".manifest.json"
+
+  http:
+    timeout_s: 60
+    max_attempts: 5
+    backoff_multiplier: 2.0
+    backoff_initial_s: 2.0
+    backoff_max_s: 60.0
+    retry_status: [408, 425, 429, 500, 502, 503, 504]
+    user_agent: "datacenter-power-prices/0.1 (research; +https://github.com/davidgold00)"
+
+  # Jurisdictions spanned by any PJM analysis zone or synthetic-control donor
+  # balancing authority. Derived from the crosswalk; listed explicitly so that
+  # EIA facet pulls are reproducible without first building the crosswalk.
+  states: [AL, AR, CO, CT, DC, DE, FL, GA, IA, IL, IN, KS, KY, LA, MA, MD, ME,
+           MI, MN, MO, MS, MT, NC, ND, NE, NH, NJ, NM, NY, OH, OK, PA, RI, SC,
+           SD, TN, TX, VA, VT, WI, WV, WY]
+
+  # Minimum acceptable coverage. src/report/coverage.py flags any source below.
+  coverage:
+    min_months: 120                # >= 10 years of the 138-month window
+    max_pct_missing: 5.0           # on each source's key value column
+    min_pjm_zones: 20
+
+  # -------------------------------------------------------------------
+  # Zone crosswalk (data/reference/zone_crosswalk.csv)
+  # -------------------------------------------------------------------
+  crosswalk:
+    output: "data/reference/zone_crosswalk.csv"
+    raw_dir: "data/raw/crosswalk"
+
+    # EIA-861 vintage. 2023 is the newest year in which FirstEnergy's four
+    # Pennsylvania operating companies (Met-Ed, Penelec, Penn Power, West Penn)
+    # still report separately; they merged into one EIA utility in 2024, which
+    # would collapse the METED/PENELEC/ATSI/APS zone boundaries.
+    eia861:
+      vintage: 2023
+      archive_url: "https://www.eia.gov/electricity/data/eia861/archive/zip/f861{year}.zip"
+      current_url: "https://www.eia.gov/electricity/data/eia861/zip/f861{year}.zip"
+      service_territory_file: "Service_Territory_{year}.xlsx"
+      service_territory_sheet: "Counties_States"
+      sales_file: "Sales_Ult_Cust_{year}.xlsx"
+      sales_sheet: "States"
+
+    # County population supplies the pop_weight numerator.
+    census:
+      url: "https://www2.census.gov/programs-surveys/popest/datasets/2020-2024/counties/totals/co-est2024-alldata.csv"
+      pop_col: "POPESTIMATE2024"
+      # The 2020-2024 vintage replaced Connecticut's counties with planning
+      # regions; EIA-861 still reports the legacy counties. Unmatched county
+      # keys fall back to this vintage, and the fallback is recorded per row.
+      fallback_url: "https://www2.census.gov/programs-surveys/popest/datasets/2010-2020/counties/totals/co-est2020.csv"
+      fallback_pop_col: "POPESTIMATE2020"
+
+    # Which basis fills `pop_weight`. Both are always computed and written.
+    #   residential_customers -- EIA-861 residential customers by utility x state.
+    #     Exact per state, so it does not inherit the whole-county over-counting
+    #     below. Primary.
+    #   county_population -- Census population of the counties the zone's
+    #     utilities serve. Whole-county granularity inflates states where a
+    #     utility serves only part of each county (e.g. Dominion in NC).
+    primary_weight_basis: "residential_customers"
+    # Wires-utility service types. Competitive suppliers report "Energy" and are
+    # excluded; Bundled (default service) and Delivery (shopping customers) are
+    # disjoint sets that together give total connected customers.
+    retail_service_types: ["Bundled", "Delivery"]
+
+    # Documented name reconciliations. Left = EIA-861 county, right = Census.
+    county_exceptions:
+      VA:
+        "bedford city": "bedford"      # reverted to town status in 2013
+
+    # PJM transmission zone -> incumbent wires utilities (EIA utility numbers).
+    # Competitive retail suppliers are deliberately excluded: they report
+    # customers in PJM states but own no service territory, so including them
+    # would double-count population. eia_subba is the EIA-930 PJM sub-region
+    # code and is verified against live metadata by src/data/eia.py.
+    pjm_zone_utilities:
+      AECO:    {name: "Atlantic City Electric",             eia_subba: "AE",   utilities: [963]}
+      AEP:     {name: "American Electric Power",            eia_subba: "AEP",  utilities: [733, 14006, 9324, 22053, 20521, 10331]}
+      APS:     {name: "Allegheny Power Systems",            eia_subba: "AP",   utilities: [20387, 15263, 12796]}
+      ATSI:    {name: "American Transmission Systems Inc",  eia_subba: "ATSI", utilities: [13998, 3755, 18997, 14716]}
+      BGE:     {name: "Baltimore Gas & Electric",           eia_subba: "BC",   utilities: [1167]}
+      COMED:   {name: "Commonwealth Edison",                eia_subba: "CE",   utilities: [4110]}
+      DAY:     {name: "Dayton Power & Light",               eia_subba: "DAY",  utilities: [4922]}
+      DEOK:    {name: "Duke Energy Ohio/Kentucky",          eia_subba: "DEOK", utilities: [3542, 19446]}
+      DOM:     {name: "Dominion (Virginia Electric Power)", eia_subba: "DOM",  utilities: [19876]}
+      DPL:     {name: "Delmarva Power & Light",             eia_subba: "DPL",  utilities: [5027]}
+      DUQ:     {name: "Duquesne Light",                     eia_subba: "DUQ",  utilities: [5487]}
+      EKPC:    {name: "East Kentucky Power Cooperative",    eia_subba: "EKPC", utilities: []}
+      JCPL:    {name: "Jersey Central Power & Light",       eia_subba: "JC",   utilities: [9726]}
+      METED:   {name: "Metropolitan Edison",                eia_subba: "ME",   utilities: [12390]}
+      PECO:    {name: "PECO Energy",                        eia_subba: "PE",   utilities: [14940]}
+      PENELEC: {name: "Pennsylvania Electric",              eia_subba: "PN",   utilities: [14711]}
+      PEPCO:   {name: "Potomac Electric Power",             eia_subba: "PEP",  utilities: [15270]}
+      PPL:     {name: "PPL Electric Utilities",             eia_subba: "PL",   utilities: [14715]}
+      PSEG:    {name: "Public Service Electric & Gas",      eia_subba: "PS",   utilities: [15477]}
+      RECO:    {name: "Rockland Electric",                  eia_subba: "RECO", utilities: [16213]}
+
+    # EKPC is a generation & transmission cooperative with no retail territory
+    # of its own. Its footprint is resolved as the Kentucky distribution
+    # cooperatives that report BA Code = PJM -- exactly its 16 member systems.
+    derived_members:
+      EKPC:
+        ba_code: "PJM"
+        state: "KY"
+        ownership: "Cooperative"
+
+    # Donor balancing authorities are resolved from EIA-861 BA Code directly.
+    # Every donor is outside PJM and chosen for minimal data-center growth.
+    donor_source: "eia861_ba_code"
+
+  # -------------------------------------------------------------------
+  # EIA Open Data API v2
+  # -------------------------------------------------------------------
+  eia:
+    base_url: "https://api.eia.gov/v2"
+    api_key_env: "EIA_API_KEY"
+    signup_url: "https://www.eia.gov/opendata/register.php"
+    raw_dir: "data/raw/eia"
+    max_rows_per_call: 5000
+    min_interval_s: 0.2            # polite ~5 req/s
+    tables:
+      retail_sales:
+        route: "electricity/retail-sales"
+        frequency: "monthly"
+        data: [price, sales, revenue, customers]
+        facets:
+          sectorid: [RES, COM, IND, ALL]
+        facet_from_states: "stateid"
+        key_columns: [period, stateid, sectorid]
+        value_column: "price"
+        units_note: "cents/kWh -> $/MWh via x10"
+      henry_hub:
+        route: "natural-gas/pri/fut"
+        frequency: "daily"
+        data: [value]
+        facets:
+          series: ["RNGWHHD"]      # verified against live metadata before pulling
+          process: []
+        key_columns: [period, series]
+        value_column: "value"
+      rto_region:
+        route: "electricity/rto/region-data"
+        frequency: "hourly"
+        # EIA-930 begins 2019-07-01 in practice (route metadata reports
+        # 2019-01-01). Confirmed live 2026-07-28. Chunks before this are skipped
+        # rather than fetched-and-discarded; the gap is a coverage flag.
+        available_from: "2019-01"
+        data: [value]
+        facets:
+          type: [D, NG, TI, DF]
+        facet_from_bas: "respondent"
+        chunk_by: "year"           # one cached chunk per respondent-year
+        key_columns: [period, respondent, type]
+        value_column: "value"
+      rto_fuel:
+        route: "electricity/rto/fuel-type-data"
+        frequency: "hourly"
+        # EIA-930 begins 2019-07-01 in practice (route metadata reports
+        # 2019-01-01). Confirmed live 2026-07-28. Chunks before this are skipped
+        # rather than fetched-and-discarded; the gap is a coverage flag.
+        available_from: "2019-01"
+        data: [value]
+        facets:
+          fueltype: [COL, NG, NUC, WND, SUN, WAT, OIL, OTH]
+        facet_from_bas: "respondent"
+        chunk_by: "year"
+        key_columns: [period, respondent, fueltype]
+        value_column: "value"
+      steo_degree_days:
+        route: "steo"
+        frequency: "monthly"
+        data: [value]
+        # STEO degree-day series are ZW{HD,CD}_<division>. Series ids are built
+        # from these codes and then intersected with the live facet list, so a
+        # renamed or retired series is reported rather than silently dropped.
+        # The _10YR (prior 10-year average) and _PCT variants are deliberately
+        # excluded: they are reference averages, not observed degree days.
+        series_prefixes: ["ZWHD", "ZWCD"]
+        division_codes:
+          NEC: 1     # New England
+          MAC: 2     # Middle Atlantic
+          ENC: 3     # East North Central
+          WNC: 4     # West North Central
+          SAC: 5     # South Atlantic
+          ESC: 6     # East South Central
+          WSC: 7     # West South Central
+          MTN: 8     # Mountain
+          PAC: 9     # Pacific
+        key_columns: [period, seriesId]
+        value_column: "value"
+
+  # -------------------------------------------------------------------
+  # PJM Data Miner 2
+  # -------------------------------------------------------------------
+  pjm:
+    base_url: "https://api.pjm.com/api/v1"
+    api_key_env: "PJM_API_KEY"
+    api_key_header: "Ocp-Apim-Subscription-Key"
+    signup_url: "https://apiportal.pjm.com/signup/"
+    raw_dir: "data/raw/pjm"
+    max_rows_per_call: 50000
+    min_interval_s: 1.0            # DM2 throttles per key
+    feeds:
+      da_lmp:
+        feed: "da_hrl_lmps"
+        row_filter: {type: "ZONE"}
+        date_field: "datetime_beginning_ept"
+        fields: [datetime_beginning_ept, pnode_id, pnode_name, zone, type,
+                 total_lmp_da, congestion_price_da, marginal_loss_price_da]
+        chunk_by: "year"
+        key_columns: [datetime_beginning_ept, pnode_name]
+        value_column: "total_lmp_da"
+    # RPM Base Residual Auction results are published as files, not a DM2 feed.
+    capacity:
+      mode: "published_files"
+      reference_csv: "data/reference/pjm_bra_results.csv"
+      source_page: "https://www.pjm.com/markets-and-operations/rpm"
+      value_column: "capacity_price_usd_mwday"
+
+  # -------------------------------------------------------------------
+  # NOAA Climate Data Online -- FALLBACK weather only (see docs)
+  # -------------------------------------------------------------------
+  noaa:
+    base_url: "https://www.ncei.noaa.gov/cdo-web/api/v2"
+    token_env: "NOAA_TOKEN"
+    token_header: "token"
+    signup_url: "https://www.ncei.noaa.gov/cdo-web/token"
+    raw_dir: "data/raw/noaa"
+    dataset_id: "GSOM"
+    datatype_ids: [CLDD, HTDD]
+    location_prefix: "FIPS:"
+    max_rows_per_call: 1000
+    min_interval_s: 0.25           # hard limit: 5 req/s, 10k/day
+    daily_request_cap: 9000
+    enabled_only_if_eia_degree_days_insufficient: true
+
+  # -------------------------------------------------------------------
+  # Treatment intensity
+  # -------------------------------------------------------------------
+  treatment_data:
+    raw_dir: "data/raw/treatment"
+    lbnl:
+      page_url: "https://emp.lbl.gov/queues"
+      local_file: "data/raw/treatment/lbnl_queues_latest.xlsx"
+      # Known-good static file URLs, tried in order. emp.lbl.gov serves files
+      # under /sites/default/files/ even though it 403s automated page requests,
+      # so an exact URL here automates what is otherwise a manual download.
+      file_urls: []
+      manual_download_note: >
+        emp.lbl.gov blocks automated requests. If the fetch 403s, download the
+        latest "Queued Up" data file by hand to local_file; the manifest records
+        the edition and retrieval date.
+    # PJM Table B-9b large-load (data-center) adjustments, by zone x month.
+    # IMPORTANT: this is PJM's FORWARD FORECAST, not realized history. The
+    # current vintage begins in its own forecast year, so it does not cover the
+    # 2015-2025 panel. It is the causally relevant load measure for the CAPACITY
+    # outcome (auctions clear against forecast load), and forward context for the
+    # others -- it is not a realized-load treatment series.
+    pjm_large_load:
+      raw_dir: "data/raw/treatment/pjm_forecast"
+      page_url: "https://www.pjm.com/planning/resource-adequacy-planning/load-forecast-dev-process"
+      vintage: 2026
+      monthly_url: "https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/total-monthly-load-adjustments.xlsx"
+      monthly_sheet: "Monthly Total Large Load Adjust"
+      breakdown_url: "https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/total-load-adjustments-breakdown.xlsx"
+      breakdown_sheet: "Total LargeLoad Breakdown"
+      # Prior vintages, kept so forecast revisions can be differenced in Phase 3.
+      prior_vintage_url: "https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/{year}-load-report-data.xlsx"
+      prior_vintages: [2023, 2024, 2025, 2026]
+      output: "data/reference/pjm_large_load_forecast.csv"
+      zone_aliases:
+        AE: AECO
+        DAYTON: DAY
+        DQE: DUQ
+        DUKE: DEOK
+        PENLC: PENELEC
+        PL: PPL
+        PS: PSEG
+        VEPCO: DOM
+      exclude_zones: [UGI]
+    events_csv: "data/reference/dc_load_events.csv"
+    required_event_columns: [zone, event_date, mw, status, project_name, source_url, source_note]
+    statuses:
+      requested: ["queued", "requested", "announced", "under_construction"]
+      energized: ["energized", "operational", "in_service"]
+
+  # -------------------------------------------------------------------
+  # Independent Market Monitor validation figures (curated, one-time)
+  # -------------------------------------------------------------------
+  imm:
+    reference_csv: "data/reference/imm_attribution.csv"
+    required_columns: [metric, value_usd, period, source_document, source_url, page]
+
+# ---------------------------------------------------------------------
+# PJM Base Residual Auction parsing (appended by Phase 2.3)
+# ---------------------------------------------------------------------
+pjm_bra:
+  raw_dir: "data/raw/pjm/bra"
+  # Published result workbooks. Path templates differ by vintage; each is tried
+  # in order and the first that returns a real workbook wins.
+  url_templates:
+    - "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/{dy}/{dy}-base-residual-auction-results.xlsx"
+    - "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/{dy}/{dy}-bra-results.xlsx"
+    - "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/{dy}-base-residual-auction-results.xlsx"
+    - "https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/{dy}-base-residual-auction-results-xls.xls"
+  # Delivery years to attempt. PJM delivery years run June 1 - May 31.
+  # The full span the panel window implies. Years PJM no longer publishes at a
+  # resolvable URL are reported as gaps in data_coverage.md, not quietly dropped.
+  delivery_years: ["2015-2016", "2016-2017", "2017-2018", "2018-2019", "2019-2020",
+                   "2020-2021", "2021-2022", "2022-2023", "2023-2024", "2024-2025",
+                   "2025-2026", "2026-2027", "2027-2028", "2028-2029"]
+  sheets:
+    summary: "Summary"
+    pricing_points: "Pricing Points"
+    load_pricing: "BRA Load Pricing Results"
+  # PJM's own zone labels in the workbooks -> our zone codes. The zone->LDA
+  # nesting itself is read from each workbook's "Preliminary Zonal Results"
+  # table, so no LDA membership is assumed by us.
+  zone_aliases:
+    AE: AECO
+    "AEP ***": AEP
+    DAYTON: DAY
+    "DAY": DAY
+    DLCO: DUQ
+    "DEOK ***": DEOK
+    "EKPC ***": EKPC
+    PENLC: PENELEC
+    PL: PPL
+    PS: PSEG
+    ATSI_CLEV: ATSI
+  output: "data/reference/pjm_bra_results.csv"

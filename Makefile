@@ -1,4 +1,4 @@
-.PHONY: all setup validate data panel identify estimate robustness figures report test clean help
+.PHONY: all setup validate crosswalk describe data coverage test-live panel identify estimate robustness figures report test clean help
 .DEFAULT_GOAL := help
 
 PY := uv run python
@@ -13,11 +13,27 @@ setup:  ## Install the environment (uv sync)
 validate:  ## PHASE 1 -- recover a known effect on synthetic data (gate for all real work)
 	$(PY) -m src.validation.synthetic_data_check --config $(CONF)
 
-data:  ## PHASE 2 -- pull + cache every raw source
-	$(PY) -m src.data.eia   --config $(CONF)
-	$(PY) -m src.data.pjm   --config $(CONF)
-	$(PY) -m src.data.lbnl  --config $(CONF)
-	$(PY) -m src.data.noaa  --config $(CONF)
+crosswalk:  ## PHASE 2.0 -- build the zone/BA crosswalk (needs no API key)
+	$(PY) -m src.data.crosswalk --config $(CONF)
+
+describe:  ## PHASE 2.2/2.3 -- print live API metadata and reconcile against config
+	-$(PY) -m src.data.eia --config $(CONF) --describe
+	-$(PY) -m src.data.pjm --config $(CONF) --describe
+
+data: crosswalk  ## PHASE 2 -- pull + cache every raw source (pending sources are flagged, not faked)
+	-$(PY) -m src.data.eia       --config $(CONF)
+	$(PY)  -m src.data.pjm       --config $(CONF) --capacity
+	-$(PY) -m src.data.pjm       --config $(CONF) --lmp
+	$(PY)  -m src.data.treatment --config $(CONF)
+	$(PY)  -m src.data.imm       --config $(CONF)
+	-$(PY) -m src.data.noaa      --config $(CONF)
+	$(PY)  -m src.report.coverage --config $(CONF)
+
+coverage:  ## PHASE 2.7 -- regenerate results/tables/data_coverage.md
+	$(PY) -m src.report.coverage --config $(CONF)
+
+test-live:  ## Live API smoke tests (skipped without credentials)
+	uv run pytest -m live -q
 
 panel:  ## PHASE 3 -- build zone x month (and hourly) panels
 	$(PY) -m src.features.panel_build --config $(CONF)

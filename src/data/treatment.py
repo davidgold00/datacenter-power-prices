@@ -1,0 +1,547 @@
+"""Treatment intensity: data-center load by zone and month.
+
+This is the causal variable and the weakest link in the whole study, so the
+module is deliberately strict about provenance.
+
+Three pieces:
+
+* ``LbnlQueueFetcher`` -- LBNL "Queued Up" interconnection-queue data. This is
+  *generation* queue context, not the treatment itself; the generation queue
+  systematically under-captures load. emp.lbl.gov serves static files but blocks
+  automated requests to its HTML pages, so an automated fetch may fail; the
+  documented fallback is a manual download to the configured path.
+
+* ``DcLoadEventsLoader`` -- the curated ``data/reference/dc_load_events.csv``
+  of data-center energization and interconnection-request events. **Every row
+  must carry a resolvable source_url.** Rows without one are rejected, not
+  imputed. An empty file is a reported gap, never a reason to invent events.
+
+* ``build_treatment_panel`` -- turns events into the zone x month treatment
+  series in both constructions required by the brief:
+    (a) ``dc_load_gw_request``   cumulative MW at interconnection-request date
+                                 (conservative; leads actual energization),
+    (b) ``dc_load_gw_energized`` cumulative MW at in-service date (primary),
+  plus the ``treatment_cohort`` / ``treated_post`` binarization used by the
+  staggered difference-in-differences cross-check.
+
+Known limits, carried into docs/data_dictionary.md and the memo's caveats:
+curated event coverage is uneven across zones, announced megawattage often
+differs from energized megawattage, and "energized" dates are frequently
+reported at project rather than phase granularity.
+"""
+
+from __future__ import annotations
+
+import time
+from pathlib import Path
+
+import pandas as pd
+import pandera.pandas as pa
+
+from src.data.base import (
+    ApiSession,
+    BaseFetcher,
+    CoverageRow,
+    dedupe_key_check,
+    expected_months,
+)
+from src.utils.config import REPO_ROOT, Config, base_parser, load_config
+from src.utils.logging import banner
+
+MW_PER_GW = 1000.0
+
+EVENTS_SCHEMA = pa.DataFrameSchema(
+    {
+        "zone": pa.Column(str, nullable=False),
+        "project_name": pa.Column(str, nullable=False),
+        "event_date": pa.Column(str, pa.Check.str_matches(r"^\d{4}-\d{2}(-\d{2})?$"), nullable=False),
+        "mw": pa.Column(float, pa.Check.gt(0), nullable=False),
+        "status": pa.Column(str, nullable=False),
+        # Provenance is mandatory: an event we cannot point at is not evidence.
+        "source_url": pa.Column(str, pa.Check.str_matches(r"^https?://\S+$"), nullable=False),
+        "source_note": pa.Column(str, nullable=False),
+    },
+    strict=False,
+    name="dc_load_events",
+)
+
+TREATMENT_SCHEMA = pa.DataFrameSchema(
+    {
+        "zone": pa.Column(str, nullable=False),
+        "month": pa.Column(str, pa.Check.str_matches(r"^\d{4}-\d{2}$"), nullable=False),
+        "dc_load_gw_request": pa.Column(float, pa.Check.ge(0), nullable=False),
+        "dc_load_gw_energized": pa.Column(float, pa.Check.ge(0), nullable=False),
+        "dc_load_gw": pa.Column(float, pa.Check.ge(0), nullable=False),
+        "treated_post": pa.Column(int, pa.Check.isin([0, 1]), nullable=False),
+        "treatment_cohort": pa.Column(str, nullable=True),
+        "n_events_cumulative": pa.Column(int, pa.Check.ge(0), nullable=False),
+    },
+    strict=False,
+    unique=["zone", "month"],
+    name="treatment_panel",
+)
+
+
+class ManualDownloadRequired(RuntimeError):
+    """A source blocks automated retrieval and must be fetched by hand."""
+
+
+# ---------------------------------------------------------------------------
+# LBNL interconnection queue (generation context)
+# ---------------------------------------------------------------------------
+
+
+class LbnlQueueFetcher(BaseFetcher):
+    """LBNL 'Queued Up' interconnection-queue workbook."""
+
+    SOURCE_NAME = "treatment_data"
+    TABLE_NAME = "lbnl_queue"
+    SCHEMA = None
+    VALUE_COLUMN = "mw"
+    UNIT_COLUMN = "region"
+    UNIT_KIND = "ISO/region"
+    TIME_COLUMN = ""
+
+    def __init__(self, cfg: Config) -> None:
+        super().__init__(cfg)
+        self.spec = cfg.get("data.treatment_data.lbnl", {})
+
+    @property
+    def local_file(self) -> Path:
+        p = REPO_ROOT / self.spec.get("local_file", "data/raw/treatment/lbnl_queues_latest.xlsx")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        return p
+
+    def fetch(self, refresh: bool = False) -> list[Path]:
+        if self.local_file.exists() and not refresh:
+            self.log_fetch(params={"file": self.local_file.name}, rows=0, duration_s=0.0,
+                           cache_hit=True, chunk="lbnl_queue")
+            return [self.local_file]
+
+        session = ApiSession.from_config(self.cfg, "lbnl", min_interval_s=1.0)
+        for url in self.spec.get("file_urls", []) or []:
+            t0 = time.monotonic()
+            try:
+                resp = session.get(url)
+            except Exception as exc:  # noqa: BLE001 -- try the next candidate URL
+                self.log.debug("LBNL %s: %s", url, exc)
+                continue
+            if resp.content.startswith(b"PK"):
+                self.local_file.write_bytes(resp.content)
+                self.log_fetch(params={"url": url}, rows=0, duration_s=time.monotonic() - t0,
+                               cache_hit=False, chunk="lbnl_queue")
+                return [self.local_file]
+
+        raise ManualDownloadRequired(
+            "LBNL 'Queued Up' data file could not be fetched automatically "
+            f"(emp.lbl.gov blocks automated page requests). Download it from "
+            f"{self.spec.get('page_url')} and save it to {self.local_file}. "
+            "Static file URLs under emp.lbl.gov/sites/default/files/ do work once known -- "
+            "add the exact URL to data.treatment_data.lbnl.file_urls to automate it."
+        )
+
+    def _read_cached(self) -> pd.DataFrame:
+        if not self.local_file.exists():
+            raise FileNotFoundError(f"{self.local_file} not present; see fetch() instructions")
+        xl = pd.ExcelFile(self.local_file)
+        sheet = next((s for s in xl.sheet_names if "data" in s.lower()), xl.sheet_names[0])
+        return pd.read_excel(self.local_file, sheet_name=sheet)
+
+    def coverage(self) -> CoverageRow:
+        if not self.local_file.exists():
+            return CoverageRow(
+                source=self.SOURCE_NAME, table=self.TABLE_NAME, rows=0, date_min="", date_max="",
+                n_units=0, unit_kind=self.UNIT_KIND, pct_missing_key=100.0,
+                key_column=self.VALUE_COLUMN, fetch_timestamp="",
+                flags="PENDING MANUAL DOWNLOAD",
+                notes=f"emp.lbl.gov blocks automated fetch; save the workbook to {self.local_file}",
+            )
+        df = self._read_cached()
+        return self.coverage_from(df, notes=f"local file {self.local_file.name}")
+
+
+# ---------------------------------------------------------------------------
+# PJM large-load (data-center) forecast -- Table B-9b
+# ---------------------------------------------------------------------------
+
+
+LARGE_LOAD_SCHEMA = pa.DataFrameSchema(
+    {
+        "zone": pa.Column(str, nullable=False),
+        "month": pa.Column(str, pa.Check.str_matches(r"^\d{4}-\d{2}$"), nullable=False),
+        "large_load_mw": pa.Column(float, pa.Check.ge(0), nullable=False),
+        "large_load_gw": pa.Column(float, pa.Check.ge(0), nullable=False),
+        "vintage": pa.Column(int, pa.Check.in_range(2015, 2100), nullable=False),
+        "series_kind": pa.Column(str, pa.Check.isin(["forecast"]), nullable=False),
+        "source_url": pa.Column(str, pa.Check.str_matches(r"^https?://\S+$"), nullable=False),
+    },
+    strict=False,
+    unique=["zone", "month", "vintage"],
+    name="pjm_large_load_forecast",
+)
+
+
+class PjmLargeLoadForecast(BaseFetcher):
+    """PJM Table B-9b large-load adjustments by zone x month, in MW.
+
+    This is PJM's own quantification of data-center-driven load, published at
+    exactly the zone granularity the panel needs. The essential caveat, repeated
+    everywhere it is used: **it is a forward forecast, not realized history.**
+    The current vintage begins in its own forecast year, so it does not cover the
+    historical panel window and cannot serve as the realized-load treatment.
+
+    It is nonetheless the causally relevant load measure for the capacity
+    outcome, because RPM auctions procure against PJM's forecast rather than
+    against realized load.
+    """
+
+    SOURCE_NAME = "treatment_data"
+    TABLE_NAME = "pjm_large_load_forecast"
+    SCHEMA = LARGE_LOAD_SCHEMA
+    KEY_COLUMNS = ("zone", "month", "vintage")
+    VALUE_COLUMN = "large_load_mw"
+    TIME_COLUMN = "month"
+    UNIT_COLUMN = "zone"
+    UNIT_KIND = "PJM zone"
+
+    def __init__(self, cfg: Config) -> None:
+        super().__init__(cfg)
+        self.spec = cfg.get("data.treatment_data.pjm_large_load", {})
+        self.aliases = {str(k): str(v) for k, v in (self.spec.get("zone_aliases") or {}).items()}
+        self.excluded = {str(z) for z in (self.spec.get("exclude_zones") or [])}
+
+    @property
+    def raw_dir(self) -> Path:
+        p = REPO_ROOT / self.spec.get("raw_dir", "data/raw/treatment/pjm_forecast")
+        p.mkdir(parents=True, exist_ok=True)
+        return p
+
+    @property
+    def output_path(self) -> Path:
+        p = REPO_ROOT / self.spec.get("output", "data/reference/pjm_large_load_forecast.csv")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        return p
+
+    def fetch(self, refresh: bool = False) -> list[Path]:
+        session = ApiSession.from_config(self.cfg, "pjm_forecast", min_interval_s=0.5)
+        paths: list[Path] = []
+        targets = [
+            (self.spec.get("monthly_url"), "total-monthly-load-adjustments.xlsx"),
+            (self.spec.get("breakdown_url"), "total-load-adjustments-breakdown.xlsx"),
+        ]
+        template = self.spec.get("prior_vintage_url")
+        for year in self.spec.get("prior_vintages", []) or []:
+            if template:
+                targets.append((template.format(year=year), f"{year}-load-report-data.xlsx"))
+
+        for url, name in targets:
+            if not url:
+                continue
+            dest = self.raw_dir / name
+            if dest.exists() and not refresh:
+                self.log_fetch(params={"file": name}, rows=0, duration_s=0.0,
+                               cache_hit=True, chunk=name)
+                paths.append(dest)
+                continue
+            t0 = time.monotonic()
+            try:
+                resp = session.get(url)
+            except Exception as exc:  # noqa: BLE001 -- record the gap, keep going
+                self.log.warning("PJM forecast %s unavailable: %s", name, exc)
+                continue
+            if not resp.content.startswith(b"PK"):
+                self.log.warning("PJM forecast %s did not return a workbook", name)
+                continue
+            dest.write_bytes(resp.content)
+            self.log_fetch(params={"url": url}, rows=0, duration_s=time.monotonic() - t0,
+                           cache_hit=False, chunk=name)
+            paths.append(dest)
+        return paths
+
+    def build(self) -> pd.DataFrame:
+        path = self.raw_dir / "total-monthly-load-adjustments.xlsx"
+        if not path.exists():
+            raise FileNotFoundError(
+                f"{path} not present. Run: python -m src.data.treatment --refresh"
+            )
+        raw = pd.read_excel(path, sheet_name=self.spec["monthly_sheet"], header=None)
+
+        header_idx = next(
+            (i for i in range(len(raw)) if str(raw.iloc[i, 0]).strip().lower() == "zone"), None
+        )
+        if header_idx is None:
+            raise ValueError(f"no 'zone' header row found in {path.name}")
+        header = raw.iloc[header_idx]
+        body = raw.iloc[header_idx + 1:].copy()
+        body.columns = header
+
+        year_cols = {
+            c: int(float(c)) for c in body.columns
+            if str(c) not in ("zone", "month") and str(float(c)).replace(".0", "").isdigit()
+        }
+        long = body.melt(
+            id_vars=[header.iloc[0], header.iloc[1]],
+            value_vars=list(year_cols),
+            var_name="year", value_name="large_load_mw",
+        ).rename(columns={header.iloc[0]: "zone_raw", header.iloc[1]: "month_num"})
+
+        long["zone"] = long["zone_raw"].astype(str).str.strip()
+        long["zone"] = long["zone"].map(lambda z: self.aliases.get(z, z))
+        known = set(self.cfg.get("markets.pjm_zones", []))
+        dropped = sorted(set(long["zone"]) - known)
+        if dropped:
+            unexpected = [z for z in dropped if z not in self.excluded]
+            self.log.info("large-load zones not in the analysis panel: %s", dropped)
+            if unexpected:
+                self.log.warning("unmapped large-load zone labels: %s", unexpected)
+        long = long[long["zone"].isin(known)]
+
+        long["year"] = long["year"].map(year_cols)
+        long["month_num"] = pd.to_numeric(long["month_num"], errors="coerce")
+        long = long.dropna(subset=["year", "month_num"])
+        long["month"] = (
+            long["year"].astype(int).astype(str)
+            + "-" + long["month_num"].astype(int).astype(str).str.zfill(2)
+        )
+        long["large_load_mw"] = pd.to_numeric(long["large_load_mw"], errors="coerce").fillna(0.0)
+        long["large_load_gw"] = long["large_load_mw"] / MW_PER_GW
+        long["vintage"] = int(self.spec.get("vintage", 0))
+        long["series_kind"] = "forecast"
+        long["source_url"] = self.spec.get("monthly_url", "")
+
+        out = long[["zone", "month", "large_load_mw", "large_load_gw", "vintage",
+                    "series_kind", "source_url"]].sort_values(["zone", "month"])
+        dedupe_key_check(out, self.KEY_COLUMNS, "treatment/pjm_large_load")
+        return out.reset_index(drop=True)
+
+    def write(self, df: pd.DataFrame) -> Path:
+        df.to_csv(self.output_path, index=False)
+        self.log.info("wrote %s (%d rows, %d zones, %s..%s)", self.output_path, len(df),
+                      df["zone"].nunique(), df["month"].min(), df["month"].max())
+        return self.output_path
+
+    def _read_cached(self) -> pd.DataFrame:
+        if not self.output_path.exists():
+            raise FileNotFoundError(
+                f"{self.output_path} not built. Run: python -m src.data.treatment"
+            )
+        return pd.read_csv(self.output_path)
+
+    def coverage(self) -> CoverageRow:
+        try:
+            df = self.load()
+        except FileNotFoundError as exc:
+            return CoverageRow(
+                source=self.SOURCE_NAME, table=self.TABLE_NAME, rows=0, date_min="", date_max="",
+                n_units=0, unit_kind=self.UNIT_KIND, pct_missing_key=100.0,
+                key_column=self.VALUE_COLUMN, fetch_timestamp="", flags="NOT BUILT",
+                notes=str(exc)[:200],
+            )
+        panel_end = str(self.cfg.get("data.window.end"))
+        overlap = df[df["month"] <= panel_end]["month"].nunique()
+        return self.coverage_from(
+            df,
+            flags="FORECAST ONLY -- NOT REALIZED LOAD",
+            notes=f"PJM Table B-9b forward forecast; only {overlap} month(s) overlap the panel "
+                  f"window ending {panel_end}. Not usable as the realized-load treatment.",
+        )
+
+
+# ---------------------------------------------------------------------------
+# Curated data-center load events
+# ---------------------------------------------------------------------------
+
+
+class DcLoadEventsLoader(BaseFetcher):
+    """The curated, fully cited data-center load event table."""
+
+    SOURCE_NAME = "treatment_data"
+    TABLE_NAME = "dc_load_events"
+    SCHEMA = EVENTS_SCHEMA
+    KEY_COLUMNS = ("zone", "project_name", "event_date", "status")
+    VALUE_COLUMN = "mw"
+    TIME_COLUMN = "event_date"
+    UNIT_COLUMN = "zone"
+    UNIT_KIND = "PJM zone"
+
+    def __init__(self, cfg: Config) -> None:
+        super().__init__(cfg)
+        self.spec = cfg.get("data.treatment_data", {})
+
+    @property
+    def events_path(self) -> Path:
+        p = REPO_ROOT / self.spec.get("events_csv", "data/reference/dc_load_events.csv")
+        p.parent.mkdir(parents=True, exist_ok=True)
+        return p
+
+    def ensure_template(self) -> Path:
+        """Create the header-only file so its schema is explicit before curation."""
+        if not self.events_path.exists():
+            cols = self.spec.get("required_event_columns", list(EVENTS_SCHEMA.columns))
+            pd.DataFrame(columns=cols).to_csv(self.events_path, index=False)
+            self.log.warning("created empty %s -- curate it before estimating treatment effects",
+                             self.events_path)
+        return self.events_path
+
+    def fetch(self, refresh: bool = False) -> list[Path]:
+        return [self.ensure_template()]
+
+    def _read_cached(self) -> pd.DataFrame:
+        self.ensure_template()
+        df = pd.read_csv(self.events_path, dtype=str)
+        if df.empty:
+            return pd.DataFrame(columns=list(EVENTS_SCHEMA.columns))
+        df["mw"] = pd.to_numeric(df["mw"], errors="coerce")
+        bad = df[df["source_url"].isna() | ~df["source_url"].astype(str).str.match(r"^https?://")]
+        if len(bad):
+            raise ValueError(
+                f"{len(bad)} row(s) in {self.events_path} have no resolvable source_url. "
+                f"Every treatment event must be traceable:\n{bad.head().to_string()}"
+            )
+        zones = set(self.cfg.get("markets.pjm_zones", []))
+        unknown = set(df["zone"]) - zones
+        if unknown:
+            raise ValueError(f"{self.events_path} references unknown zones: {sorted(unknown)}")
+        return df
+
+    def load(self, validate: bool = True) -> pd.DataFrame:
+        df = self._read_cached()
+        if df.empty:
+            self.log.warning("%s is empty -- treatment intensity is UNAVAILABLE", self.events_path)
+            return df
+        return super().load(validate=validate)
+
+    def coverage(self) -> CoverageRow:
+        df = self._read_cached()
+        if df.empty:
+            return CoverageRow(
+                source=self.SOURCE_NAME, table=self.TABLE_NAME, rows=0, date_min="", date_max="",
+                n_units=0, unit_kind=self.UNIT_KIND, pct_missing_key=100.0,
+                key_column=self.VALUE_COLUMN, fetch_timestamp="",
+                flags="EMPTY -- TREATMENT UNAVAILABLE",
+                notes="no curated data-center load events; none fabricated. "
+                      "Phase 3 cannot construct the treatment variable until this is populated.",
+            )
+        zones = self.cfg.get("markets.pjm_zones", [])
+        covered = df["zone"].nunique()
+        flags = "" if covered >= len(zones) else f"THIN COVERAGE: {covered}/{len(zones)} zones"
+        return self.coverage_from(df, flags=flags)
+
+
+# ---------------------------------------------------------------------------
+# Treatment panel construction
+# ---------------------------------------------------------------------------
+
+
+def build_treatment_panel(cfg: Config, events: pd.DataFrame) -> pd.DataFrame:
+    """Zone x month cumulative data-center load, both variants plus the binary.
+
+    Cumulative capacity is a step function: it holds its level between events and
+    never decreases, so months with no event inherit the running total rather
+    than being treated as missing.
+    """
+    zones = list(cfg.get("markets.pjm_zones", []))
+    months = expected_months(cfg)
+    grid = pd.MultiIndex.from_product([zones, months.astype(str)], names=["zone", "month"])
+    panel = pd.DataFrame(index=grid).reset_index()
+
+    status_groups = cfg.get("data.treatment_data.statuses", {}) or {}
+    requested = {s.lower() for s in status_groups.get("requested", [])}
+    energized = {s.lower() for s in status_groups.get("energized", [])}
+
+    def cumulative(mask_statuses: set[str], colname: str) -> pd.DataFrame:
+        if events.empty:
+            return pd.DataFrame({"zone": [], "month": [], colname: [], f"_n_{colname}": []})
+        sub = events[events["status"].str.lower().isin(mask_statuses)].copy()
+        if sub.empty:
+            return pd.DataFrame({"zone": [], "month": [], colname: [], f"_n_{colname}": []})
+        sub["month"] = pd.to_datetime(sub["event_date"], errors="coerce").dt.to_period("M").astype(str)
+        agg = sub.groupby(["zone", "month"], as_index=False).agg(
+            mw=("mw", "sum"), n=("mw", "size")
+        )
+        return agg.rename(columns={"mw": colname, "n": f"_n_{colname}"})
+
+    for statuses, col in ((requested, "dc_load_gw_request"), (energized, "dc_load_gw_energized")):
+        agg = cumulative(statuses, col)
+        panel = panel.merge(agg, on=["zone", "month"], how="left")
+        panel[col] = panel[col].fillna(0.0)
+        panel[f"_n_{col}"] = panel.get(f"_n_{col}", pd.Series(0, index=panel.index)).fillna(0)
+        panel = panel.sort_values(["zone", "month"])
+        panel[col] = panel.groupby("zone")[col].cumsum() / MW_PER_GW
+        panel[f"_n_{col}"] = panel.groupby("zone")[f"_n_{col}"].cumsum()
+
+    variants = cfg.get("treatment.variants", {})
+    primary_key = cfg.get("treatment.primary_variant", "energized_based")
+    primary_col = variants.get(primary_key, "dc_load_gw_energized")
+    panel["dc_load_gw"] = panel[primary_col]
+    panel["n_events_cumulative"] = panel["_n_dc_load_gw_energized"].astype(int)
+
+    threshold = float(cfg.get("treatment.threshold_gw", 1.0))
+    over = panel["dc_load_gw"] >= threshold
+    cohort = (
+        panel.loc[over].groupby("zone")["month"].min().rename("treatment_cohort").reset_index()
+    )
+    panel = panel.merge(cohort, on="zone", how="left")
+    panel["treated_post"] = (
+        panel["treatment_cohort"].notna() & (panel["month"] >= panel["treatment_cohort"].fillna("9999-99"))
+    ).astype(int)
+
+    panel = panel.drop(columns=[c for c in panel.columns if c.startswith("_n_")])
+    dedupe_key_check(panel, ("zone", "month"), "treatment/panel")
+    return panel.sort_values(["zone", "month"]).reset_index(drop=True)
+
+
+def main() -> None:
+    ap = base_parser("Build data-center treatment intensity by zone and month.")
+    ap.add_argument("--refresh", action="store_true", help="re-attempt remote downloads")
+    args = ap.parse_args()
+    cfg = load_config(args.config)
+
+    events_loader = DcLoadEventsLoader(cfg)
+    banner(events_loader.log, "PHASE 2.4 -- treatment intensity")
+
+    lbnl = LbnlQueueFetcher(cfg)
+    try:
+        lbnl.fetch(refresh=args.refresh)
+        lbnl.log.info("LBNL queue rows: %d", len(lbnl.load(validate=False)))
+    except (ManualDownloadRequired, FileNotFoundError) as exc:
+        lbnl.log.warning("LBNL queue PENDING: %s", exc)
+
+    large = PjmLargeLoadForecast(cfg)
+    try:
+        large.fetch(refresh=args.refresh)
+        ll = large.build()
+        large.write(ll)
+        LARGE_LOAD_SCHEMA.validate(ll, lazy=True)
+        panel_end = str(cfg.get("data.window.end"))
+        overlap = ll[ll["month"] <= panel_end]
+        large.log.warning(
+            "PJM large-load is a FORECAST (%s..%s); only %d month(s) fall inside the "
+            "panel window ending %s, so it cannot serve as the realized-load treatment",
+            ll["month"].min(), ll["month"].max(), overlap["month"].nunique(), panel_end,
+        )
+    except (FileNotFoundError, ValueError) as exc:
+        large.log.warning("PJM large-load forecast unavailable: %s", exc)
+
+    events = events_loader.load()
+    if events.empty:
+        events_loader.log.error(
+            "TREATMENT UNAVAILABLE: %s holds no cited events. "
+            "No treatment series was fabricated; the gap is recorded in the coverage report.",
+            events_loader.events_path,
+        )
+    panel = build_treatment_panel(cfg, events)
+    TREATMENT_SCHEMA.validate(panel, lazy=True)
+
+    out = REPO_ROOT / "data/processed/treatment_panel.parquet"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    panel.to_parquet(out, index=False)
+    events_loader.log.info(
+        "wrote %s | zones=%d months=%d treated_zones=%d max_dc_load_gw=%.3f",
+        out, panel["zone"].nunique(), panel["month"].nunique(),
+        int(panel.groupby("zone")["treated_post"].max().sum()), panel["dc_load_gw"].max(),
+    )
+
+
+if __name__ == "__main__":
+    main()
