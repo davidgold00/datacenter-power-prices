@@ -20,13 +20,27 @@ import pandas as pd
 import statsmodels.api as sm
 
 from src.models.did import fit_staggered_att
-from src.models.dml import configured_confounders, fit_dml
+from src.models.dml import fit_dml
 from src.models.results import Estimate
 from src.models.synth import SyntheticFit, fit_synthetic_control
 from src.utils.config import Config, base_parser, load_config
 from src.utils.logging import banner, get_logger
 from src.utils.seeds import set_seeds
 from src.validation.simulate import SimSpec, simulate_panel
+
+def synthetic_confounders(cfg) -> list[str]:
+    """The DGP's own confounder names.
+
+    Deliberately NOT `configured_confounders(cfg)`: the Phase 1 gate validates
+    the estimators against a known theta in a self-contained simulated world,
+    and must not break or silently change when Phase 3 revises the real panel's
+    control set. The simulated variables are clean by construction -- notably
+    `total_system_load_mwh`, which the simulator generates as load EXCLUDING
+    data centers and which is therefore a confounder there and a mediator in
+    the real panel.
+    """
+    return list(cfg.get("synthetic_validation.confounders", []))
+
 
 LOG = get_logger(__name__)
 
@@ -86,7 +100,7 @@ def _best_prefit_synthetic(df: pd.DataFrame, cfg: Config) -> SyntheticFit:
                 treated_unit=str(unit),
                 donor_units=donors,
                 treatment_period=int(period),
-                predictors=configured_confounders(cfg),
+                predictors=synthetic_confounders(cfg),
                 n_outcome_predictors=int(
                     cfg.get("synthetic_validation.synth_outcome_predictors")
                 ),
@@ -115,7 +129,7 @@ def run_validation(cfg: Config) -> ValidationRun:
     spec = SimSpec.from_config(cfg)
     panel = simulate_panel(spec, rng)
 
-    dml = fit_dml(panel, cfg)
+    dml = fit_dml(panel, cfg, confounders=synthetic_confounders(cfg))
     naive_ols = _naive_pooled_ols(panel, "retail_price_usd_mwh", "dc_load_gw")
 
     true_did_att = float(panel.loc[panel["treated_post"] == 1, "_true_effect"].mean())

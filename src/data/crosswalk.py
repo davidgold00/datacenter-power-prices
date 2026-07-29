@@ -441,6 +441,116 @@ class CrosswalkBuilder(BaseFetcher):
         self.log.info("wrote %s (%d rows, %d units)", self.output_path, len(df), df["unit"].nunique())
         return self.output_path
 
+    # -- county map (Phase 3) ---------------------------------------------
+    @property
+    def county_map_path(self) -> Path:
+        rel = (self.xw.get("county_map", {}) or {}).get(
+            "output", "data/reference/zone_county_map.csv"
+        )
+        p = REPO_ROOT / rel
+        p.parent.mkdir(parents=True, exist_ok=True)
+        return p
+
+    def build_county_map(self) -> pd.DataFrame:
+        """PJM zone x county service-territory map with an allocation weight.
+
+        Phase 3 assigns generators to zones by the county they sit in. County
+        granularity keeps within-state variation that a state-level blend would
+        destroy: all five Pennsylvania zones would otherwise share one fleet
+        mix, and `gas_cost_exposure` would lose most of its identifying
+        variation.
+
+        A county claimed by more than one zone is split by the claiming zones'
+        residential-customer shares in that state, on the reasoning that the
+        larger utility most likely serves the larger part of the shared county.
+        `county_weight` sums to 1 within (state, county). Whole-county
+        granularity still over-counts where a utility serves only part of a
+        county -- the same caveat the population weights carry.
+        """
+        territory = self._service_territory()
+        sales = self._sales()
+        exceptions = self.xw.get("county_exceptions", {}) or {}
+        territory["ckey"] = [
+            _norm_county(s, c) for s, c in zip(territory["state"], territory["county"])
+        ]
+        territory["ckey"] = [
+            exceptions.get(s, {}).get(k, k) for s, k in zip(territory["state"], territory["ckey"])
+        ]
+
+        zone_spec = self._zone_utilities(sales)
+        customers = self._customer_counts(sales)
+        # Zone x state residential customers, the tiebreaker for shared counties.
+        cust_by_zone_state: dict[tuple[str, str], float] = {}
+        rows: list[dict[str, Any]] = []
+
+        for zone in self.cfg.get("markets.pjm_zones", []):
+            spec = zone_spec.get(zone)
+            if not spec:
+                continue
+            ids = [int(u) for u in spec.get("utilities", [])]
+            if not ids:
+                self.log.warning("%s has no utilities to resolve counties from", zone)
+                continue
+            counties = (
+                territory[territory["util_id"].astype("Int64").isin(ids)]
+                .drop_duplicates(["state", "ckey"])
+            )
+            zone_cust = (
+                customers[customers["util_id"].astype("Int64").isin(ids)]
+                .groupby("state")["res_cust"].sum()
+            )
+            for _, r in counties.iterrows():
+                cust_by_zone_state[(zone, r["state"])] = float(zone_cust.get(r["state"], 0.0))
+                rows.append({
+                    "unit": zone,
+                    "unit_name": spec["name"],
+                    "unit_kind": "pjm_zone",
+                    "eia_ba_code": "PJM",
+                    "state": r["state"],
+                    "county": r["county"],
+                    "ckey": r["ckey"],
+                })
+
+        cmap = pd.DataFrame(rows)
+        if cmap.empty:
+            raise ValueError("no zone x county rows resolved from EIA-861 service territory")
+
+        cmap["zone_state_customers"] = [
+            cust_by_zone_state.get((u, s), 0.0) for u, s in zip(cmap["unit"], cmap["state"])
+        ]
+        totals = cmap.groupby(["state", "ckey"])["zone_state_customers"].transform("sum")
+        claimants = cmap.groupby(["state", "ckey"])["unit"].transform("nunique")
+        # Where no claiming zone reports customers in the state, fall back to an
+        # equal split so the county is neither dropped nor arbitrarily assigned.
+        cmap["county_weight"] = (cmap["zone_state_customers"] / totals).where(
+            totals > 0, 1.0 / claimants
+        )
+        cmap["n_zones_claiming"] = claimants.astype(int)
+        cmap["weight_basis"] = (
+            pd.Series("residential_customers", index=cmap.index).where(totals > 0, "equal_split")
+        )
+
+        shared = int((cmap["n_zones_claiming"] > 1).sum())
+        self.log.info(
+            "county map: %d zone x county rows, %d counties, %d rows in counties claimed "
+            "by more than one zone",
+            len(cmap), cmap.groupby(["state", "ckey"]).ngroups, shared,
+        )
+        check = cmap.groupby(["state", "ckey"])["county_weight"].sum()
+        if not ((check - 1.0).abs() < 1e-9).all():
+            bad = check[(check - 1.0).abs() >= 1e-9]
+            raise ValueError(f"county weights do not sum to 1 for {len(bad)} counties:\n{bad.head()}")
+        return cmap.sort_values(["unit", "state", "ckey"]).reset_index(drop=True)
+
+    def write_county_map(self, df: pd.DataFrame) -> Path:
+        df.to_csv(self.county_map_path, index=False)
+        self.log.info(
+            "wrote %s (%d rows, %d zones, %d counties)",
+            self.county_map_path, len(df), df["unit"].nunique(),
+            df.groupby(["state", "ckey"]).ngroups,
+        )
+        return self.county_map_path
+
     # -- BaseFetcher contract ---------------------------------------------
     def _read_cached(self) -> pd.DataFrame:
         if not self.output_path.exists():
@@ -462,9 +572,19 @@ def zone_states(cfg: Config) -> dict[str, list[str]]:
     return xw.groupby("unit")["state"].apply(list).to_dict()
 
 
+def load_county_map(cfg: Config) -> pd.DataFrame:
+    """Zone x county map, built on demand if it is not already on disk."""
+    builder = CrosswalkBuilder(cfg)
+    if not builder.county_map_path.exists():
+        builder.write_county_map(builder.build_county_map())
+    return pd.read_csv(builder.county_map_path)
+
+
 def main() -> None:
     ap = base_parser("Build the PJM zone / donor BA crosswalk.")
     ap.add_argument("--refresh", action="store_true", help="re-download raw reference files")
+    ap.add_argument("--county-map", action="store_true",
+                    help="also write the zone x county map used by Phase 3 capacity mapping")
     args = ap.parse_args()
     cfg = load_config(args.config)
 
@@ -487,6 +607,10 @@ def main() -> None:
     if len(builder.unmatched_counties):
         builder.log.warning("unmatched counties: %d (see coverage report)",
                             len(builder.unmatched_counties))
+
+    if args.county_map:
+        builder.write_county_map(builder.build_county_map())
+
     print(zones.to_string(index=False))
 
 

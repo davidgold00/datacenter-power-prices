@@ -13,6 +13,7 @@ session is throttled well inside it and the daily request budget is tracked.
 
 from __future__ import annotations
 
+import re
 import time
 from pathlib import Path
 
@@ -139,11 +140,20 @@ class NoaaDegreeDayFetcher(BaseFetcher):
         )
         if not paths:
             raise FileNotFoundError("no cached NOAA chunks. Run: python -m src.data.noaa")
-        raw = pd.concat([read_raw(p) for p in paths], ignore_index=True)
+        frames: list[pd.DataFrame] = []
+        for path in paths:
+            frame = read_raw(path)
+            match = re.search(r"gsom__FIPS_(\d{2})__", path.name)
+            if match is None:
+                raise ValueError(f"cannot recover NOAA location from cache filename: {path.name}")
+            frame["state_fips"] = match.group(1)
+            frames.append(frame)
+        raw = pd.concat(frames, ignore_index=True)
         out = pd.DataFrame({
             "period": pd.to_datetime(raw["date"], errors="coerce").dt.to_period("M").astype(str),
-            "state_fips": raw["station"].astype(str).str.replace("FIPS:", "", regex=False)
-            if "station" in raw.columns else raw.get("location", "").astype(str),
+            # NOAA result rows identify stations, not the requested location.
+            # The state is therefore recovered from our location-year chunk key.
+            "state_fips": raw["state_fips"].astype(str),
             "datatype": raw["datatype"].astype(str),
             "degree_days": pd.to_numeric(raw.get("value"), errors="coerce"),
         })

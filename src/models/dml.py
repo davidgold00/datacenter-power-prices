@@ -15,17 +15,47 @@ from doubleml import DoubleMLClusterData, DoubleMLPLR
 from lightgbm import LGBMRegressor
 
 from src.models.results import Estimate
-from src.utils.config import Config
+from src.models.workflow import (
+    admissible_real_data_confounders,
+    available_complete_cases,
+    estimate_table,
+    estimability_reason,
+    load_analysis_panel,
+    status_table,
+)
+from src.utils.config import Config, base_parser, load_config
+from src.utils.logging import banner, get_logger
 from src.utils.seeds import set_seeds
+
+LOG = get_logger("models.dml")
 
 
 def configured_confounders(cfg: Config) -> list[str]:
-    """Flatten configured confounder blocks while retaining YAML order."""
+    """Flatten the configured confounder blocks, in YAML order.
+
+    The blocks only decide the *order* controls are added in the stability
+    table. Whether a variable is a legitimate control is decided in
+    `data/reference/causal_roles.csv`, and any block entry not tagged
+    `confounder` there is refused rather than quietly used: a mediator in X
+    blocks the causal path being measured and biases the effect toward zero
+    (docs/dag.md §3).
+    """
+    from src.features.roles import CausalRoles
+
     names: list[str] = []
     for block in cfg.get("confounders.blocks", {}).values():
         for name in block:
             if name not in names:
                 names.append(name)
+
+    roles = CausalRoles.load(cfg)
+    illegal = [n for n in names if n not in set(roles.control_set)]
+    if illegal:
+        raise ValueError(
+            f"conf/config.yaml lists {illegal} as confounders, but causal_roles.csv "
+            f"does not tag them `confounder`. Fix one or the other -- the roles file "
+            f"is the authority. See docs/dag.md."
+        )
     return names
 
 
@@ -100,15 +130,21 @@ def fit_dml(
     treatment: str = "dc_load_gw",
     unit_col: str = "zone",
     time_col: str = "time_idx",
+    confounders: list[str] | None = None,
 ) -> Estimate:
-    """Fit cluster-cross-fitted DoubleMLPLR for the per-GW marginal effect."""
+    """Fit cluster-cross-fitted DoubleMLPLR for the per-GW marginal effect.
+
+    `confounders` defaults to the roles-checked production control set. The
+    Phase 1 synthetic gate passes its own, because the simulated world has its
+    own variables with their own (known) causal roles.
+    """
     seed = int(cfg["seed"])
     set_seeds(seed)
     work, y_col, d_col, x_cols = prepare_dml_data(
         df,
         outcome=outcome,
         treatment=treatment,
-        confounders=configured_confounders(cfg),
+        confounders=confounders if confounders is not None else configured_confounders(cfg),
         unit_col=unit_col,
         time_col=time_col,
     )
@@ -140,3 +176,30 @@ def fit_dml(
         ci_low=float(bounds.iloc[0]),
         ci_high=float(bounds.iloc[1]),
     )
+
+
+def main() -> None:
+    args = base_parser(__doc__).parse_args()
+    cfg = load_config(args.config)
+    banner(LOG, "PHASE 5 -- DOUBLE/DEBIASED MACHINE LEARNING")
+    panel = load_analysis_panel(cfg)
+    outcome = "retail_price_usd_mwh"
+    reason = estimability_reason(panel, outcome=outcome)
+    confounders = admissible_real_data_confounders(panel, configured_confounders(cfg))
+    required = [outcome, "dc_load_gw", "zone", "time_idx", *confounders]
+    work = available_complete_cases(panel, required)
+    if reason is None and len(work) < 100:
+        reason = f"only {len(work)} complete observations are available"
+    table = (
+        status_table("DoubleMLPLR (LightGBM)", reason)
+        if reason
+        else estimate_table(fit_dml(work, cfg))
+    )
+    destination = cfg.table("dml_estimate.csv")
+    table.to_csv(destination, index=False)
+    LOG.warning(reason) if reason else LOG.info("\n%s", table.to_string(index=False))
+    LOG.info("wrote %s", destination)
+
+
+if __name__ == "__main__":
+    main()

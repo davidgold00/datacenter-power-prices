@@ -201,6 +201,57 @@ geographic resolution: census division, not state.
 
 ---
 
+### 2.6 `installed_capacity` — EIA-860M operable generators — supply confounder
+
+Added in Phase 3. Generator-level operable inventory: `stateid`, `county`,
+`balancing_authority_code`, `energy_source_code`, `status`, `nameplate-capacity-mw`.
+Quarterly snapshots (Jan/Apr/Jul/Oct), 2014-01 through the latest published month.
+
+| Column | Unit | Source / transformation |
+|---|---|---|
+| `period` | YYYY-MM | Snapshot month |
+| `stateid`, `county` | identifier | Generator location; the join key to the zone × county map |
+| `balancing_authority_code` | identifier | Restricts PJM zone assignment to PJM generators |
+| `energy_source_code` | code | Mapped to `fuel_group` ∈ gas/coal/nuclear/renewable/other |
+| `status` | code | Filtered to operable (`OP`, `SB`, `OA`, `OS`) |
+| `nameplate_capacity_mw` | MW | Nameplate rating |
+
+**Why this and not `rto_fuel`.** `rto_fuel` is *realized generation*, which responds
+to load within the hour — and load contains the treatment, making it a mediator.
+Installed nameplate capacity is slow-moving and largely pre-determined, so it is
+admissible in `X` at a lag. See [`docs/dag.md`](dag.md) §3.3.
+
+**Why 2014 and not 2015.** The shares enter `X` lagged 12 months, so without 2014
+snapshots the whole of 2015 would drop out of the estimation sample.
+
+**Why snapshots and not reconstruction.** Generators retired mid-sample — exactly
+the coal retirements that drive zonal price levels — have already dropped out of the
+current inventory, so the fleet cannot be reconstructed backwards from the latest
+vintage's operating dates.
+
+### 2.7 `data/reference/zone_county_map.csv` — zone × county service territory
+
+Written by `python -m src.data.crosswalk --county-map` from the same EIA-861
+service-territory data as the crosswalk. 737 zone × county rows over 557 counties.
+
+| Column | Unit | Source / transformation |
+|---|---|---|
+| `unit`, `state`, `county`, `ckey` | identifier | Zone and its normalized county key |
+| `county_weight` | fraction | Sums to 1 within (state, county) |
+| `n_zones_claiming` | count | How many zones' territories cover this county |
+| `weight_basis` | enum | `residential_customers`, or `equal_split` where no claimant reports customers |
+
+**Why county and not state.** Assigning generators by state would give all five
+Pennsylvania zones one identical fleet mix and all three New Jersey zones another,
+destroying most of the zone-time variation that makes `gas_cost_exposure` a useful
+control.
+
+**The caveat.** 46% of zone × county rows sit in counties claimed by more than one
+zone, split by the claiming zones' residential-customer shares. Capacity attribution
+is therefore a weighted approximation, not a measurement.
+
+---
+
 ## 3. PJM — [`src/data/pjm.py`](../src/data/pjm.py)
 
 ### 3.1 `capacity` — RPM Base Residual Auction — **the 10× story**
@@ -369,7 +420,134 @@ for different auctions** and must not be conflated.
 
 ---
 
-## Deferred to Phase 3
+## 7. `data/processed/panel_monthly.parquet` — the estimation panel
 
-`reserve_margin`, `month_of_year`, and `year` are constructed during panel
-assembly, not ingested. They will be documented here when built.
+Built by [`src/features/panel_build.py`](../src/features/panel_build.py) (`make panel`). One row per (`zone`, `period`): **4,416 rows x 71 columns**, 32 units x 138 months, 2015-01 to 2026-06.
+
+The **role** column below is authoritative and comes from [`data/reference/causal_roles.csv`](../data/reference/causal_roles.csv); the reasoning behind each role is in [`docs/dag.md`](dag.md). The control set `X` is *exactly* the `confounder` rows — nothing else may be conditioned on, and [`tests/test_no_bad_controls.py`](../tests/test_no_bad_controls.py) enforces it.
+
+### Keys and metadata
+
+| Column | Unit | Role | Source | Transform | Missing-data rule |
+|---|---|---|---|---|---|
+| `zone` | — | `key` | data/reference/zone_crosswalk.csv | — | — |
+| `period` | YYYY-MM | `key` | computed in src/features/panel_build.py | — | — |
+| `month` | YYYY-MM | `key` | computed in src/features/panel_build.py | — | — |
+| `month_date` | timestamp | `meta` | computed in src/features/panel_build.py | — | — |
+| `month_num` | — | `meta` | computed in src/features/panel_build.py | — | — |
+| `year` | — | `confounder` | computed in src/features/panel_build.py | — | — |
+| `time_idx` | — | `key` | computed in src/features/panel_build.py | — | — |
+| `unit_name` | — | `meta` | data/reference/zone_crosswalk.csv | — | — |
+| `unit_kind` | — | `meta` | data/reference/zone_crosswalk.csv | — | — |
+| `eia_ba_code` | — | `meta` | data/reference/zone_crosswalk.csv | — | — |
+| `donor_flag` | — | `meta` | data/reference/zone_crosswalk.csv | — | — |
+| `n_states_in_zone` | — | `meta` | data/reference/zone_crosswalk.csv | — | — |
+| `cohort` | — | `treatment` | data/reference/dc_load_events.csv -> src/data/treatment.py | — | — |
+| `row_complete_core` | — | `meta` | computed in src/features/panel_build.py | — | — |
+| `row_estimable` | — | `meta` | computed in src/features/panel_build.py | — | — |
+
+### Outcomes
+
+| Column | Unit | Role | Source | Transform | Missing-data rule |
+|---|---|---|---|---|---|
+| `retail_price_usd_mwh` | $/MWh | `outcome` | EIA-861M, state x sector, customer-weighted to zones | cents/kWh x 10; weights renormalized over reporting states each month | NEVER imputed; missing rows fail row_complete_core |
+| `retail_price_com_usd_mwh` | $/MWh | `outcome` | EIA-861M, state x sector, customer-weighted to zones | as above, commercial sector | NEVER imputed |
+| `retail_price_ind_usd_mwh` | $/MWh | `outcome` | EIA-861M, state x sector, customer-weighted to zones | as above, industrial sector | NEVER imputed |
+| `log_retail_price` | log $/MWh | `outcome` | computed in src/features/panel_build.py | natural log; non-positive values -> missing | — |
+| `retail_price_usd_mwh_winsor` | $/MWh | `outcome` | computed in src/features/panel_build.py | clipped to the 1st/99th percentile -- ROBUSTNESS ONLY | — |
+| `capacity_price_usd_mwday` | $/MW-day | `outcome` | PJM RPM Base Residual Auction, delivery year expanded to months | delivery-year clearing price broadcast to its 12 delivery months | NEVER imputed |
+| `capacity_price_source_vintage` | — | `meta` | PJM RPM Base Residual Auction, delivery year expanded to months | — | — |
+| `priced_lda` | — | `collider` | PJM RPM Base Residual Auction, delivery year expanded to months | — | — |
+
+### Treatment (D)
+
+| Column | Unit | Role | Source | Transform | Missing-data rule |
+|---|---|---|---|---|---|
+| `dc_load_gw` | GW | `treatment` | data/reference/dc_load_events.csv -> src/data/treatment.py | — | NEVER imputed |
+| `dc_load_gw_energized` | GW | `treatment` | data/reference/dc_load_events.csv -> src/data/treatment.py | — | NEVER imputed |
+| `dc_load_gw_request` | GW | `treatment` | data/reference/dc_load_events.csv -> src/data/treatment.py | — | NEVER imputed |
+| `treated_post` | — | `treatment` | data/reference/dc_load_events.csv -> src/data/treatment.py | — | — |
+| `n_events_cumulative` | — | `collider` | data/reference/dc_load_events.csv -> src/data/treatment.py | — | — |
+| `dc_load_gw_l1` | — | `treatment` | computed in src/features/panel_build.py | — | — |
+| `dc_load_gw_l2` | — | `treatment` | computed in src/features/panel_build.py | — | — |
+| `dc_load_gw_l3` | — | `treatment` | computed in src/features/panel_build.py | — | — |
+| `dc_load_gw_l4` | — | `treatment` | computed in src/features/panel_build.py | — | — |
+| `dc_load_gw_l5` | — | `treatment` | computed in src/features/panel_build.py | — | — |
+| `dc_load_gw_l6` | — | `treatment` | computed in src/features/panel_build.py | — | — |
+
+### Confounders (X) -- the ONLY columns any estimator may control for
+
+| Column | Unit | Role | Source | Transform | Missing-data rule |
+|---|---|---|---|---|---|
+| `henry_hub_usd_mmbtu` | $/MMBtu | `confounder` | EIA natural-gas futures, national monthly mean | — | left missing and logged if absent; never filled |
+| `gas_cost_exposure` | $/MMBtu x share | `confounder` | computed in src/features/panel_build.py | henry_hub_usd_mmbtu x installed_gas_capacity_share (already lagged 12m) | — |
+| `cooling_degree_days` | degree-days | `confounder` | NOAA GSOM state degree days, customer-weighted to zones | station mean within state, then customer-weighted to zones | linear interpolation across ISOLATED single-month gaps only; flagged |
+| `heating_degree_days` | degree-days | `confounder` | NOAA GSOM state degree days, customer-weighted to zones | station mean within state, then customer-weighted to zones | linear interpolation across ISOLATED single-month gaps only; flagged |
+| `installed_gas_capacity_share` | — | `confounder` | EIA-860M generator inventory, county-mapped to zones | nameplate MW by fuel / total, LAGGED 12 MONTHS | carried from the nearest quarterly snapshot; flagged |
+| `installed_coal_capacity_share` | — | `confounder` | EIA-860M generator inventory, county-mapped to zones | nameplate MW by fuel / total, LAGGED 12 MONTHS | carried from the nearest quarterly snapshot; flagged |
+| `installed_nuclear_capacity_share` | — | `confounder` | EIA-860M generator inventory, county-mapped to zones | nameplate MW by fuel / total, LAGGED 12 MONTHS | carried from the nearest quarterly snapshot; flagged |
+| `installed_renewable_capacity_share` | — | `confounder` | EIA-860M generator inventory, county-mapped to zones | nameplate MW by fuel / total, LAGGED 12 MONTHS | carried from the nearest quarterly snapshot; flagged |
+| `month_of_year` | — | `confounder` | computed in src/features/panel_build.py | — | — |
+| `season` | — | `confounder` | computed in src/features/panel_build.py | — | — |
+| `summer_peak` | — | `confounder` | computed in src/features/panel_build.py | — | — |
+
+### Mediators -- kept for mechanism analysis, FORBIDDEN in X
+
+| Column | Unit | Role | Source | Transform | Missing-data rule |
+|---|---|---|---|---|---|
+| `sysload_total_mwh` | MWh | `mediator` | EIA-930 hourly demand by balancing authority, monthly aggregate | sum of hourly EIA-930 demand within the month | — |
+| `sysload_peak_mw` | MW | `mediator` | EIA-930 hourly demand by balancing authority, monthly aggregate | max of hourly EIA-930 demand within the month | — |
+| `sysload_net_generation_mwh` | MWh | `mediator` | EIA-930 hourly demand by balancing authority, monthly aggregate | — | — |
+| `sysload_interchange_mwh` | MWh | `mediator` | EIA-930 hourly demand by balancing authority, monthly aggregate | — | — |
+| `sysload_demand_forecast_mwh` | MWh | `mediator` | EIA-930 hourly demand by balancing authority, monthly aggregate | — | — |
+| `reserve_margin_realized` | ratio | `mediator` | computed in src/features/panel_build.py | net generation / total load, both contemporaneous | — |
+| `reserve_margin_installed` | ratio | `mediator` | computed in src/features/panel_build.py | installed_capacity_mw / sysload_peak_mw lagged 12 months | — |
+| `gen_share_gas` | — | `mediator` | EIA-930 hourly generation by fuel, monthly shares | — | — |
+| `gen_share_coal` | — | `mediator` | EIA-930 hourly generation by fuel, monthly shares | — | — |
+| `gen_share_nuclear` | — | `mediator` | EIA-930 hourly generation by fuel, monthly shares | — | — |
+| `gen_share_renewable` | — | `mediator` | EIA-930 hourly generation by fuel, monthly shares | — | — |
+
+### Supporting columns and quality diagnostics
+
+| Column | Unit | Role | Source | Transform | Missing-data rule |
+|---|---|---|---|---|---|
+| `installed_capacity_mw` | MW | `meta` | EIA-860M generator inventory, county-mapped to zones | quarterly snapshot allocated by county, forward-filled to months | — |
+| `installed_other_capacity_share` | — | `meta` | EIA-860M generator inventory, county-mapped to zones | omitted reference category, LAGGED 12 MONTHS | carried from the nearest quarterly snapshot; flagged |
+| `installed_capacity_imputed` | — | `meta` | computed in src/features/panel_build.py | — | — |
+| `retail_price_usd_mwh_weight_coverage` | — | `meta` | computed in src/features/panel_build.py | — | — |
+| `degree_days_weight_coverage` | — | `meta` | computed in src/features/panel_build.py | — | — |
+| `sysload_total_mwh_implausible` | — | `meta` | computed in src/features/panel_build.py | — | — |
+
+### Imputation flags
+
+Every variable that was ever filled carries a boolean `<col>_imputed`. Outcome and treatment flags exist and are uniformly `False`, so the never-impute guarantee is visible in the data rather than only in prose.
+
+| Flag | True count | Meaning |
+|---|---|---|
+| `capacity_price_usd_mwday_imputed` | 0 | NEVER imputed |
+| `cooling_degree_days_imputed` | 0 | linear interpolation across ISOLATED single-month gaps only; flagged |
+| `heating_degree_days_imputed` | 0 | linear interpolation across ISOLATED single-month gaps only; flagged |
+| `henry_hub_usd_mmbtu_imputed` | 0 | left missing and logged if absent; never filled |
+| `installed_capacity_imputed` | 2,944 | filled under the rule documented above |
+| `installed_coal_capacity_share_imputed` | 2,944 | carried from the nearest quarterly snapshot; flagged |
+| `installed_gas_capacity_share_imputed` | 2,944 | carried from the nearest quarterly snapshot; flagged |
+| `installed_nuclear_capacity_share_imputed` | 2,944 | carried from the nearest quarterly snapshot; flagged |
+| `installed_renewable_capacity_share_imputed` | 2,944 | carried from the nearest quarterly snapshot; flagged |
+| `retail_price_usd_mwh_imputed` | 0 | NEVER imputed; missing rows fail row_complete_core |
+
+### Sample-definition flags
+
+| Flag | True count | Definition |
+|---|---|---|
+| `row_complete_core` | 4,384 | headline outcome **and** every available confounder present |
+| `row_estimable` | 0 | `row_complete_core` **and** the treatment present |
+
+The Phase 3 brief asks that rows missing the outcome or treatment be dropped, and also that the spine be complete. Those cannot both hold, so the panel keeps the complete spine and marks the estimation sample with these flags. The counts a physical drop would have removed are logged by the builder and reported in [`reports/panel_profile.md`](../reports/panel_profile.md).
+
+---
+
+## 8. `data/processed/panel_hourly.parquet` — the mechanism panel
+
+Keyed (`zone`, `datetime_ept`): `lmp_da_usd_mwh`, `congestion_price_da`, `marginal_loss_price_da`, `hour`, `dow`, `month`, `year`, `sysload_mwh` (mediator), and the month's `dc_load_gw` / `treated_post` broadcast as a step function. Built in Phase 3 for the Phase 5 time-of-day analysis; **not analyzed here**.
+
+Currently **zero rows**: zonal LMP is the only hourly source resolved to PJM zones and `PJM_API_KEY` is unset, so the file carries the declared schema and no data. EIA-930 hourly demand is not a substitute — it reports at balancing-authority level, which would give all 20 PJM zones one identical series.

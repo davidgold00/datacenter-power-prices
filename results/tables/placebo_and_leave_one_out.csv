@@ -1,0 +1,2 @@
+estimator,status,reason,estimate,std_error,ci_low,ci_high
+placebo suite,not_estimable,realized treatment has no variation; curate cited events in data/reference/dc_load_events.csv and rerun `make data panel`,,,,

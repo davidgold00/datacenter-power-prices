@@ -1,0 +1,738 @@
+unit,unit_name,unit_kind,eia_ba_code,state,county,ckey,zone_state_customers,county_weight,n_zones_claiming,weight_basis
+AECO,Atlantic City Electric,pjm_zone,PJM,NJ,Atlantic,atlantic,503891.0,1.0,1,residential_customers
+AECO,Atlantic City Electric,pjm_zone,PJM,NJ,Burlington,burlington,503891.0,0.14118291485304973,3,residential_customers
+AECO,Atlantic City Electric,pjm_zone,PJM,NJ,Camden,camden,503891.0,0.19847394091838474,2,residential_customers
+AECO,Atlantic City Electric,pjm_zone,PJM,NJ,Cape May,cape may,503891.0,1.0,1,residential_customers
+AECO,Atlantic City Electric,pjm_zone,PJM,NJ,Cumberland,cumberland,503891.0,1.0,1,residential_customers
+AECO,Atlantic City Electric,pjm_zone,PJM,NJ,Gloucester,gloucester,503891.0,0.19847394091838474,2,residential_customers
+AECO,Atlantic City Electric,pjm_zone,PJM,NJ,Ocean,ocean,503891.0,0.3284541260871804,2,residential_customers
+AECO,Atlantic City Electric,pjm_zone,PJM,NJ,Salem,salem,503891.0,0.19847394091838474,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Adams,adams,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Allen,allen,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Blackford,blackford,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,DeKalb,dekalb,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Delaware,delaware,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Elkhart,elkhart,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Grant,grant,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Hamilton,hamilton,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Henry,henry,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Howard,howard,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Huntington,huntington,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Jay,jay,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Lagrange,lagrange,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,LaPorte,laporte,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Madison,madison,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Marshall,marshall,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Miami,miami,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Noble,noble,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Randolph,randolph,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,St Joseph,saint joseph,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Steuben,steuben,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Tipton,tipton,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Wabash,wabash,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Wells,wells,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,IN,Whitley,whitley,418915.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Boyd,boyd,131090.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Breathitt,breathitt,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Carter,carter,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Clay,clay,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Elliott,elliott,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Floyd,floyd,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Greenup,greenup,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Johnson,johnson,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Knott,knott,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Lawrence,lawrence,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Leslie,leslie,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Letcher,letcher,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Lewis,lewis,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Magoffin,magoffin,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Martin,martin,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Morgan,morgan,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Owsley,owsley,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Perry,perry,131090.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Pike,pike,131090.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,KY,Rowan,rowan,131090.0,0.1977907904841944,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,MI,Allegan,allegan,112109.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,MI,Berrien,berrien,112109.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,MI,Cass,cass,112109.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,MI,Kalamazoo,kalamazoo,112109.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,MI,St Joseph,saint joseph,112109.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,MI,Van Buren,van buren,112109.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Adams,adams,1329638.0,0.6592702519246759,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Allen,allen,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Ashland,ashland,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Athens,athens,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Auglaize,auglaize,1329638.0,0.7363979891415415,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Belmont,belmont,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Carroll,carroll,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Columbiana,columbiana,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Coshocton,coshocton,1329638.0,0.6592702519246759,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Crawford,crawford,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Darke,darke,1329638.0,0.7363979891415415,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Defiance,defiance,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Delaware,delaware,1329638.0,0.30230292497458716,4,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Fairfield,fairfield,1329638.0,0.6592702519246759,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Franklin,franklin,1329638.0,0.3389854793131967,3,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Gallia,gallia,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Guernsey,guernsey,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Hancock,hancock,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Hardin,hardin,1329638.0,0.7363979891415415,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Harrison,harrison,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Henry,henry,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Hocking,hocking,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Holmes,holmes,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Huron,huron,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Jackson,jackson,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Jefferson,jefferson,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Knox,knox,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Lawrence,lawrence,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Licking,licking,1329638.0,0.6592702519246759,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Logan,logan,1329638.0,0.7363979891415415,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Marion,marion,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Meigs,meigs,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Monroe,monroe,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Morgan,morgan,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Morrow,morrow,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Muskingum,muskingum,1329638.0,0.6592702519246759,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Noble,noble,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Paulding,paulding,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Perry,perry,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Pickaway,pickaway,1329638.0,0.533393078925157,3,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Putnam,putnam,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Richland,richland,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Sandusky,sandusky,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Scioto,scioto,1329638.0,0.6592702519246759,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Seneca,seneca,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Stark,stark,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Summit,summit,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Tuscarawas,tuscarawas,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Union,union,1329638.0,0.35828019642333625,3,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Van Wert,van wert,1329638.0,0.7363979891415415,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Washington,washington,1329638.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Wayne,wayne,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Wood,wood,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,OH,Wyandot,wyandot,1329638.0,0.4109898309506434,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,TN,Hawkins,hawkins,42837.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,TN,Sullivan,sullivan,42837.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,TN,Washington,washington,42837.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Albemarle,albemarle,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Amherst,amherst,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Appomattox,appomattox,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Bedford,bedford,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Bland,bland,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Botetourt,botetourt,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Buchanan,buchanan,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Buckingham,buckingham,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Campbell,campbell,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Carroll,carroll,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Craig,craig,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Dickenson,dickenson,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Floyd,floyd,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Fluvanna,fluvanna,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Franklin,franklin,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Galax City,galax city,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Giles,giles,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Grayson,grayson,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Henry,henry,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Lynchburg City,lynchburg city,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Montgomery,montgomery,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Nelson,nelson,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Patrick,patrick,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Pittsylvania,pittsylvania,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Pulaski,pulaski,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Roanoke,roanoke,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Roanoke City,roanoke city,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Russell,russell,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Scott,scott,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Smyth,smyth,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Tazewell,tazewell,462259.0,0.16393453669047706,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Washington,washington,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Wise,wise,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,VA,Wythe,wythe,462259.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Boone,boone,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Brooke,brooke,384840.0,0.4516768874152754,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Cabell,cabell,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Clay,clay,384840.0,0.4516768874152754,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Fayette,fayette,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Greenbrier,greenbrier,384840.0,0.4516768874152754,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Jackson,jackson,384840.0,0.4516768874152754,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Kanawha,kanawha,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Lincoln,lincoln,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Logan,logan,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Marshall,marshall,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Mason,mason,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,McDowell,mcdowell,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Mercer,mercer,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Mingo,mingo,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Monroe,monroe,384840.0,0.4516768874152754,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Nicholas,nicholas,384840.0,0.4516768874152754,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Ohio,ohio,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Putnam,putnam,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Raleigh,raleigh,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Roane,roane,384840.0,0.4516768874152754,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Summers,summers,384840.0,0.4516768874152754,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Wayne,wayne,384840.0,1.0,1,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Wetzel,wetzel,384840.0,0.4516768874152754,2,residential_customers
+AEP,American Electric Power,pjm_zone,PJM,WV,Wyoming,wyoming,384840.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,MD,Allegany,allegany,253296.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,MD,Carroll,carroll,253296.0,0.17334461151853098,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,MD,Frederick,frederick,253296.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,MD,Garrett,garrett,253296.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,MD,Howard,howard,253296.0,0.17334461151853098,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,MD,Montgomery,montgomery,253296.0,0.1260843399582168,3,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,MD,Washington,washington,253296.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Adams,adams,632879.0,0.5498299371440735,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Allegheny,allegheny,632879.0,0.4756214321572541,3,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Armstrong,armstrong,632879.0,0.5599440479750569,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Bedford,bedford,632879.0,0.5599440479750569,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Blair,blair,632879.0,0.5599440479750569,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Butler,butler,632879.0,0.49446028287285565,3,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Cameron,cameron,632879.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Centre,centre,632879.0,0.2615296500328731,3,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Clarion,clarion,632879.0,0.5599440479750569,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Clinton,clinton,632879.0,0.32918933201840483,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Elk,elk,632879.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Fayette,fayette,632879.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Franklin,franklin,632879.0,0.5599440479750569,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Fulton,fulton,632879.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Greene,greene,632879.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Huntingdon,huntingdon,632879.0,0.5599440479750569,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Indiana,indiana,632879.0,0.5599440479750569,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Jefferson,jefferson,632879.0,0.5599440479750569,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Lycoming,lycoming,632879.0,0.2615296500328731,3,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,McKean,mckean,632879.0,0.5599440479750569,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Potter,potter,632879.0,0.5599440479750569,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Somerset,somerset,632879.0,0.5599440479750569,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Washington,washington,632879.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,PA,Westmoreland,westmoreland,632879.0,0.3770894331613763,3,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Barbour,barbour,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Berkeley,berkeley,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Braxton,braxton,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Brooke,brooke,467185.0,0.5483231125847247,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Calhoun,calhoun,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Clay,clay,467185.0,0.5483231125847247,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Doddridge,doddridge,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Gilmer,gilmer,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Grant,grant,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Greenbrier,greenbrier,467185.0,0.5483231125847247,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Hampshire,hampshire,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Hancock,hancock,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Hardy,hardy,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Harrison,harrison,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Jackson,jackson,467185.0,0.5483231125847247,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Jefferson,jefferson,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Lewis,lewis,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Marion,marion,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Mineral,mineral,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Monongalia,monongalia,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Monroe,monroe,467185.0,0.5483231125847247,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Morgan,morgan,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Nicholas,nicholas,467185.0,0.5483231125847247,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Pendleton,pendleton,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Pleasants,pleasants,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Pocahontas,pocahontas,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Preston,preston,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Randolph,randolph,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Ritchie,ritchie,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Roane,roane,467185.0,0.5483231125847247,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Summers,summers,467185.0,0.5483231125847247,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Taylor,taylor,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Tucker,tucker,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Tyler,tyler,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Upshur,upshur,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Webster,webster,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Wetzel,wetzel,467185.0,0.5483231125847247,2,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Wirt,wirt,467185.0,1.0,1,residential_customers
+APS,Allegheny Power Systems,pjm_zone,PJM,WV,Wood,wood,467185.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Ashland,ashland,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Ashtabula,ashtabula,1905571.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Carroll,carroll,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Champaign,champaign,1905571.0,0.8001457046520514,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Clark,clark,1905571.0,0.620965058778483,3,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Columbiana,columbiana,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Crawford,crawford,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Cuyahoga,cuyahoga,1905571.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Defiance,defiance,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Delaware,delaware,1905571.0,0.4332455052027311,4,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Erie,erie,1905571.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Fayette,fayette,1905571.0,0.8001457046520514,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Franklin,franklin,1905571.0,0.485817116237899,3,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Fulton,fulton,1905571.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Geauga,geauga,1905571.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Greene,greene,1905571.0,0.620965058778483,3,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Henry,henry,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Holmes,holmes,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Huron,huron,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Knox,knox,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Lake,lake,1905571.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Lorain,lorain,1905571.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Lucas,lucas,1905571.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Madison,madison,1905571.0,0.620965058778483,3,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Mahoning,mahoning,1905571.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Marion,marion,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Medina,medina,1905571.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Miami,miami,1905571.0,0.8001457046520514,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Morrow,morrow,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Ottawa,ottawa,1905571.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Portage,portage,1905571.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Putnam,putnam,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Richland,richland,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Sandusky,sandusky,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Seneca,seneca,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Stark,stark,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Summit,summit,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Trumbull,trumbull,1905571.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Tuscarawas,tuscarawas,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Union,union,1905571.0,0.5134693444220256,3,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Wayne,wayne,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Williams,williams,1905571.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Wood,wood,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,OH,Wyandot,wyandot,1905571.0,0.5890101690493567,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,PA,Allegheny,allegheny,149685.0,0.1124913199402391,3,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,PA,Beaver,beaver,149685.0,0.21452310761482865,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,PA,Butler,butler,149685.0,0.11694697950449201,3,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,PA,Crawford,crawford,149685.0,0.23133094303464902,2,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,PA,Lawrence,lawrence,149685.0,1.0,1,residential_customers
+ATSI,American Transmission Systems Inc,pjm_zone,PJM,PA,Mercer,mercer,149685.0,1.0,1,residential_customers
+BGE,Baltimore Gas & Electric,pjm_zone,PJM,MD,Anne Arundel,anne arundel,1207932.0,1.0,1,residential_customers
+BGE,Baltimore Gas & Electric,pjm_zone,PJM,MD,Baltimore,baltimore,1207932.0,1.0,1,residential_customers
+BGE,Baltimore Gas & Electric,pjm_zone,PJM,MD,Calvert,calvert,1207932.0,1.0,1,residential_customers
+BGE,Baltimore Gas & Electric,pjm_zone,PJM,MD,Carroll,carroll,1207932.0,0.826655388481469,2,residential_customers
+BGE,Baltimore Gas & Electric,pjm_zone,PJM,MD,Harford,harford,1207932.0,0.8673024370560031,2,residential_customers
+BGE,Baltimore Gas & Electric,pjm_zone,PJM,MD,Howard,howard,1207932.0,0.826655388481469,2,residential_customers
+BGE,Baltimore Gas & Electric,pjm_zone,PJM,MD,Montgomery,montgomery,1207932.0,0.6012779867601886,3,residential_customers
+BGE,Baltimore Gas & Electric,pjm_zone,PJM,MD,Prince Georges,prince georges,1207932.0,0.6880274770810728,2,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Boone,boone,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Bureau,bureau,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Carroll,carroll,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Cook,cook,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,DeKalb,dekalb,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,DuPage,dupage,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Ford,ford,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Grundy,grundy,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Jo Daviess,jo daviess,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Kane,kane,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Kankakee,kankakee,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Kendall,kendall,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Lake,lake,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,LaSalle,lasalle,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Lee,lee,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Livingston,livingston,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Marshall,marshall,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,McHenry,mchenry,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Ogle,ogle,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Stephenson,stephenson,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Whiteside,whiteside,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Will,will,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Winnebago,winnebago,3732459.0,1.0,1,residential_customers
+COMED,Commonwealth Edison,pjm_zone,PJM,IL,Woodford,woodford,3732459.0,1.0,1,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Auglaize,auglaize,475959.0,0.26360201085845847,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Brown,brown,475959.0,0.4091968905235248,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Butler,butler,475959.0,0.4091968905235248,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Champaign,champaign,475959.0,0.19985429534794857,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Clark,clark,475959.0,0.1550999193476118,3,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Clinton,clinton,475959.0,0.4091968905235248,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Darke,darke,475959.0,0.26360201085845847,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Delaware,delaware,475959.0,0.10821276006550619,4,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Fayette,fayette,475959.0,0.19985429534794857,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Greene,greene,475959.0,0.1550999193476118,3,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Hardin,hardin,475959.0,0.26360201085845847,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Highland,highland,475959.0,0.4091968905235248,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Logan,logan,475959.0,0.26360201085845847,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Madison,madison,475959.0,0.1550999193476118,3,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Mercer,mercer,475959.0,1.0,1,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Miami,miami,475959.0,0.19985429534794857,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Montgomery,montgomery,475959.0,0.4091968905235248,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Pickaway,pickaway,475959.0,0.19093410120058152,3,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Preble,preble,475959.0,0.4091968905235248,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Ross,ross,475959.0,0.4091968905235248,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Shelby,shelby,475959.0,1.0,1,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Union,union,475959.0,0.12825045915463812,3,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Van Wert,van wert,475959.0,0.26360201085845847,2,residential_customers
+DAY,Dayton Power & Light,pjm_zone,PJM,OH,Warren,warren,475959.0,0.4091968905235248,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,KY,Boone,boone,136696.0,0.20451930572117233,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,KY,Campbell,campbell,136696.0,0.20451930572117233,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,KY,Gallatin,gallatin,136696.0,0.20451930572117233,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,KY,Grant,grant,136696.0,0.20451930572117233,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,KY,Kenton,kenton,136696.0,0.20451930572117233,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,KY,Pendleton,pendleton,136696.0,0.20451930572117233,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Adams,adams,687195.0,0.340729748075324,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Brown,brown,687195.0,0.5908031094764752,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Butler,butler,687195.0,0.5908031094764752,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Clark,clark,687195.0,0.2239350218739053,3,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Clermont,clermont,687195.0,1.0,1,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Clinton,clinton,687195.0,0.5908031094764752,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Coshocton,coshocton,687195.0,0.340729748075324,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Delaware,delaware,687195.0,0.15623880975717558,4,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Fairfield,fairfield,687195.0,0.340729748075324,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Franklin,franklin,687195.0,0.1751974044489043,3,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Greene,greene,687195.0,0.2239350218739053,3,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Hamilton,hamilton,687195.0,1.0,1,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Highland,highland,687195.0,0.5908031094764752,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Licking,licking,687195.0,0.340729748075324,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Madison,madison,687195.0,0.2239350218739053,3,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Montgomery,montgomery,687195.0,0.5908031094764752,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Muskingum,muskingum,687195.0,0.340729748075324,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Pickaway,pickaway,687195.0,0.27567281987426145,3,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Pike,pike,687195.0,1.0,1,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Preble,preble,687195.0,0.5908031094764752,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Ross,ross,687195.0,0.5908031094764752,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Scioto,scioto,687195.0,0.340729748075324,2,residential_customers
+DEOK,Duke Energy Ohio/Kentucky,pjm_zone,PJM,OH,Warren,warren,687195.0,0.5908031094764752,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Beaufort,beaufort,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Bertie,bertie,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Brunswick,brunswick,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Cabarrus,cabarrus,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Camden,camden,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Chowan,chowan,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Cumberland,cumberland,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Currituck,currituck,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Dare,dare,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Edgecombe,edgecombe,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Gates,gates,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Granville,granville,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Halifax,halifax,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Hertford,hertford,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Hyde,hyde,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Martin,martin,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Nash,nash,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Northampton,northampton,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Pasquotank,pasquotank,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Perquimans,perquimans,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Person,person,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Pitt,pitt,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Tyrrell,tyrrell,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Warren,warren,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,NC,Washington,washington,107452.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Accomack,accomack,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Albemarle,albemarle,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Alexandria City,alexandria city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Alleghany,alleghany,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Amelia,amelia,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Amherst,amherst,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Appomattox,appomattox,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Arlington,arlington,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Augusta,augusta,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Bath,bath,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Bedford,bedford,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Botetourt,botetourt,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Bristol City,bristol city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Brunswick,brunswick,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Buchanan,buchanan,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Buckingham,buckingham,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Buena Vista City,buena vista city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Campbell,campbell,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Caroline,caroline,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Carroll,carroll,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Charles City,charles city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Charlotte,charlotte,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Charlottesville City,charlottesville city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Chesapeake City,chesapeake city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Chesterfield,chesterfield,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Clarke,clarke,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Colonial Heights City,colonial heights city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Covington City,covington city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Culpeper,culpeper,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Cumberland,cumberland,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Dinwiddie,dinwiddie,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Emporia City,emporia city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Essex,essex,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Fairfax,fairfax,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Fairfax City,fairfax city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Falls Church City,falls church city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Fauquier,fauquier,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Fluvanna,fluvanna,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Franklin,franklin,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Fredericksburg City,fredericksburg city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Gloucester,gloucester,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Goochland,goochland,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Greene,greene,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Greensville,greensville,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Halifax,halifax,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Hampton City,hampton city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Hanover,hanover,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Harrisonburg City,harrisonburg city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Henrico,henrico,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Henry,henry,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Hopewell City,hopewell city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Isle of Wight,isle of wight,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,James City,james city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,King and Queen,king and queen,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,King George,king george,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,King William,king william,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Lancaster,lancaster,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Lexington City,lexington city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Loudoun,loudoun,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Louisa,louisa,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Lunenburg,lunenburg,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Madison,madison,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Manassas City,manassas city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Manassas Park City,manassas park city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Mathews,mathews,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Mecklenburg,mecklenburg,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Middlesex,middlesex,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Nelson,nelson,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,New Kent,new kent,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Newport News City,newport news city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Norfolk City,norfolk city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Northumberland,northumberland,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Nottoway,nottoway,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Orange,orange,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Page,page,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Petersburg City,petersburg city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Pittsylvania,pittsylvania,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Poquoson City,poquoson city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Portsmouth City,portsmouth city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Powhatan,powhatan,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Prince Edward,prince edward,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Prince George,prince george,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Prince William,prince william,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Richmond,richmond,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Richmond City,richmond city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Rockbridge,rockbridge,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Rockingham,rockingham,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Shenandoah,shenandoah,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Southampton,southampton,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Spotsylvania,spotsylvania,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Stafford,stafford,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Staunton City,staunton city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Suffolk City,suffolk city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Surry,surry,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Sussex,sussex,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Tazewell,tazewell,2357519.0,0.8360654633095229,2,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Virginia Beach City,virginia beach city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Warren,warren,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Waynesboro City,waynesboro city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Westmoreland,westmoreland,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,Williamsburg City,williamsburg city,2357519.0,1.0,1,residential_customers
+DOM,Dominion (Virginia Electric Power),pjm_zone,PJM,VA,York,york,2357519.0,1.0,1,residential_customers
+DPL,Delmarva Power & Light,pjm_zone,PJM,DE,Kent,kent,299136.0,1.0,1,residential_customers
+DPL,Delmarva Power & Light,pjm_zone,PJM,DE,New Castle,new castle,299136.0,1.0,1,residential_customers
+DPL,Delmarva Power & Light,pjm_zone,PJM,DE,Sussex,sussex,299136.0,1.0,1,residential_customers
+DPL,Delmarva Power & Light,pjm_zone,PJM,MD,Caroline,caroline,184814.0,1.0,1,residential_customers
+DPL,Delmarva Power & Light,pjm_zone,PJM,MD,Cecil,cecil,184814.0,1.0,1,residential_customers
+DPL,Delmarva Power & Light,pjm_zone,PJM,MD,Dorchester,dorchester,184814.0,1.0,1,residential_customers
+DPL,Delmarva Power & Light,pjm_zone,PJM,MD,Harford,harford,184814.0,0.13269756294399696,2,residential_customers
+DPL,Delmarva Power & Light,pjm_zone,PJM,MD,Kent,kent,184814.0,1.0,1,residential_customers
+DPL,Delmarva Power & Light,pjm_zone,PJM,MD,Queen Annes,queen annes,184814.0,1.0,1,residential_customers
+DPL,Delmarva Power & Light,pjm_zone,PJM,MD,Somerset,somerset,184814.0,1.0,1,residential_customers
+DPL,Delmarva Power & Light,pjm_zone,PJM,MD,Talbot,talbot,184814.0,1.0,1,residential_customers
+DPL,Delmarva Power & Light,pjm_zone,PJM,MD,Wicomico,wicomico,184814.0,1.0,1,residential_customers
+DPL,Delmarva Power & Light,pjm_zone,PJM,MD,Worcester,worcester,184814.0,1.0,1,residential_customers
+DUQ,Duquesne Light,pjm_zone,PJM,PA,Allegheny,allegheny,548072.0,0.41188724790250675,3,residential_customers
+DUQ,Duquesne Light,pjm_zone,PJM,PA,Beaver,beaver,548072.0,0.7854768923851714,2,residential_customers
+DUQ,Duquesne Light,pjm_zone,PJM,PA,Westmoreland,westmoreland,548072.0,0.3265587257779478,3,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Adair,adair,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Anderson,anderson,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Barren,barren,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Bath,bath,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Bell,bell,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Boone,boone,531681.0,0.7954806942788276,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Bourbon,bourbon,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Boyle,boyle,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Bracken,bracken,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Breathitt,breathitt,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Breckinridge,breckinridge,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Bullitt,bullitt,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Campbell,campbell,531681.0,0.7954806942788276,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Carroll,carroll,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Carter,carter,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Casey,casey,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Clark,clark,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Clay,clay,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Clinton,clinton,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Cumberland,cumberland,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Edmonson,edmonson,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Elliott,elliott,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Estill,estill,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Fayette,fayette,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Fleming,fleming,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Floyd,floyd,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Franklin,franklin,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Gallatin,gallatin,531681.0,0.7954806942788276,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Garrard,garrard,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Grant,grant,531681.0,0.7954806942788276,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Grayson,grayson,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Green,green,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Greenup,greenup,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Hardin,hardin,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Harlan,harlan,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Harrison,harrison,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Hart,hart,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Henry,henry,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Jackson,jackson,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Jefferson,jefferson,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Jessamine,jessamine,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Johnson,johnson,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Kenton,kenton,531681.0,0.7954806942788276,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Knott,knott,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Knox,knox,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Larue,larue,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Laurel,laurel,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Lawrence,lawrence,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Lee,lee,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Leslie,leslie,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Letcher,letcher,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Lewis,lewis,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Lincoln,lincoln,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Madison,madison,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Magoffin,magoffin,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Marion,marion,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Martin,martin,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Mason,mason,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,McCreary,mccreary,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Meade,meade,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Menifee,menifee,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Mercer,mercer,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Metcalfe,metcalfe,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Monroe,monroe,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Montgomery,montgomery,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Morgan,morgan,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Nelson,nelson,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Nicholas,nicholas,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Oldham,oldham,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Owen,owen,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Owsley,owsley,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Pendleton,pendleton,531681.0,0.7954806942788276,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Powell,powell,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Pulaski,pulaski,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Robertson,robertson,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Rockcastle,rockcastle,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Rowan,rowan,531681.0,0.8022092095158057,2,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Russell,russell,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Scott,scott,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Shelby,shelby,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Spencer,spencer,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Taylor,taylor,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Trimble,trimble,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Warren,warren,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Washington,washington,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Wayne,wayne,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Whitley,whitley,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Wolfe,wolfe,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,KY,Woodford,woodford,531681.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,TN,Campbell,campbell,230.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,TN,Claiborne,claiborne,230.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,TN,Pickett,pickett,230.0,1.0,1,residential_customers
+EKPC,East Kentucky Power Cooperative,pjm_zone,PJM,TN,Scott,scott,230.0,1.0,1,residential_customers
+JCPL,Jersey Central Power & Light,pjm_zone,PJM,NJ,Burlington,burlington,1030238.0,0.28865767364842054,3,residential_customers
+JCPL,Jersey Central Power & Light,pjm_zone,PJM,NJ,Essex,essex,1030238.0,0.33611077217802315,2,residential_customers
+JCPL,Jersey Central Power & Light,pjm_zone,PJM,NJ,Hunterdon,hunterdon,1030238.0,1.0,1,residential_customers
+JCPL,Jersey Central Power & Light,pjm_zone,PJM,NJ,Mercer,mercer,1030238.0,0.33611077217802315,2,residential_customers
+JCPL,Jersey Central Power & Light,pjm_zone,PJM,NJ,Middlesex,middlesex,1030238.0,0.33611077217802315,2,residential_customers
+JCPL,Jersey Central Power & Light,pjm_zone,PJM,NJ,Monmouth,monmouth,1030238.0,0.33611077217802315,2,residential_customers
+JCPL,Jersey Central Power & Light,pjm_zone,PJM,NJ,Morris,morris,1030238.0,0.33611077217802315,2,residential_customers
+JCPL,Jersey Central Power & Light,pjm_zone,PJM,NJ,Ocean,ocean,1030238.0,0.6715458739128196,2,residential_customers
+JCPL,Jersey Central Power & Light,pjm_zone,PJM,NJ,Passaic,passaic,1030238.0,0.3290413471098479,3,residential_customers
+JCPL,Jersey Central Power & Light,pjm_zone,PJM,NJ,Somerset,somerset,1030238.0,0.33611077217802315,2,residential_customers
+JCPL,Jersey Central Power & Light,pjm_zone,PJM,NJ,Sussex,sussex,1030238.0,0.9399184193312063,2,residential_customers
+JCPL,Jersey Central Power & Light,pjm_zone,PJM,NJ,Union,union,1030238.0,0.33611077217802315,2,residential_customers
+JCPL,Jersey Central Power & Light,pjm_zone,PJM,NJ,Warren,warren,1030238.0,1.0,1,residential_customers
+METED,Metropolitan Edison,pjm_zone,PJM,PA,Adams,adams,518166.0,0.4501700628559266,2,residential_customers
+METED,Metropolitan Edison,pjm_zone,PJM,PA,Berks,berks,518166.0,0.28662398185665094,2,residential_customers
+METED,Metropolitan Edison,pjm_zone,PJM,PA,Bucks,bucks,518166.0,0.15520518111404616,3,residential_customers
+METED,Metropolitan Edison,pjm_zone,PJM,PA,Chester,chester,518166.0,0.15520518111404616,3,residential_customers
+METED,Metropolitan Edison,pjm_zone,PJM,PA,Cumberland,cumberland,518166.0,0.2247813638729828,3,residential_customers
+METED,Metropolitan Edison,pjm_zone,PJM,PA,Dauphin,dauphin,518166.0,0.28662398185665094,2,residential_customers
+METED,Metropolitan Edison,pjm_zone,PJM,PA,Lancaster,lancaster,518166.0,0.28662398185665094,2,residential_customers
+METED,Metropolitan Edison,pjm_zone,PJM,PA,Lebanon,lebanon,518166.0,0.2247813638729828,3,residential_customers
+METED,Metropolitan Edison,pjm_zone,PJM,PA,Lehigh,lehigh,518166.0,0.28662398185665094,2,residential_customers
+METED,Metropolitan Edison,pjm_zone,PJM,PA,Monroe,monroe,518166.0,0.28662398185665094,2,residential_customers
+METED,Metropolitan Edison,pjm_zone,PJM,PA,Montgomery,montgomery,518166.0,0.15520518111404616,3,residential_customers
+METED,Metropolitan Edison,pjm_zone,PJM,PA,Northampton,northampton,518166.0,0.28662398185665094,2,residential_customers
+METED,Metropolitan Edison,pjm_zone,PJM,PA,Pike,pike,518166.0,0.28662398185665094,2,residential_customers
+METED,Metropolitan Edison,pjm_zone,PJM,PA,York,york,518166.0,0.15520518111404616,3,residential_customers
+PECO,PECO Energy,pjm_zone,PJM,PA,Bucks,bucks,1530762.0,0.4585059487741371,3,residential_customers
+PECO,PECO Energy,pjm_zone,PJM,PA,Chester,chester,1530762.0,0.4585059487741371,3,residential_customers
+PECO,PECO Energy,pjm_zone,PJM,PA,Delaware,delaware,1530762.0,1.0,1,residential_customers
+PECO,PECO Energy,pjm_zone,PJM,PA,Montgomery,montgomery,1530762.0,0.4585059487741371,3,residential_customers
+PECO,PECO Energy,pjm_zone,PJM,PA,Philadelphia,philadelphia,1530762.0,1.0,1,residential_customers
+PECO,PECO Energy,pjm_zone,PJM,PA,York,york,1530762.0,0.4585059487741371,3,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,NY,Chemung,chemung,3400.0,1.0,1,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,NY,Tioga,tioga,3400.0,1.0,1,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Armstrong,armstrong,497375.0,0.4400559520249431,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Bedford,bedford,497375.0,0.4400559520249431,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Blair,blair,497375.0,0.4400559520249431,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Bradford,bradford,497375.0,0.278324307204004,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Butler,butler,497375.0,0.38859273762265234,3,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Cambria,cambria,497375.0,1.0,1,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Centre,centre,497375.0,0.20553424854529895,3,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Clarion,clarion,497375.0,0.4400559520249431,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Clearfield,clearfield,497375.0,1.0,1,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Crawford,crawford,497375.0,0.7686690569653509,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Cumberland,cumberland,497375.0,0.21576218983168488,3,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Erie,erie,497375.0,1.0,1,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Forest,forest,497375.0,1.0,1,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Franklin,franklin,497375.0,0.4400559520249431,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Huntingdon,huntingdon,497375.0,0.4400559520249431,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Indiana,indiana,497375.0,0.4400559520249431,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Jefferson,jefferson,497375.0,0.4400559520249431,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Juniata,juniata,497375.0,0.278324307204004,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Lebanon,lebanon,497375.0,0.21576218983168488,3,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Lycoming,lycoming,497375.0,0.20553424854529895,3,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,McKean,mckean,497375.0,0.4400559520249431,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Mifflin,mifflin,497375.0,0.278324307204004,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Perry,perry,497375.0,0.278324307204004,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Potter,potter,497375.0,0.4400559520249431,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Somerset,somerset,497375.0,0.4400559520249431,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Sullivan,sullivan,497375.0,0.278324307204004,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Susquehanna,susquehanna,497375.0,0.278324307204004,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Tioga,tioga,497375.0,1.0,1,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Venango,venango,497375.0,1.0,1,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Warren,warren,497375.0,1.0,1,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Wayne,wayne,497375.0,0.278324307204004,2,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Westmoreland,westmoreland,497375.0,0.2963518410606759,3,residential_customers
+PENELEC,Pennsylvania Electric,pjm_zone,PJM,PA,Wyoming,wyoming,497375.0,0.278324307204004,2,residential_customers
+PEPCO,Potomac Electric Power,pjm_zone,PJM,DC,District of Columbia,district of columbia,312982.0,1.0,1,residential_customers
+PEPCO,Potomac Electric Power,pjm_zone,PJM,MD,Montgomery,montgomery,547713.0,0.2726376732815946,3,residential_customers
+PEPCO,Potomac Electric Power,pjm_zone,PJM,MD,Prince Georges,prince georges,547713.0,0.31197252291892724,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Berks,berks,1289659.0,0.713376018143349,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Bradford,bradford,1289659.0,0.7216756927959961,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Bucks,bucks,1289659.0,0.3862888701118168,3,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Carbon,carbon,1289659.0,1.0,1,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Centre,centre,1289659.0,0.532936101421828,3,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Chester,chester,1289659.0,0.3862888701118168,3,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Clinton,clinton,1289659.0,0.6708106679815952,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Columbia,columbia,1289659.0,1.0,1,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Cumberland,cumberland,1289659.0,0.5594564462953323,3,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Dauphin,dauphin,1289659.0,0.713376018143349,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Juniata,juniata,1289659.0,0.7216756927959961,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Lackawanna,lackawanna,1289659.0,1.0,1,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Lancaster,lancaster,1289659.0,0.713376018143349,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Lebanon,lebanon,1289659.0,0.5594564462953323,3,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Lehigh,lehigh,1289659.0,0.713376018143349,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Luzerne,luzerne,1289659.0,1.0,1,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Lycoming,lycoming,1289659.0,0.532936101421828,3,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Mifflin,mifflin,1289659.0,0.7216756927959961,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Monroe,monroe,1289659.0,0.713376018143349,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Montgomery,montgomery,1289659.0,0.3862888701118168,3,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Montour,montour,1289659.0,1.0,1,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Northampton,northampton,1289659.0,0.713376018143349,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Northumberland,northumberland,1289659.0,1.0,1,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Perry,perry,1289659.0,0.7216756927959961,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Pike,pike,1289659.0,0.713376018143349,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Schuylkill,schuylkill,1289659.0,1.0,1,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Snyder,snyder,1289659.0,1.0,1,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Sullivan,sullivan,1289659.0,0.7216756927959961,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Susquehanna,susquehanna,1289659.0,0.7216756927959961,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Union,union,1289659.0,1.0,1,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Wayne,wayne,1289659.0,0.7216756927959961,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,Wyoming,wyoming,1289659.0,0.7216756927959961,2,residential_customers
+PPL,PPL Electric Utilities,pjm_zone,PJM,PA,York,york,1289659.0,0.3862888701118168,3,residential_customers
+PSEG,Public Service Electric & Gas,pjm_zone,PJM,NJ,Bergen,bergen,2034936.0,0.9686522838302335,2,residential_customers
+PSEG,Public Service Electric & Gas,pjm_zone,PJM,NJ,Burlington,burlington,2034936.0,0.5701594114985298,3,residential_customers
+PSEG,Public Service Electric & Gas,pjm_zone,PJM,NJ,Camden,camden,2034936.0,0.8015260590816152,2,residential_customers
+PSEG,Public Service Electric & Gas,pjm_zone,PJM,NJ,Essex,essex,2034936.0,0.6638892278219768,2,residential_customers
+PSEG,Public Service Electric & Gas,pjm_zone,PJM,NJ,Gloucester,gloucester,2034936.0,0.8015260590816152,2,residential_customers
+PSEG,Public Service Electric & Gas,pjm_zone,PJM,NJ,Hudson,hudson,2034936.0,1.0,1,residential_customers
+PSEG,Public Service Electric & Gas,pjm_zone,PJM,NJ,Mercer,mercer,2034936.0,0.6638892278219768,2,residential_customers
+PSEG,Public Service Electric & Gas,pjm_zone,PJM,NJ,Middlesex,middlesex,2034936.0,0.6638892278219768,2,residential_customers
+PSEG,Public Service Electric & Gas,pjm_zone,PJM,NJ,Monmouth,monmouth,2034936.0,0.6638892278219768,2,residential_customers
+PSEG,Public Service Electric & Gas,pjm_zone,PJM,NJ,Morris,morris,2034936.0,0.6638892278219768,2,residential_customers
+PSEG,Public Service Electric & Gas,pjm_zone,PJM,NJ,Passaic,passaic,2034936.0,0.6499256314777027,3,residential_customers
+PSEG,Public Service Electric & Gas,pjm_zone,PJM,NJ,Salem,salem,2034936.0,0.8015260590816152,2,residential_customers
+PSEG,Public Service Electric & Gas,pjm_zone,PJM,NJ,Somerset,somerset,2034936.0,0.6638892278219768,2,residential_customers
+PSEG,Public Service Electric & Gas,pjm_zone,PJM,NJ,Union,union,2034936.0,0.6638892278219768,2,residential_customers
+RECO,Rockland Electric,pjm_zone,PJM,NJ,Bergen,bergen,65855.0,0.03134771616976653,2,residential_customers
+RECO,Rockland Electric,pjm_zone,PJM,NJ,Passaic,passaic,65855.0,0.02103302141244939,3,residential_customers
+RECO,Rockland Electric,pjm_zone,PJM,NJ,Sussex,sussex,65855.0,0.06008158066879361,2,residential_customers

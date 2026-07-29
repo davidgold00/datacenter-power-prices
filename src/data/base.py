@@ -20,6 +20,7 @@ from __future__ import annotations
 
 import json
 import os
+import re
 import threading
 import time
 from abc import ABC, abstractmethod
@@ -133,9 +134,24 @@ class RateLimiter:
 # ---------------------------------------------------------------------------
 
 
+_SECRET_QUERY = re.compile(
+    r"(?i)([?&](?:api[_-]?key|subscription[_-]?key|token)=)[^&\s\"']+"
+)
+
+
+def redact_secrets(value: object) -> str:
+    """Remove credential-bearing query values from exception and log text."""
+    return _SECRET_QUERY.sub(r"\1[REDACTED]", str(value))
+
+
 def _log_retry(state: RetryCallState) -> None:
     exc = state.outcome.exception() if state.outcome else None
-    LOG.warning("retry attempt %d after %.1fs | %s", state.attempt_number, state.idle_for, exc)
+    LOG.warning(
+        "retry attempt %d after %.1fs | %s",
+        state.attempt_number,
+        state.idle_for,
+        redact_secrets(exc),
+    )
 
 
 @dataclass
@@ -196,13 +212,23 @@ class ApiSession:
         )
         def _do() -> requests.Response:
             self._limiter.wait()
-            resp = self._session.get(url, params=params, timeout=self.timeout_s)
+            try:
+                resp = self._session.get(url, params=params, timeout=self.timeout_s)
+            except requests.exceptions.Timeout as exc:
+                raise requests.exceptions.Timeout(redact_secrets(exc)) from None
+            except requests.exceptions.ConnectionError as exc:
+                raise requests.exceptions.ConnectionError(redact_secrets(exc)) from None
             if resp.status_code in self.retry_status:
                 raise RetryableHTTPError(
                     f"{self.name} {resp.status_code} on {resp.url.split('?')[0]}: "
                     f"{resp.text[:200]}"
                 )
-            resp.raise_for_status()
+            try:
+                resp.raise_for_status()
+            except requests.exceptions.HTTPError:
+                raise requests.exceptions.HTTPError(
+                    f"{self.name} HTTP {resp.status_code} on {resp.url.split('?')[0]}"
+                ) from None
             return resp
 
         return _do()

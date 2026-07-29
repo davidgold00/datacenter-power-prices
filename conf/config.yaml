@@ -100,24 +100,34 @@ outcomes:
 # ---------------------------------------------------------------------
 # Confounders X  (see docs/data_dictionary.md)
 # ---------------------------------------------------------------------
+# These blocks exist ONLY to order the coefficient-stability table (which adds
+# controls one block at a time). They are NOT the authority on what X is:
+# data/reference/causal_roles.csv is, and src/models/dml.py refuses any entry
+# here that is not tagged `confounder` there.
+#
+# Phase 3 rewrote this list. The previous `demand` block held
+# total_system_load_mwh and the `supply` block held realized generation shares
+# and the realized reserve margin -- all four are MEDIATORS (docs/dag.md §3.1,
+# §3.3), and conditioning on them would have biased the effect toward zero.
 confounders:
-  blocks:                       # used by the coefficient-stability table
+  blocks:
     none: []
     fuel:
       - henry_hub_usd_mmbtu
+      - gas_cost_exposure
     weather:
       - cooling_degree_days
       - heating_degree_days
-    demand:
-      - total_system_load_mwh
-    supply:
-      - gas_share
-      - coal_share
-      - renewable_share
-      - reserve_margin
+    supply:                     # INSTALLED capacity, lagged -- not realized dispatch
+      - installed_gas_capacity_share
+      - installed_coal_capacity_share
+      - installed_nuclear_capacity_share
+      - installed_renewable_capacity_share
   calendar:
     - month_of_year
     - year
+    - season
+    - summer_peak
 
 # ---------------------------------------------------------------------
 # Estimators
@@ -177,6 +187,26 @@ synthetic_validation:
   n_treated: 12
   first_treat_range: [24, 60]   # staggered adoption window
   tolerance_bias: 0.5           # |theta_hat - theta*| must be under this ($/MWh)
+  # The Phase 1 gate is a self-contained world with a known theta, so it names
+  # its own confounders rather than borrowing conf/config.yaml's production
+  # blocks. Decoupling them means a Phase 3 schema change cannot silently
+  # weaken or break the validation gate -- and, more importantly, cannot import
+  # the real panel's mediator/confounder distinctions into a DGP where the
+  # simulated variables are clean by construction (see src/validation/simulate.py:
+  # `total_system_load_mwh` there is load EXCLUDING data centers).
+  # These are exactly the eight the Phase 1 gate has always used. Calendar terms
+  # are deliberately absent: the DGP's zone and time fixed effects are removed
+  # before nuisance estimation, and adding year/month to the synthetic-control
+  # predictor set degrades the pre-period fit enough to break the gate.
+  confounders:
+    - henry_hub_usd_mmbtu
+    - cooling_degree_days
+    - heating_degree_days
+    - total_system_load_mwh
+    - gas_share
+    - coal_share
+    - renewable_share
+    - reserve_margin
   synth_min_pre_periods: 18
   synth_min_post_periods: 10
   synth_outcome_predictors: 10
@@ -309,6 +339,15 @@ data:
     # disjoint sets that together give total connected customers.
     retail_service_types: ["Bundled", "Delivery"]
 
+    # Zone x county service-territory map, written by src/data/crosswalk.py
+    # --county-map. Used in Phase 3 to assign generators to PJM zones by the
+    # county they sit in, which preserves within-state zone variation that a
+    # state-level blend would destroy (all five PA zones would otherwise share
+    # one fleet mix). Counties claimed by more than one zone are split by the
+    # claiming zones' residential-customer shares in that state.
+    county_map:
+      output: "data/reference/zone_county_map.csv"
+
     # Documented name reconciliations. Left = EIA-861 county, right = Census.
     county_exceptions:
       VA:
@@ -435,6 +474,44 @@ data:
         key_columns: [period, seriesId]
         value_column: "value"
 
+      # EIA-860M operable generator inventory -- INSTALLED nameplate capacity.
+      # Added in Phase 3. This is deliberately NOT the same object as the
+      # EIA-930 realized generation shares already ingested: realized dispatch
+      # responds to load, and load contains the treatment, so realized shares
+      # are mediators (see docs/dag.md §3.3). Installed capacity is slow-moving
+      # and largely pre-determined, so it is admissible in X at a lag.
+      installed_capacity:
+        route: "electricity/operating-generator-capacity"
+        frequency: "monthly"
+        data: ["nameplate-capacity-mw", "county", "operating-year-month"]
+        facet_from_states: "stateid"
+        # Deliberately one year BEFORE the panel window: the shares enter X at a
+        # 12-month lag, so without 2014 snapshots the whole of 2015 would drop
+        # out of the estimation sample. The route reaches back to 2008-01.
+        snapshot_start: "2014-01"
+        # Fleet composition moves slowly and enters X at a 12-month lag, so
+        # quarterly snapshots are pulled and forward-filled across months
+        # rather than fetching 137 near-identical monthly inventories
+        # (~17.7k rows per month for the 42 in-scope states).
+        snapshot_months: [1, 4, 7, 10]
+        # Physically present capacity only. Planned (P/T/U/V/L) and retired
+        # (RE) units are excluded; the retired ones drop out of the inventory
+        # on their own, which is exactly why historical snapshots are needed
+        # rather than reconstructing from the latest vintage alone.
+        operable_statuses: [OP, SB, OA, OS]
+        key_columns: [period, stateid, plantid, generatorid]
+        value_column: "nameplate-capacity-mw"
+        # energy_source_code -> capacity-mix group. Anything unlisted (oil,
+        # storage, waste heat, purchased) falls into `other`, which is the
+        # omitted reference category so the four modelled shares are not
+        # perfectly collinear.
+        fuel_groups:
+          gas: [NG, BFG, OG, PG]
+          coal: [BIT, SUB, LIG, ANT, RC, WC, SC, SGC]
+          nuclear: [NUC]
+          renewable: [WND, SUN, WAT, GEO, LFG, AB, MSW, OBG, OBL, OBS,
+                      SLW, WDL, WDS, OBW]
+
   # -------------------------------------------------------------------
   # PJM Data Miner 2
   # -------------------------------------------------------------------
@@ -555,6 +632,9 @@ pjm_bra:
   delivery_years: ["2015-2016", "2016-2017", "2017-2018", "2018-2019", "2019-2020",
                    "2020-2021", "2021-2022", "2022-2023", "2023-2024", "2024-2025",
                    "2025-2026", "2026-2027", "2027-2028", "2028-2029"]
+  # Confirmed absent from PJM's current archive. Avoid retrying every known-bad
+  # URL during normal cached runs; `--refresh` probes them again.
+  unavailable_delivery_years: ["2015-2016", "2016-2017", "2017-2018"]
   sheets:
     summary: "Summary"
     pricing_points: "Pricing Points"
@@ -575,3 +655,78 @@ pjm_bra:
     PS: PSEG
     ATSI_CLEV: ATSI
   output: "data/reference/pjm_bra_results.csv"
+
+# =====================================================================
+# PHASE 3: PANEL CONSTRUCTION
+# Assembly rules for data/processed/panel_monthly.parquet. The control set
+# X is NOT listed here -- it is read from data/reference/causal_roles.csv
+# (role == confounder) so that it cannot be hand-assembled. See docs/dag.md.
+# =====================================================================
+panel_build:
+  causal_roles: "data/reference/causal_roles.csv"
+  outputs:
+    monthly: "data/processed/panel_monthly.parquet"
+    hourly: "data/processed/panel_hourly.parquet"
+    profile: "reports/panel_profile.md"
+    summary: "panel_build_summary.json"
+
+  # Retail-price geography (confirmed with user 2026-07-28). EIA-861M reports
+  # price by state x sector monthly; utility-level price exists only in the
+  # ANNUAL form (2 cached vintages), which would collapse 138 months to 2
+  # years. State prices are therefore blended into zones with the crosswalk's
+  # residential-customer weights. Zones flagged as weak mappings are listed in
+  # reports/panel_profile.md.
+  retail:
+    geography: "state_to_zone_customer_weighted"
+    headline_sector: "RES"
+    sectors:
+      RES: "retail_price_usd_mwh"
+      COM: "retail_price_com_usd_mwh"
+      IND: "retail_price_ind_usd_mwh"
+    # Zones whose state->zone price blend is weakest, for the profile report:
+    # many states, or a utility that is a small slice of its state's load.
+    weak_mapping_zones: [AEP, APS, EKPC, RECO, PEPCO, DEOK]
+
+  # NOAA GSOM state-level degree days, customer-weighted to zones. The EIA
+  # STEO series is only resolved to 9 census divisions, which would give DOM,
+  # BGE, PEPCO and DPL identical weather; STEO is retained as a cross-check.
+  degree_days:
+    source: "noaa"
+    fallback: "steo"
+    cross_check: true
+
+  capacity_mix:
+    # Installed shares enter X lagged, so the fleet mix conditioned on
+    # pre-dates the load it is asked to explain (docs/dag.md §3.3).
+    lag_months: 12
+    shares: [gas, coal, nuclear, renewable, other]
+    omitted_reference: "other"
+    sum_tolerance: 0.001
+
+  treatment:
+    # Strictly backward-looking lags of D for the Phase 5 dynamics.
+    lags: [1, 2, 3, 4, 5, 6]
+
+  outliers:
+    # Real price spikes (2021 winter storm, 2022 gas prices) are SIGNAL and
+    # stay in the headline series. The winsorized column exists only for the
+    # Phase 6 robustness check.
+    winsor_quantiles: [0.01, 0.99]
+    winsor_columns: [retail_price_usd_mwh, lmp_da_usd_mwh]
+
+  missing:
+    # Per-variable rules; every filled value gets a <col>_imputed flag.
+    ffill_max_months: 24        # installed capacity shares, within zone
+    interpolate_max_gap: 1      # degree days: isolated single-month gaps only
+    never_impute: [retail_price_usd_mwh, lmp_da_usd_mwh,
+                   capacity_price_usd_mwday, dc_load_gw,
+                   dc_load_gw_energized, dc_load_gw_request]
+
+  hourly:
+    # Zonal LMP + calendar for the Phase 5 time-of-day mechanism analysis.
+    # Built, not analyzed, in Phase 3.
+    keys: [zone, datetime_ept]
+    broadcast_monthly: [dc_load_gw, treated_post]
+
+  balance:
+    min_cell_share: 0.95        # share of zone x month cells that must exist

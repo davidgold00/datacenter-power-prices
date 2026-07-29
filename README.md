@@ -41,7 +41,8 @@ the resulting file.
 ```text
 make validate     known-effect synthetic recovery (must pass first)
 make data         cached, schema-checked source ingestion
-make panel        monthly and hourly analysis panels
+make describe     optional live EIA/PJM schema-drift check
+make panel        monthly analysis panel (hourly source data remain cached)
 make identify     pre-trends and coefficient-stability checks
 make estimate     DML, staggered DiD, synthetic control, causal forest
 make robustness   placebos, leave-one-out, and external validation

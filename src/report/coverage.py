@@ -17,6 +17,7 @@ from src.data.base import CoverageRow
 from src.data.crosswalk import CrosswalkBuilder
 from src.data.eia import (
     DegreeDayFetcher,
+    InstalledCapacityFetcher,
     FuelTypeFetcher,
     HenryHubFetcher,
     RegionDataFetcher,
@@ -37,6 +38,7 @@ SOURCES: list[tuple[str, Callable[[Config], object]]] = [
     ("eia_retail_sales", RetailSalesFetcher),
     ("eia_henry_hub", HenryHubFetcher),
     ("eia_degree_days", DegreeDayFetcher),
+    ("eia_installed_capacity", InstalledCapacityFetcher),
     ("eia_rto_region", RegionDataFetcher),
     ("eia_rto_fuel", FuelTypeFetcher),
     ("pjm_capacity", CapacityFetcher),
@@ -144,7 +146,9 @@ def render_markdown(cfg: Config, df: pd.DataFrame) -> str:
         lines.append("None.")
     else:
         for _, r in blocked.iterrows():
-            lines.append(f"- **{r['source']} / {r['table']}** — `{r['flags']}`. {r['notes']}")
+            note = str(r["notes"]).strip()
+            suffix = f" {note}" if note else ""
+            lines.append(f"- **{r['source']} / {r['table']}** — `{r['flags']}`.{suffix}")
     lines += [
         "",
         "## Provenance",

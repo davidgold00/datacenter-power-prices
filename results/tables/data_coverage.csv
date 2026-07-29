@@ -1,14 +1,15 @@
 source,table,rows,date_min,date_max,n_units,unit_kind,pct_missing_key,key_column,fetch_timestamp,flags,notes,months_spanned
 crosswalk,zone_crosswalk,101,,,32,zone/BA,0.0,pop_weight,2026-07-28T03:49:06+00:00,ok,,0
-eia,retail_sales,23016,2015-01,2026-05,42,state,0.0,retail_price_usd_mwh,2026-07-28T04:49:05+00:00,ok,,137
-eia,henry_hub,138,2015-01,2026-06,0,national,0.0,henry_hub_usd_mmbtu,2026-07-28T04:49:05+00:00,ok,,138
-eia,steo_degree_days,2484,2015-01,2026-06,9,census division,0.0,degree_days,2026-07-28T04:49:05+00:00,ok,,138
-eia,rto_region,0,,,0,balancing authority,100.0,value_mwh,,NOT FETCHED,key present but no cached chunks; run python -m src.data.eia --table rto_region,0
-eia,rto_fuel,0,,,0,balancing authority,100.0,generation_mwh,,NOT FETCHED,key present but no cached chunks; run python -m src.data.eia --table rto_fuel,0
+eia,retail_sales,23016,2015-01,2026-05,42,state,0.0,retail_price_usd_mwh,2026-07-28T18:08:11+00:00,ok,,137
+eia,henry_hub,138,2015-01,2026-06,0,national,0.0,henry_hub_usd_mmbtu,2026-07-28T18:08:11+00:00,ok,,138
+eia,steo_degree_days,2484,2015-01,2026-06,9,census division,0.0,degree_days,2026-07-28T18:08:11+00:00,ok,,138
+eia,installed_capacity,895294,2014-01,2026-04,42,state,0.0,nameplate_capacity_mw,2026-07-28T18:08:11+00:00,ok,,148
+eia,rto_region,4680,2019-01,2026-06,13,balancing authority,0.0,value_mwh,2026-07-28T18:08:11+00:00,SHORT SPAN (<120m),,90
+eia,rto_fuel,7947,2019-01,2026-06,13,balancing authority,0.0,generation_mwh,2026-07-28T18:08:11+00:00,SHORT SPAN (<120m),,90
 pjm_bra,capacity,220,2018-06,2028-06,20,PJM zone,0.0,capacity_price_usd_mwday,,ok,,121
 pjm,da_lmp,0,,,0,PJM zone,100.0,lmp_usd_mwh,,PENDING KEY,PJM_API_KEY not set; no LMP data fetched or synthesized,0
 treatment_data,pjm_large_load_forecast,5040,2026-01,2046-12,20,PJM zone,0.0,large_load_mw,,FORECAST ONLY -- NOT REALIZED LOAD,PJM Table B-9b forward forecast; only 6 month(s) overlap the panel window ending 2026-06. Not usable as the realized-load treatment.,252
 treatment_data,dc_load_events,0,,,0,PJM zone,100.0,mw,,EMPTY -- TREATMENT UNAVAILABLE,no curated data-center load events; none fabricated. Phase 3 cannot construct the treatment variable until this is populated.,0
 treatment_data,lbnl_queue,0,,,0,ISO/region,100.0,mw,,PENDING MANUAL DOWNLOAD,emp.lbl.gov blocks automated fetch; save the workbook to /Users/davidgold/datacenter-power-prices/data/raw/treatment/lbnl_queues_latest.xlsx,0
-noaa,degree_days,0,,,0,state,100.0,degree_days,,NOT FETCHED (fallback only),EIA STEO degree days are preferred; run only if those are insufficient,0
+noaa,degree_days,11552,2015-01,2026-06,42,state,0.0,degree_days,2026-07-28T16:03:46+00:00,ok,,138
 imm,attribution,4,2022/2023-2025/2026,2026/2027,4,published figure,0.0,value_usd,,4 figure(s) secondary-sourced,benchmark for Phase 6 external validation; page refs pending primary confirmation,0

@@ -127,7 +127,17 @@ class CapacityFetcher(BaseFetcher):
     def fetch(self, refresh: bool = False) -> list[Path]:
         session = ApiSession.from_config(self.cfg, "pjm_bra", min_interval_s=0.5)
         paths: list[Path] = []
+        known_unavailable = {
+            str(year) for year in self.spec.get("unavailable_delivery_years", [])
+        }
         for dy in self.spec.get("delivery_years", []):
+            if dy in known_unavailable and not refresh:
+                self.missing_years.append(dy)
+                self.log.info(
+                    "BRA delivery year %s is configured as unavailable; skipping live probes",
+                    dy,
+                )
+                continue
             existing = list(self.raw_dir.glob(f"{dy}.xls*"))
             if existing and not refresh:
                 self.log_fetch(params={"delivery_year": dy}, rows=0, duration_s=0.0,
@@ -461,6 +471,36 @@ class DayAheadLmpFetcher(BaseFetcher):
         out["n_hours"] = out["n_hours"].astype(int)
         dedupe_key_check(out, self.KEY_COLUMNS, "pjm/da_lmp")
         return out
+
+    def load_hourly(self) -> pd.DataFrame:
+        """The cached hourly rows, unaggregated, for the Phase 3 hourly panel.
+
+        `load()` returns the monthly mean because that is what the monthly panel
+        needs; the time-of-day mechanism analysis in Phase 5 needs the hours
+        themselves, and they are already on disk.
+        """
+        paths = sorted(
+            p for p in self.raw_dir.glob("da_lmp__*.parquet")
+            if is_cached(p, self.manifest_suffix)
+        )
+        if not paths:
+            raise FileNotFoundError(
+                "no cached PJM day-ahead LMP chunks. Run: python -m src.data.pjm --lmp"
+            )
+        raw = pd.concat([read_raw(p) for p in paths], ignore_index=True)
+        date_field = self.spec.get("date_field", "datetime_beginning_ept")
+        out = pd.DataFrame({
+            "datetime_beginning_ept": pd.to_datetime(
+                raw[date_field], format="mixed", errors="coerce"
+            ),
+            "zone": raw.get("zone", raw.get("pnode_name")).astype(str),
+            "total_lmp_da": pd.to_numeric(raw.get("total_lmp_da"), errors="coerce"),
+            "congestion_price_da": pd.to_numeric(raw.get("congestion_price_da"), errors="coerce"),
+            "marginal_loss_price_da": pd.to_numeric(
+                raw.get("marginal_loss_price_da"), errors="coerce"
+            ),
+        }).dropna(subset=["datetime_beginning_ept"])
+        return out.sort_values(["zone", "datetime_beginning_ept"]).reset_index(drop=True)
 
     def coverage(self) -> CoverageRow:
         """Report PENDING rather than failing when the subscription key is absent."""

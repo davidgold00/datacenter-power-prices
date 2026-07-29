@@ -6,6 +6,17 @@ import pandas as pd
 import pyfixest as pf
 
 from src.models.results import Estimate
+from src.models.workflow import (
+    available_complete_cases,
+    estimate_table,
+    estimability_reason,
+    load_analysis_panel,
+    status_table,
+)
+from src.utils.config import base_parser, load_config
+from src.utils.logging import banner, get_logger
+
+LOG = get_logger("models.did")
 
 
 def fit_staggered_att(
@@ -47,3 +58,28 @@ def fit_staggered_att(
         ci_low=float(row["2.5%"]),
         ci_high=float(row["97.5%"]),
     )
+
+
+def main() -> None:
+    args = base_parser(__doc__).parse_args()
+    cfg = load_config(args.config)
+    banner(LOG, "PHASE 5 -- STAGGERED DIFFERENCE-IN-DIFFERENCES")
+    panel = load_analysis_panel(cfg)
+    outcome = "retail_price_usd_mwh"
+    reason = estimability_reason(panel, outcome=outcome, require_cohorts=True)
+    work = available_complete_cases(
+        panel, [outcome, "zone", "time_idx", "treatment_cohort"]
+    )
+    table = (
+        status_table("Gardner DID2S", reason)
+        if reason
+        else estimate_table(fit_staggered_att(work))
+    )
+    destination = cfg.table("did_estimate.csv")
+    table.to_csv(destination, index=False)
+    LOG.warning(reason) if reason else LOG.info("\n%s", table.to_string(index=False))
+    LOG.info("wrote %s", destination)
+
+
+if __name__ == "__main__":
+    main()

@@ -48,7 +48,7 @@ packages = ["src"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]
-addopts = "-q --strict-markers"
+addopts = '-q --strict-markers -m "not live and not network"'
 markers = [
     "slow: estimator-recovery tests that fit ML nuisances (deselect with '-m \"not slow\"')",
     "network: requires live API access",

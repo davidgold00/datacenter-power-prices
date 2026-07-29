@@ -287,6 +287,27 @@ FUEL_SCHEMA = pa.DataFrameSchema(
     name="eia_rto_fuel",
 )
 
+INSTALLED_CAPACITY_SCHEMA = pa.DataFrameSchema(
+    {
+        "period": pa.Column(str, pa.Check.str_matches(r"^\d{4}-\d{2}$"), nullable=False),
+        "stateid": pa.Column(str, pa.Check.str_length(2, 2), nullable=False),
+        "plantid": pa.Column(str, nullable=False),
+        "generatorid": pa.Column(str, nullable=False),
+        "county": pa.Column(str, nullable=True),
+        "energy_source_code": pa.Column(str, nullable=False),
+        "fuel_group": pa.Column(
+            str,
+            pa.Check.isin(["gas", "coal", "nuclear", "renewable", "other"]),
+            nullable=False,
+        ),
+        "status": pa.Column(str, nullable=False),
+        "nameplate_capacity_mw": pa.Column(float, pa.Check.ge(0), nullable=True),
+    },
+    strict=False,
+    unique=["period", "stateid", "plantid", "generatorid"],
+    name="eia_installed_capacity",
+)
+
 DEGREE_DAY_SCHEMA = pa.DataFrameSchema(
     {
         "period": pa.Column(str, pa.Check.str_matches(r"^\d{4}-\d{2}$"), nullable=False),
@@ -576,7 +597,11 @@ class RegionDataFetcher(HourlyChunkedFetcher):
         }).dropna(subset=["hour"])
         d["period"] = d["hour"].dt.to_period("M").astype(str)
         out = d.groupby(["period", "respondent", "type"], as_index=False).agg(
-            value_mwh=("value", "sum"), n_hours=("value", "size")
+            value_mwh=("value", "sum"),
+            # Monthly peak of the hourly series. Phase 3 needs it for the
+            # installed reserve margin; summing alone would lose it.
+            peak_mw=("value", "max"),
+            n_hours=("value", "size"),
         )
         out["n_hours"] = out["n_hours"].astype(int)
         dedupe_key_check(out, self.KEY_COLUMNS, "eia/rto_region")
@@ -719,16 +744,128 @@ class DegreeDayFetcher(EiaFetcher):
         return out
 
 
+class InstalledCapacityFetcher(EiaFetcher):
+    """EIA-860M operable generator inventory -- INSTALLED nameplate capacity.
+
+    Not to be confused with `rto_fuel`, which is realized generation. Realized
+    dispatch responds to load and load contains the treatment, so realized
+    shares are mediators; installed capacity is slow-moving and largely
+    pre-determined, so it is admissible in `X` at a lag (docs/dag.md §3.3).
+
+    One cached chunk per quarterly snapshot. Quarterly rather than monthly
+    because the fleet moves slowly and the confounder is lagged 12 months
+    anyway; snapshots are forward-filled to months downstream. Historical
+    snapshots are required rather than reconstructing the fleet from the latest
+    vintage's operating dates, because generators that retired mid-sample --
+    exactly the coal retirements that drive zonal price levels -- have already
+    dropped out of the current inventory.
+    """
+
+    TABLE_KEY = "installed_capacity"
+    TABLE_NAME = "installed_capacity"
+    SCHEMA = INSTALLED_CAPACITY_SCHEMA
+    KEY_COLUMNS = ("period", "stateid", "plantid", "generatorid")
+    VALUE_COLUMN = "nameplate_capacity_mw"
+    UNIT_COLUMN = "stateid"
+    UNIT_KIND = "state"
+
+    def snapshots(self) -> list[str]:
+        """The YYYY-MM snapshot months to pull.
+
+        `snapshot_start` deliberately precedes the panel window so the lagged
+        share is defined in the panel's first year rather than silently costing
+        it from the estimation sample.
+        """
+        start, end = month_bounds(self.cfg)
+        start = str(self.spec.get("snapshot_start", start))
+        months = {int(m) for m in self.spec.get("snapshot_months", [1, 4, 7, 10])}
+        periods = pd.period_range(start, end, freq="M")
+        out = [str(p) for p in periods if p.month in months]
+        # Always include the final month so the panel's last quarter is not
+        # extrapolated further than necessary.
+        if str(periods[-1]) not in out:
+            out.append(str(periods[-1]))
+        return out
+
+    def fetch(self, refresh: bool = False) -> list[Path]:
+        route = self.spec["route"]
+        paths: list[Path] = []
+        for month in self.snapshots():
+            path = self._chunk(month)
+            paths.append(path)
+            if is_cached(path, self.manifest_suffix) and not refresh:
+                self.log_fetch(params={"snapshot": month}, rows=0, duration_s=0.0,
+                               cache_hit=True, chunk=path.stem)
+                continue
+            params = build_params(
+                frequency=self.spec.get("frequency", "monthly"),
+                data_cols=self.spec.get("data", ["nameplate-capacity-mw"]),
+                facets={self.spec.get("facet_from_states", "stateid"): self._states()},
+                start=month,
+                end=month,
+            )
+            t0 = time.monotonic()
+            df = self.client.fetch_data(route, params, self.page_size)
+            write_raw(df, path, source=self.SOURCE_NAME, table=self.TABLE_KEY,
+                      endpoint=self.client._url(route, "data"), params=params,
+                      manifest_suffix=self.manifest_suffix,
+                      notes="generator-level operable inventory snapshot; "
+                            "status filtering and fuel grouping happen on load")
+            self.log_fetch(params={"snapshot": month, "n_states": len(self._states())},
+                           rows=len(df), duration_s=time.monotonic() - t0, cache_hit=False,
+                           chunk=path.stem)
+        return paths
+
+    def _read_cached(self) -> pd.DataFrame:
+        raw = self._concat_chunks()
+        groups = {
+            code: group
+            for group, codes in (self.spec.get("fuel_groups", {}) or {}).items()
+            for code in codes
+        }
+        out = pd.DataFrame({
+            "period": raw["period"].astype(str),
+            "stateid": raw["stateid"].astype(str),
+            "plantid": raw["plantid"].astype(str),
+            "generatorid": raw["generatorid"].astype(str),
+            "county": raw.get("county", pd.Series(dtype=str)).astype(str),
+            "balancing_authority_code": raw.get(
+                "balancing_authority_code", pd.Series(dtype=str)
+            ).astype(str),
+            "energy_source_code": raw["energy_source_code"].astype(str),
+            "status": raw["status"].astype(str),
+            "nameplate_capacity_mw": pd.to_numeric(
+                raw.get("nameplate-capacity-mw"), errors="coerce"
+            ).astype(float),
+        })
+        # Anything outside the configured groups (oil, storage, waste heat,
+        # purchased power) is the `other` reference category, not dropped:
+        # dropping it would inflate every modelled share.
+        out["fuel_group"] = out["energy_source_code"].map(groups).fillna("other")
+
+        operable = {s.upper() for s in self.spec.get("operable_statuses", ["OP"])}
+        before = len(out)
+        out = out[out["status"].str.upper().isin(operable)].copy()
+        self.log.info(
+            "installed_capacity: kept %d of %d generator-rows with status in %s",
+            len(out), before, sorted(operable),
+        )
+        dedupe_key_check(out, self.KEY_COLUMNS, "eia/installed_capacity")
+        return out.reset_index(drop=True)
+
+
 FETCHERS: dict[str, type[EiaFetcher]] = {
     "retail_sales": RetailSalesFetcher,
     "henry_hub": HenryHubFetcher,
     "rto_region": RegionDataFetcher,
     "rto_fuel": FuelTypeFetcher,
     "steo_degree_days": DegreeDayFetcher,
+    "installed_capacity": InstalledCapacityFetcher,
 }
 
 # Smallest first; the hourly EIA-930 tables are the expensive ones.
-DEFAULT_ORDER = ["retail_sales", "henry_hub", "steo_degree_days", "rto_region", "rto_fuel"]
+DEFAULT_ORDER = ["retail_sales", "henry_hub", "steo_degree_days", "installed_capacity",
+                 "rto_region", "rto_fuel"]
 
 
 def main() -> None:
@@ -750,17 +887,16 @@ def main() -> None:
         log.error("EIA source PENDING: %s", exc)
         raise SystemExit(2) from exc
 
-    banner(log, "PHASE 2.2 -- EIA live metadata reconciliation")
-    drifted: list[str] = []
-    for table in tables:
-        report = reconcile_route(client, cfg, table)
-        print(report.render())
-        if report.has_drift:
-            drifted.append(table)
-    if drifted:
-        log.warning("routes with drift vs config: %s", drifted)
-
     if args.describe:
+        banner(log, "PHASE 2.2 -- EIA live metadata reconciliation")
+        drifted: list[str] = []
+        for table in tables:
+            report = reconcile_route(client, cfg, table)
+            print(report.render())
+            if report.has_drift:
+                drifted.append(table)
+        if drifted:
+            log.warning("routes with drift vs config: %s", drifted)
         return
 
     for table in tables:

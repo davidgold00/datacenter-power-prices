@@ -76,11 +76,22 @@ The primary treatment is cumulative energized data-center capacity attributed
 to a zone. Request-date capacity is retained as a sensitivity. Both are public
 proxies for actual operational load and may contain measurement error.
 
-System load used as a confounder must exclude the data-center load represented
-by treatment wherever possible. Contemporaneous total load that includes data
-centers is a mediator; controlling for it would block part of the effect and
-change the estimand. Reserve margin and other supply measures receive the same
-temporal/causal audit before inclusion.
+Phase 3 settled this discipline into a written DAG ([`docs/dag.md`](dag.md)) and
+a machine-readable role for every candidate variable
+([`data/reference/causal_roles.csv`](../data/reference/causal_roles.csv)). The
+control set `X` is *derived* from that file as exactly the `confounder` rows and
+is never hand-assembled; `tests/test_no_bad_controls.py` refuses any control set
+containing a mediator or collider.
+
+The audit reached a stronger conclusion than "exclude data-center load from
+system load". Because the treatment is a *cumulative* stock, realized system
+load is post-treatment at **every** lag: load at *t−12* is a function of
+treatment at *t−12*, which is part of treatment at *t*. Realized load, peak
+demand, realized generation shares, and any reserve margin built on them are
+therefore mediators at all lags, kept for mechanism analysis and forbidden as
+controls. Their place in `X` is taken by degree days, which carry the
+weather-driven component of demand without being downstream of treatment, and by
+installed capacity mix entered at a 12-month lag.
 
 ## Synthetic validation gate
 
