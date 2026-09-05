@@ -1,0 +1,12 @@
+variable,mean_treated,mean_control,sd_treated,sd_control,smd,abs_smd,smd_se,smd_denominator,balanced_at_0.1,n_treated_zones,n_control_zones,source,treatment_encoding,baseline_window_months,baseline_window_note
+installed_renewable_capacity_share,0.1940249633731971,0.06335294854098801,,0.05490229331160973,2.3800829974542603,2.3800829974542603,,control_sd_only,False,1,19,real,binarized,40,months with time_idx < 40 (before any zone's onset)
+heating_degree_days,367.0948547995846,468.60087946053574,,49.132666623350126,-2.065957979425256,2.065957979425256,,control_sd_only,False,1,19,real,binarized,40,months with time_idx < 40 (before any zone's onset)
+cooling_degree_days,95.24742526910825,74.8324337374358,,15.533901627593103,1.3142217596774906,1.3142217596774906,,control_sd_only,False,1,19,real,binarized,40,months with time_idx < 40 (before any zone's onset)
+year,2016.2,2016.1999999999998,,2.3360424480146385e-13,0.9733285267845752,0.9733285267845752,,control_sd_only,False,1,19,real,binarized,40,months with time_idx < 40 (before any zone's onset)
+month_of_year,6.1,6.099999999999999,,9.125165812557182e-16,0.9733285267845752,0.9733285267845752,,control_sd_only,False,1,19,real,binarized,40,months with time_idx < 40 (before any zone's onset)
+installed_coal_capacity_share,0.1526780355091789,0.30351619466437874,,0.2495787708759032,-0.6043709512064243,0.6043709512064243,,control_sd_only,False,1,19,real,binarized,40,months with time_idx < 40 (before any zone's onset)
+gas_cost_exposure,1.0876478341497244,1.1801303023098466,,0.65364479056733,-0.14148734831934046,0.14148734831934046,,control_sd_only,False,1,19,real,binarized,40,months with time_idx < 40 (before any zone's onset)
+installed_gas_capacity_share,0.3954791244428473,0.4285570459382957,,0.23879368754168026,-0.13852092086678308,0.13852092086678308,,control_sd_only,False,1,19,real,binarized,40,months with time_idx < 40 (before any zone's onset)
+installed_nuclear_capacity_share,0.1393059910079602,0.1465976721221462,,0.14951559028049297,-0.048768700979655105,0.048768700979655105,,control_sd_only,True,1,19,real,binarized,40,months with time_idx < 40 (before any zone's onset)
+summer_peak,0.3,0.3,,0.0,,,,control_sd_only,False,1,19,real,binarized,40,months with time_idx < 40 (before any zone's onset)
+henry_hub_usd_mmbtu,2.74105086889655,2.74105086889655,,0.0,,,,control_sd_only,False,1,19,real,binarized,40,months with time_idx < 40 (before any zone's onset)

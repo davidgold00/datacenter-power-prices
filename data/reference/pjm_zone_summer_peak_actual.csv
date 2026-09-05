@@ -1,0 +1,388 @@
+year,zone,metered_summer_peak_mw,unrestricted_summer_peak_mw,reported_in_vintage,source_locator,source_url
+2006,AECO,3009.0,3009.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,AEP,24610.0,24839.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 37",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,APS,8734.0,8734.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 37",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,BGE,7198.0,7484.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,COMED,23613.0,23995.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 37",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,DAY,3703.0,3693.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 37",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,DOM,19375.0,19375.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 37",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,DPL,4288.0,4328.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,DUQ,3053.0,3053.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 37",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,JCPL,6702.0,6751.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,METED,2996.0,3000.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,PECO,8932.0,8995.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,PENELEC,3069.0,3069.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,PEPCO,6947.0,6947.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,PPL,7554.0,7688.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,PSEG,11109.0,11229.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2006,RECO,441.0,441.0,2007,"2007-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,AECO,2971.0,3020.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,AEP,24934.0,25301.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 37",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,APS,8607.0,8638.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 37",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,BGE,7113.0,7477.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,COMED,21972.0,21972.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 37",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,DAY,3746.0,3748.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 37",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,DOM,19688.0,20083.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 37",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,DPL,4265.0,4422.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,DUQ,2890.0,2890.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 37",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,JCPL,6152.0,6313.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,METED,2934.0,2995.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,PECO,8549.0,8851.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,PENELEC,2881.0,2901.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,PEPCO,6858.0,6892.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,PPL,7141.0,7304.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,PSEG,10239.0,10475.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2007,RECO,423.0,423.0,2008,"2008-load-forecast-report.pdf, Table B-1, PDF page 35",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,AECO,2638.0,2638.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 36",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,AEP,23730.0,23834.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,APS,8428.0,8432.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,BGE,6929.0,7150.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 36",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,COMED,20948.0,20976.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,DAY,3488.0,3493.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,DOM,19051.0,19060.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,DPL,3985.0,4009.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 36",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,DUQ,2822.0,2822.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,JCPL,6299.0,6398.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 36",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,METED,3045.0,3110.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 36",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,PECO,8824.0,8837.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 36",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,PENELEC,2880.0,2880.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 36",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,PEPCO,6751.0,6752.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 36",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,PPL,7316.0,7370.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 36",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,PSEG,10654.0,10716.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 36",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2008,RECO,440.0,440.0,2009,"2009-load-forecast-report.pdf, Table B-1, PDF page 36",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,AECO,2707.0,2707.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,AEP,21887.0,21887.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,APS,7860.0,7871.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,ATSI,12310.0,12310.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,BGE,6596.0,6596.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,COMED,21218.0,21218.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,DAY,3327.0,3327.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,DOM,18137.0,18153.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,DPL,3843.0,3843.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,DUQ,2732.0,2732.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,JCPL,5738.0,5738.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,METED,2839.0,2839.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,PECO,7993.0,8009.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,PENELEC,2810.0,2817.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,PEPCO,6325.0,6325.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,PPL,6845.0,6853.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,PSEG,9687.0,9687.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2009,RECO,371.0,371.0,2010,"2010-load-forecast-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,AECO,2936.0,2936.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,AEP,23508.0,23508.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 42",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,APS,8480.0,8532.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 42",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,ATSI,13177.0,13177.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 42",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,BGE,6924.0,7498.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,COMED,21914.0,21915.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 42",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,DAY,3387.0,3387.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 42",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,DEOK,5561.0,5561.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 42",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,DOM,19140.0,19428.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 42",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,DPL,4055.0,4055.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,DUQ,2889.0,2889.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 42",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,JCPL,6420.0,6448.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,METED,2940.0,2940.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,PECO,8865.0,8911.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,PENELEC,2970.0,2970.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,PEPCO,6654.0,6718.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,PPL,7214.0,7216.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,PSEG,10761.0,10761.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2010,RECO,430.0,430.0,2011,"2011-pjm-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,AECO,2966.0,2966.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 46",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,AEP,24543.0,24546.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,APS,8975.0,8975.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,ATSI,14032.0,14032.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,BGE,7236.0,7616.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 46",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,COMED,23753.0,23753.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,DAY,3580.0,3580.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,DEOK,5642.0,5642.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,DOM,20085.0,20147.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,DPL,4241.0,4338.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 46",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,DUQ,3012.0,3070.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,JCPL,6604.0,6675.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 46",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,METED,3125.0,3208.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 46",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,PECO,8984.0,9286.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 46",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,PENELEC,3128.0,3128.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 46",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,PEPCO,7023.0,7024.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 46",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,PPL,7527.0,7527.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 46",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,PSEG,10933.0,10998.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 46",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2011,RECO,436.0,436.0,2012,"2012-pjm-load-report.pdf, Table B-1, PDF page 46",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,AECO,2810.0,2853.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 47",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,AEP,23321.0,23508.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 49",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,APS,8525.0,8537.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 49",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,ATSI,13515.0,13516.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 49",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,BGE,7003.0,7435.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 47",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,COMED,23601.0,23602.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 49",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,DAY,3495.0,3495.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 49",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,DEOK,5445.0,5445.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 49",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,DOM,19249.0,19323.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 49",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,DPL,4115.0,4152.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 47",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,DUQ,3055.0,3055.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 49",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,EKPC,1984.0,1984.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 49",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,JCPL,6220.0,6300.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 47",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,METED,3037.0,3039.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 47",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,PECO,8549.0,8727.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 47",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,PENELEC,2908.0,2914.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 47",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,PEPCO,6721.0,6759.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 47",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,PPL,7182.0,7290.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 47",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,PSEG,10470.0,10475.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 47",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2012,RECO,430.0,430.0,2013,"2013-load-forecast-report.pdf, Table B-1, PDF page 47",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,AECO,2740.0,2740.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,AEP,22859.0,22947.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,APS,8678.0,8682.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,ATSI,13142.0,13480.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,BGE,6831.0,7039.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,COMED,22270.0,22290.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,DAY,3358.0,3358.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,DEOK,5109.0,5109.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,DOM,18763.0,18839.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,DPL,4019.0,4019.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,DUQ,2952.0,2952.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,EKPC,1845.0,1845.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,JCPL,6379.0,6379.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,METED,3013.0,3013.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,PECO,8619.0,8655.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,PENELEC,3088.0,3088.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,PEPCO,6534.0,6534.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,PPL,7190.0,7328.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,PSEG,10415.0,10415.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2013,RECO,439.0,439.0,2014,"2014-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,AECO,2444.0,2444.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,AEP,21411.0,21411.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,APS,8085.0,8085.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,ATSI,12162.0,12300.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,BGE,6666.0,6666.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,COMED,19722.0,19723.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,DAY,3192.0,3224.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,DEOK,5039.0,5039.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,DOM,18691.0,18761.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,DPL,3876.0,3876.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,DUQ,2693.0,2693.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,EKPC,1896.0,1896.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 54",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,JCPL,5637.0,5637.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,METED,2817.0,2817.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,PECO,8258.0,8258.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,PENELEC,2789.0,2789.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,PEPCO,6346.0,6346.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,PPL,6716.0,6732.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,PSEG,9516.0,9516.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2014,RECO,389.0,389.0,2015,"2015-load-forecast-report.pdf, Table B-1, PDF page 52",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,AECO,2553.0,2553.0,2016,"2016-load-report.pdf, Table B-1, PDF page 56",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,AEP,21877.0,21877.0,2016,"2016-load-report.pdf, Table B-1, PDF page 58",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,APS,8257.0,8257.0,2016,"2016-load-report.pdf, Table B-1, PDF page 58",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,ATSI,12357.0,12357.0,2016,"2016-load-report.pdf, Table B-1, PDF page 58",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,BGE,6508.0,6508.0,2016,"2016-load-report.pdf, Table B-1, PDF page 56",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,COMED,19766.0,19768.0,2016,"2016-load-report.pdf, Table B-1, PDF page 58",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,DAY,3269.0,3269.0,2016,"2016-load-report.pdf, Table B-1, PDF page 58",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,DEOK,5123.0,5123.0,2016,"2016-load-report.pdf, Table B-1, PDF page 58",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,DOM,18980.0,19024.0,2016,"2016-load-report.pdf, Table B-1, PDF page 58",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,DPL,3822.0,3822.0,2016,"2016-load-report.pdf, Table B-1, PDF page 56",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,DUQ,2805.0,2805.0,2016,"2016-load-report.pdf, Table B-1, PDF page 58",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,EKPC,1920.0,1920.0,2016,"2016-load-report.pdf, Table B-1, PDF page 58",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,JCPL,5819.0,5819.0,2016,"2016-load-report.pdf, Table B-1, PDF page 56",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,METED,2791.0,2792.0,2016,"2016-load-report.pdf, Table B-1, PDF page 56",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,PECO,8095.0,8095.0,2016,"2016-load-report.pdf, Table B-1, PDF page 56",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,PENELEC,2819.0,2819.0,2016,"2016-load-report.pdf, Table B-1, PDF page 56",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,PEPCO,6268.0,6268.0,2016,"2016-load-report.pdf, Table B-1, PDF page 56",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,PPL,6580.0,6580.0,2016,"2016-load-report.pdf, Table B-1, PDF page 56",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,PSEG,9595.0,9595.0,2016,"2016-load-report.pdf, Table B-1, PDF page 56",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2015,RECO,398.0,398.0,2016,"2016-load-report.pdf, Table B-1, PDF page 56",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,AECO,2674.0,2674.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,AEP,22489.0,22489.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,APS,8718.0,8718.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,ATSI,12753.0,12753.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,BGE,6601.0,6932.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,COMED,21175.0,21187.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,DAY,3327.0,3327.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,DEOK,5309.0,5309.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,DOM,19539.0,19559.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,DPL,4127.0,4127.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,DUQ,2797.0,2797.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,EKPC,2026.0,2026.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,JCPL,5955.0,5955.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,METED,2948.0,2948.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,PECO,8364.0,8364.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,PENELEC,2910.0,2910.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,PEPCO,6584.0,6584.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,PPL,6841.0,6841.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,PSEG,9801.0,9801.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2016,RECO,402.0,402.0,2017,"2017-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,AECO,2541.0,2541.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,AEP,21673.0,21673.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,APS,8315.0,8315.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,ATSI,12052.0,12052.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,BGE,6449.0,6449.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,COMED,20351.0,20351.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,DAY,3213.0,3213.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,DEOK,5036.0,5036.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,DOM,18903.0,18903.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,DPL,3813.0,3813.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,DUQ,2683.0,2683.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,EKPC,1987.0,1987.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 59",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,JCPL,5721.0,5721.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,METED,2897.0,2897.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,PECO,8142.0,8142.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,PENELEC,2883.0,2883.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,PEPCO,6098.0,6098.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,PPL,6730.0,6730.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,PSEG,9567.0,9567.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2017,RECO,402.0,402.0,2018,"2018-load-forecast-report.pdf, Table B-1, PDF page 57",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,AECO,2592.0,2592.0,2019,"2019-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,AEP,22250.0,22250.0,2019,"2019-load-report.pdf, Table B-1, PDF page 50",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,APS,8543.0,8543.0,2019,"2019-load-report.pdf, Table B-1, PDF page 50",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,ATSI,12718.0,12728.0,2019,"2019-load-report.pdf, Table B-1, PDF page 50",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,BGE,6627.0,6627.0,2019,"2019-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,COMED,21350.0,21350.0,2019,"2019-load-report.pdf, Table B-1, PDF page 50",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,DAY,3325.0,3325.0,2019,"2019-load-report.pdf, Table B-1, PDF page 50",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,DEOK,5195.0,5195.0,2019,"2019-load-report.pdf, Table B-1, PDF page 50",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,DOM,19245.0,19245.0,2019,"2019-load-report.pdf, Table B-1, PDF page 50",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,DPL,4003.0,4003.0,2019,"2019-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,DUQ,2728.0,2728.0,2019,"2019-load-report.pdf, Table B-1, PDF page 50",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,EKPC,1983.0,1983.0,2019,"2019-load-report.pdf, Table B-1, PDF page 50",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,JCPL,5977.0,5977.0,2019,"2019-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,METED,3027.0,3027.0,2019,"2019-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,PECO,8517.0,8517.0,2019,"2019-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,PENELEC,2998.0,2998.0,2019,"2019-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,PEPCO,6204.0,6204.0,2019,"2019-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,PPL,7129.0,7129.0,2019,"2019-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,PSEG,9884.0,9884.0,2019,"2019-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2018,RECO,415.0,415.0,2019,"2019-load-report.pdf, Table B-1, PDF page 48",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,AECO,2738.0,2738.0,2020,"2020-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,AEP,21758.0,21758.0,2020,"2020-load-report.pdf, Table B-1, PDF page 43",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,APS,8446.0,8446.0,2020,"2020-load-report.pdf, Table B-1, PDF page 43",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,ATSI,12573.0,12582.0,2020,"2020-load-report.pdf, Table B-1, PDF page 43",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,BGE,6706.0,6706.0,2020,"2020-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,COMED,20949.0,20949.0,2020,"2020-load-report.pdf, Table B-1, PDF page 43",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,DAY,3246.0,3246.0,2020,"2020-load-report.pdf, Table B-1, PDF page 43",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,DEOK,5052.0,5052.0,2020,"2020-load-report.pdf, Table B-1, PDF page 43",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,DOM,19608.0,19608.0,2020,"2020-load-report.pdf, Table B-1, PDF page 43",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,DPL,4098.0,4098.0,2020,"2020-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,DUQ,2662.0,2662.0,2020,"2020-load-report.pdf, Table B-1, PDF page 43",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,EKPC,2076.0,2076.0,2020,"2020-load-report.pdf, Table B-1, PDF page 43",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,JCPL,6058.0,6058.0,2020,"2020-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,METED,2987.0,2987.0,2020,"2020-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,PECO,8429.0,8432.0,2020,"2020-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,PENELEC,2866.0,2866.0,2020,"2020-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,PEPCO,6191.0,6191.0,2020,"2020-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,PPL,7070.0,7070.0,2020,"2020-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,PSEG,9753.0,9754.0,2020,"2020-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2019,RECO,394.0,394.0,2020,"2020-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,AECO,2635.0,2635.0,2021,"2021-load-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,AEP,21654.0,21654.0,2021,"2021-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,APS,8638.0,8645.0,2021,"2021-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,ATSI,12466.0,12476.0,2021,"2021-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,BGE,6701.0,6701.0,2021,"2021-load-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,COMED,20221.0,20225.0,2021,"2021-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,DAY,3296.0,3296.0,2021,"2021-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,DEOK,4975.0,4975.0,2021,"2021-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,DOM,20087.0,20090.0,2021,"2021-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,DPL,4086.0,4101.0,2021,"2021-load-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,DUQ,2668.0,2668.0,2021,"2021-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,EKPC,1946.0,1946.0,2021,"2021-load-report.pdf, Table B-1, PDF page 40",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,JCPL,5904.0,5904.0,2021,"2021-load-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,METED,2977.0,2977.0,2021,"2021-load-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,PECO,8148.0,8148.0,2021,"2021-load-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,PENELEC,2912.0,2912.0,2021,"2021-load-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,PEPCO,5887.0,5887.0,2021,"2021-load-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,PPL,7050.0,7050.0,2021,"2021-load-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,PSEG,9558.0,9558.0,2021,"2021-load-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2020,RECO,398.0,398.0,2021,"2021-load-report.pdf, Table B-1, PDF page 38",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,AECO,2631.0,2631.0,2022,"2022-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,AEP,21939.0,21939.0,2022,"2022-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,APS,8866.0,8874.0,2022,"2022-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,ATSI,12605.0,12615.0,2022,"2022-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,BGE,6486.0,6486.0,2022,"2022-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,COMED,21168.0,21168.0,2022,"2022-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,DAY,3317.0,3317.0,2022,"2022-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,DEOK,5306.0,5306.0,2022,"2022-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,DOM,20409.0,20409.0,2022,"2022-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,DPL,4007.0,4007.0,2022,"2022-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,DUQ,2760.0,2760.0,2022,"2022-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,EKPC,2095.0,2095.0,2022,"2022-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,JCPL,6170.0,6170.0,2022,"2022-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,METED,3072.0,3072.0,2022,"2022-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,PECO,8480.0,8480.0,2022,"2022-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,PENELEC,2900.0,2900.0,2022,"2022-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,PEPCO,5829.0,5829.0,2022,"2022-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,PPL,7314.0,7333.0,2022,"2022-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,PSEG,10065.0,10065.0,2022,"2022-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2021,RECO,428.0,428.0,2022,"2022-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,AECO,2615.0,2615.0,2023,"2023-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,AEP,21733.0,21733.0,2023,"2023-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,APS,8413.0,8413.0,2023,"2023-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,ATSI,12772.0,12781.0,2023,"2023-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,BGE,6521.0,6521.0,2023,"2023-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,COMED,21263.0,21263.0,2023,"2023-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,DAY,3348.0,3348.0,2023,"2023-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,DEOK,5167.0,5167.0,2023,"2023-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,DOM,21157.0,21157.0,2023,"2023-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,DPL,4126.0,4126.0,2023,"2023-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,DUQ,2715.0,2715.0,2023,"2023-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,EKPC,2107.0,2107.0,2023,"2023-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,JCPL,6124.0,6124.0,2023,"2023-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,METED,3022.0,3022.0,2023,"2023-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,PECO,8583.0,8583.0,2023,"2023-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,PENELEC,2801.0,2801.0,2023,"2023-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,PEPCO,5834.0,5834.0,2023,"2023-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,PPL,7065.0,7076.0,2023,"2023-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,PSEG,10148.0,10148.0,2023,"2023-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2022,RECO,408.0,408.0,2023,"2023-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,AECO,2629.0,2629.0,2024,"2024-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,AEP,21348.0,21348.0,2024,"2024-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,APS,8584.0,8585.0,2024,"2024-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,ATSI,11963.0,11974.0,2024,"2024-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,BGE,6406.0,6406.0,2024,"2024-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,COMED,22468.0,22468.0,2024,"2024-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,DAY,3241.0,3241.0,2024,"2024-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,DEOK,5135.0,5135.0,2024,"2024-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,DOM,21993.0,21993.0,2024,"2024-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,DPL,4078.0,4094.0,2024,"2024-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,DUQ,2535.0,2541.0,2024,"2024-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,EKPC,2063.0,2063.0,2024,"2024-load-report.pdf, Table B-1, PDF page 41",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,JCPL,5732.0,5732.0,2024,"2024-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,METED,2891.0,2891.0,2024,"2024-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,PECO,8163.0,8163.0,2024,"2024-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,PENELEC,2764.0,2764.0,2024,"2024-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,PEPCO,5872.0,5872.0,2024,"2024-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,PPL,6899.0,6915.0,2024,"2024-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,PSEG,9562.0,9562.0,2024,"2024-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2023,RECO,385.0,385.0,2024,"2024-load-report.pdf, Table B-1, PDF page 39",https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip
+2024,AECO,2567.0,2567.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,AEP,22095.0,22110.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,APS,8816.0,8816.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,ATSI,12511.0,12512.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,BGE,6766.0,6766.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,COMED,21560.0,21560.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,DAY,3365.0,3365.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,DEOK,5171.0,5171.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,DOM,23128.0,23128.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,DPL,4189.0,4202.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,DUQ,2691.0,2691.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,EKPC,2108.0,2108.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,JCPL,6184.0,6184.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,METED,3067.0,3067.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,PECO,8652.0,8652.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,PENELEC,2954.0,2954.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,PEPCO,6162.0,6162.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,PPL,7256.0,7272.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,PSEG,10152.0,10152.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2024,RECO,404.0,404.0,2025,"2025-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx
+2025,AECO,2710.0,2716.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,AEP,23338.0,23564.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,APS,8996.0,9081.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,ATSI,12658.0,12890.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,BGE,6585.0,6612.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,COMED,20714.0,20714.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,DAY,3397.0,3397.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,DEOK,5190.0,5256.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,DOM,23826.0,24271.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,DPL,4199.0,4236.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,DUQ,2695.0,2738.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,EKPC,2162.0,2348.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,JCPL,6274.0,6286.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,METED,3000.0,3037.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,PECO,8380.0,8476.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,PENELEC,2885.0,2917.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,PEPCO,6016.0,6026.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,PPL,7366.0,7508.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,PSEG,10230.0,10259.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx
+2025,RECO,423.0,423.0,2026,"2026-load-report-tables.xlsx, sheet 'Table B1'",https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx

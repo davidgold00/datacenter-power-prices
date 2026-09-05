@@ -1,0 +1,4 @@
+trend_strength,parallel_trends_true,estimator,n_runs,flag_rate,sup_t_flag_rate,slope_flag_rate,mean_lead_slope,interpretation
+0.0,True,sun_abraham,10,0.1,0.1,0.0,-0.029001741563751883,false-positive rate (target <= ~0.10)
+0.25,False,sun_abraham,10,0.8,0.4,0.7,0.22099423360416734,detection rate (higher is better)
+0.6,False,sun_abraham,10,1.0,1.0,1.0,0.5709974594870504,detection rate (higher is better)

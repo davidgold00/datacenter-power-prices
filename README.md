@@ -79,3 +79,16 @@ Every reported point estimate must include an uncertainty interval and the
 assumptions needed for a causal interpretation. Failed data pulls, weak
 pre-trends, estimator disagreement, and missing coverage are reported rather
 than hidden or replaced with fabricated data.
+
+An assumption that could not be tested is reported as **untested**, never as
+satisfied — they are different claims. `make identify` regenerates
+[`reports/identification.md`](reports/identification.md), which gives a
+GREEN/AMBER/RED verdict per assumption; where an input is missing, the check
+writes a `not_estimable` row naming what it needs rather than an empty file or a
+substituted zero.
+
+The checks are themselves validated. `make identify-validate` measures the
+pre-trends test's false-positive and detection rates on panels whose truth is
+known by construction, and `make identify-synthetic` runs every check against the
+Phase 1 data-generating process. A check that has never been shown to fail is not
+evidence.

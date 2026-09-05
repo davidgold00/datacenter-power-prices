@@ -102,7 +102,16 @@ def test_treatment_panel_schema_holds_when_empty(cfg) -> None:
     TREATMENT_SCHEMA.validate(panel, lazy=True)
     zones = cfg.get("markets.pjm_zones", [])
     assert panel["zone"].nunique() == len(zones)
-    assert (panel["dc_load_gw"] >= 0).all()
+    # Observed cells are non-negative; unevidenced cells are NaN. The stronger
+    # ">= 0 everywhere" this once asserted only held because the builder filled
+    # the grid with zeros, which asserted the absence of data centres in every
+    # zone it had no evidence for. See tests/test_zero_protocol.py.
+    observed = panel["dc_load_gw"].dropna()
+    assert (observed >= 0).all()
+    assert panel["value_status"].isin(
+        ["evidenced_value", "lower_bound", "evidenced_zero", "missing"]
+    ).all()
+    assert panel.loc[panel["value_status"] == "missing", "dc_load_gw"].isna().all()
 
 
 def test_treatment_panel_accumulates_and_binarizes(cfg) -> None:
@@ -118,17 +127,21 @@ def test_treatment_panel_accumulates_and_binarizes(cfg) -> None:
     panel = build_treatment_panel(cfg, events)
     TREATMENT_SCHEMA.validate(panel, lazy=True)
 
+    # Monotone over the evidenced span; before the first event the cells are
+    # missing, and a leading NaN is not a decrease.
     series = panel[panel.zone == zone].sort_values("month")["dc_load_gw"]
-    assert series.is_monotonic_increasing
+    assert series.dropna().is_monotonic_increasing
     assert series.max() == pytest.approx(1.5)
 
     treated = panel[(panel.zone == zone) & (panel.treated_post == 1)]
     assert treated["month"].min() == "2021-07"
     assert (treated["dc_load_gw"] >= threshold).all()
-    # Untouched zones stay at zero and never turn on.
+    # Untouched zones are MISSING, not zero, and their treatment status is
+    # unknown rather than untreated -- nothing was found for them because
+    # nothing was looked for.
     others = panel[panel.zone != zone]
-    assert (others["dc_load_gw"] == 0).all()
-    assert (others["treated_post"] == 0).all()
+    assert others["dc_load_gw"].isna().all()
+    assert others["treated_post"].isna().all()
 
 
 def test_treatment_variants_are_independent(cfg) -> None:
@@ -144,7 +157,9 @@ def test_treatment_variants_are_independent(cfg) -> None:
     row_2018 = panel[(panel.zone == zone) & (panel.month == "2018-06")].iloc[0]
     row_2020 = panel[(panel.zone == zone) & (panel.month == "2020-06")].iloc[0]
     assert row_2018["dc_load_gw_request"] == pytest.approx(0.4)
-    assert row_2018["dc_load_gw_energized"] == 0.0
+    # The energized series has no evidence yet in 2018: a queue request is not
+    # an energization, so the energized cell is missing rather than zero.
+    assert pd.isna(row_2018["dc_load_gw_energized"])
     assert row_2020["dc_load_gw_energized"] == pytest.approx(0.4)
 
 

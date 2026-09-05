@@ -22,14 +22,14 @@
     "installed_renewable_capacity_share"
   ],
   "control_set_missing": [],
-  "treated_zones": 0,
-  "treatment_available": false,
+  "treated_zones": 1,
+  "treatment_available": true,
   "degree_day_source": "noaa_gsom_state",
   "installed_capacity": "eia_860m_county_mapped",
   "unclassified_columns": [],
   "rows_with_outcome": 4384,
   "rows_complete_core": 4384,
-  "rows_estimable": 0,
+  "rows_estimable": 4384,
   "hourly_rows": 0,
-  "columns": 71
+  "columns": 74
 }

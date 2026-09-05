@@ -1,0 +1,2 @@
+comparison,weight,n_comparisons,weighted_estimate,avg_estimate,forbidden,twfe_coefficient,implied_twfe,source,treatment_encoding,verdict
+treated vs never-treated,1.0,1,2.7790921666776853,2.7790921666776853,False,2.779092166677726,2.7790921666776853,real,binarized,"GREEN for TWFE -- no already-treated-as-control comparisons arise (no variation in timing, or a single cohort)"

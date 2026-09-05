@@ -59,7 +59,13 @@ def test_energized_treatment_is_non_decreasing_within_zone(cfg) -> None:
 
 
 def test_energized_stock_holds_its_level_between_events(cfg) -> None:
-    """A month with no event inherits the running total, not a zero or a gap."""
+    """A month with no event inherits the running total -- but only after evidence starts.
+
+    Two different questions get the same answer under a naive `fillna(0)` and
+    must not: *after* the first event, an eventless month genuinely adds nothing,
+    so the stock holds. *Before* it, we have no evidence either way, so the cell
+    is missing. Only the first is a zero increment.
+    """
     events = _events([
         {"zone": "DOM", "project_name": "alpha", "event_date": "2019-03", "mw": 1500.0,
          "status": "energized", "source_url": "https://example.test/a", "source_note": "t"},
@@ -70,7 +76,7 @@ def test_energized_stock_holds_its_level_between_events(cfg) -> None:
     assert after.notna().all()
     assert after.to_numpy() == pytest.approx(1.5)
     before = dom[dom["month"] < "2019-03"]["dc_load_gw_energized"]
-    assert (before == 0.0).all()
+    assert before.isna().all()
 
 
 def test_request_variant_may_dip_and_is_exempt(cfg) -> None:
@@ -108,8 +114,13 @@ def test_cohort_is_the_first_month_over_the_threshold(cfg) -> None:
     built = build_treatment_panel(cfg, events)
     dom = built[built["zone"] == "DOM"]
     assert dom["treatment_cohort"].dropna().unique().tolist() == ["2020-08"]
-    assert dom.loc[dom["month"] < "2020-08", "treated_post"].eq(0).all()
     assert dom.loc[dom["month"] >= "2020-08", "treated_post"].eq(1).all()
+    # Before the crossing the cumulative sum of named facilities is a lower
+    # bound below the threshold, which rules treatment out in neither direction,
+    # so treated_post is null rather than 0. Asserting 0 here would re-encode
+    # the claim that an unfound remainder is a found zero.
+    pre = dom.loc[dom["month"] < "2020-08", "treated_post"]
+    assert pre.isna().all()
 
 
 def test_never_treated_zones_have_no_cohort(cfg) -> None:
@@ -120,7 +131,10 @@ def test_never_treated_zones_have_no_cohort(cfg) -> None:
     built = build_treatment_panel(cfg, events)
     others = built[built["zone"] != "DOM"]
     assert others["treatment_cohort"].isna().all()
-    assert others["treated_post"].eq(0).all()
+    # "Never treated" is not established for these zones -- nothing was looked
+    # for and nothing was found, so their status is unknown, not untreated.
+    assert others["treated_post"].isna().all()
+    assert (others["value_status"] == "missing").all()
 
 
 # --- the shipped panel -----------------------------------------------------

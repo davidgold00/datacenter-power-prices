@@ -77,6 +77,38 @@ treatment:
   threshold_sensitivities: [0.5, 2.0]
   lags_months: [0, 3, 6, 12]    # lag treatment as a reverse-causality sensitivity
 
+  # ---------------------------------------------------------------------
+  # Evidence quality per zone. These two lists are the ONLY way a zone-month
+  # can be graded better than `lower_bound`, and both need a citation in
+  # data/reference/evidence_log.md before a zone may be added.
+  # ---------------------------------------------------------------------
+  # A zone belongs here only if a source reports TOTAL zonal data-center load
+  # (a utility's own aggregate), not a sum of named projects. Without that, a
+  # curated event list is a partial inventory and its cumulative sum is a lower
+  # bound -- see build_treatment_panel in src/data/treatment.py.
+  census_quality_zones: []
+  # A zone-month is an evidenced zero only where a source affirmatively
+  # establishes no data-center load. Never populate this to improve coverage.
+  evidenced_zero_zones: []
+  # Denominator for the share-normalized dose. The contemporaneous zone peak is
+  # a MEDIATOR -- data-center load is part of it -- so normalizing by it would
+  # divide the treatment by a function of itself. The denominator is therefore
+  # fixed at a pre-window base year.
+  # Curation window for the treatment series. Deliberately NOT the panel window:
+  # the panel runs to 2026-06 but the treatment is only observed (rather than
+  # forecast) through 2024-12, and estimation.sample_end already truncates there.
+  # Curating past the last observed month would manufacture flat dose.
+  curation_window:
+    start: "2015-01"
+    end: "2024-12"
+  dose_denominator:
+    basis: "zone_summer_peak_mw"
+    base_year: 2014
+    note: >
+      Fixed 2014 zone summer peak, the last full year before the panel opens,
+      so the denominator is predetermined with respect to every in-window
+      treatment path.
+
 # ---------------------------------------------------------------------
 # Outcomes (pipeline runs for each)
 # ---------------------------------------------------------------------
@@ -137,6 +169,32 @@ estimation:
   n_folds: 5                    # cross-fitting folds
   n_rep: 1                      # DML repetitions
   alpha: 0.05                   # -> 95% CI
+
+  # -------------------------------------------------------------------
+  # Design decisions forced by treatment coverage (confirmed with user
+  # 2026-07-29). See docs/treatment_coverage.md and reports/identification.md.
+  # -------------------------------------------------------------------
+  # Only DOM has a realized, citable data-center load series, so the panel has
+  # ONE treated zone. With G = 1 treated cluster the wild cluster bootstrap
+  # admits 2^1 draws and no p-value below 0.5 is attainable, and a single-zone
+  # dose is near-collinear with that zone's fixed effect. The staggered-DiD and
+  # DML arms are therefore reported as explicitly underpowered cross-checks, and
+  # the headline is the synthetic control on DOM, whose donor-permutation
+  # inference does not require many treated clusters.
+  primary_arm: "synthetic_control"
+  underpowered_arms: ["did", "dml", "causal_forest"]
+
+  # The Dominion series is actual only through 2024; 2025 onward is forecast in
+  # the source, so the panel would carry a knowingly FLAT dose across
+  # 2025-01..2026-06 while real load kept growing. That is measurement error in D
+  # that attenuates every estimate, so the estimation sample stops at the last
+  # month the treatment is actually observed. The panel itself still spans the
+  # full window -- this truncates the estimation sample, not the data.
+  sample_end: "2024-12"
+  sample_end_reason: >
+    Treatment series is right-censored: the published Dominion data-center
+    billing-demand series is actual through 2024 and forecast thereafter. Months
+    after sample_end would carry a flat, knowingly-understated dose.
 
   learner:
     kind: "lightgbm"            # fallback: "random_forest"

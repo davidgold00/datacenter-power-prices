@@ -35,6 +35,7 @@ from __future__ import annotations
 import time
 from pathlib import Path
 
+import numpy as np
 import pandas as pd
 import pandera.pandas as pa
 
@@ -69,11 +70,19 @@ TREATMENT_SCHEMA = pa.DataFrameSchema(
     {
         "zone": pa.Column(str, nullable=False),
         "month": pa.Column(str, pa.Check.str_matches(r"^\d{4}-\d{2}$"), nullable=False),
-        "dc_load_gw_request": pa.Column(float, pa.Check.ge(0), nullable=False),
-        "dc_load_gw_energized": pa.Column(float, pa.Check.ge(0), nullable=False),
-        "dc_load_gw": pa.Column(float, pa.Check.ge(0), nullable=False),
-        "treated_post": pa.Column(int, pa.Check.isin([0, 1]), nullable=False),
+        # Nullable by design: an unevidenced zone-month is missing, not zero.
+        "dc_load_gw_request": pa.Column(float, pa.Check.ge(0), nullable=True),
+        "dc_load_gw_energized": pa.Column(float, pa.Check.ge(0), nullable=True),
+        "dc_load_gw": pa.Column(float, pa.Check.ge(0), nullable=True),
+        # Null where a lower bound sits below the threshold: monotonicity
+        # establishes treatment above it but cannot rule it out below.
+        "treated_post": pa.Column(float, pa.Check.isin([0.0, 1.0]), nullable=True),
         "treatment_cohort": pa.Column(str, nullable=True),
+        "value_status": pa.Column(
+            str,
+            pa.Check.isin(["evidenced_value", "lower_bound", "evidenced_zero", "missing"]),
+            nullable=False,
+        ),
         "n_events_cumulative": pa.Column(int, pa.Check.ge(0), nullable=False),
     },
     strict=False,
@@ -436,9 +445,35 @@ class DcLoadEventsLoader(BaseFetcher):
 def build_treatment_panel(cfg: Config, events: pd.DataFrame) -> pd.DataFrame:
     """Zone x month cumulative data-center load, both variants plus the binary.
 
-    Cumulative capacity is a step function: it holds its level between events and
-    never decreases, so months with no event inherit the running total rather
-    than being treated as missing.
+    Cumulative capacity is a step function, so months with no event inherit the
+    running total. That is only true *after* a zone's evidence begins, and only
+    up to the completeness of the underlying census -- two limits this function
+    is built around, because getting them wrong fabricates the control group.
+
+    A cumulative sum over curated events silently asserts a zero increment in
+    every month with no event. Where the event census is a partial inventory of
+    named facilities (the usual case), the running total is a **lower bound** on
+    zonal load, not its value; where a zone has no events at all, the honest
+    value is *missing*, not zero. Filling the grid with zeros would manufacture
+    a clean untreated comparison group out of the absence of research, which is
+    the single most damaging error available to this study. So every cell
+    carries a ``value_status`` drawn from four mutually exclusive states:
+
+    ``evidenced_value``
+        A census-quality source reports total zonal data-center load directly.
+    ``lower_bound``
+        Named facilities sum to at least this much; the remainder is unknown.
+    ``evidenced_zero``
+        A source affirmatively establishes no data-center load. Zero is a
+        substantive empirical claim and needs its own evidence.
+    ``missing``
+        Not established. The default, and never silently upgraded.
+
+    ``lower_bound`` is not merely "missing with extra steps": because zonal load
+    is monotone in the facilities that make it up, a bound *above* the treatment
+    threshold establishes treatment, so those cells are analytically usable for
+    partial-identification bounds. A bound *below* the threshold establishes
+    nothing, which is why ``treated_post`` is nullable here.
     """
     zones = list(cfg.get("markets.pjm_zones", []))
     months = expected_months(cfg)
@@ -464,10 +499,16 @@ def build_treatment_panel(cfg: Config, events: pd.DataFrame) -> pd.DataFrame:
     for statuses, col in ((requested, "dc_load_gw_request"), (energized, "dc_load_gw_energized")):
         agg = cumulative(statuses, col)
         panel = panel.merge(agg, on=["zone", "month"], how="left")
-        panel[col] = panel[col].fillna(0.0)
         panel[f"_n_{col}"] = panel.get(f"_n_{col}", pd.Series(0, index=panel.index)).fillna(0)
         panel = panel.sort_values(["zone", "month"])
+        # Zero-fill only *within* a zone's evidenced span: after the first event a
+        # month with no event genuinely adds nothing, but before it we have no
+        # evidence either way. Zones with no events keep an all-NaN column.
+        increments = panel[col]
+        seen = increments.notna().groupby(panel["zone"]).cummax()
+        panel[col] = increments.where(~seen.astype(bool) | increments.notna(), 0.0)
         panel[col] = panel.groupby("zone")[col].cumsum() / MW_PER_GW
+        panel[col] = panel[col].where(seen.astype(bool))
         panel[f"_n_{col}"] = panel.groupby("zone")[f"_n_{col}"].cumsum()
 
     variants = cfg.get("treatment.variants", {})
@@ -476,15 +517,42 @@ def build_treatment_panel(cfg: Config, events: pd.DataFrame) -> pd.DataFrame:
     panel["dc_load_gw"] = panel[primary_col]
     panel["n_events_cumulative"] = panel["_n_dc_load_gw_energized"].astype(int)
 
+    # Which zones have a census-quality basis, and so earn ``evidenced_value``
+    # rather than ``lower_bound``. Absent an explicit declaration every curated
+    # event is treated as one named facility among an unknown number.
+    census_zones = {
+        str(z).upper() for z in (cfg.get("treatment.census_quality_zones", []) or [])
+    }
+    zero_zones = {
+        str(z).upper() for z in (cfg.get("treatment.evidenced_zero_zones", []) or [])
+    }
+    observed = panel["dc_load_gw"].notna()
+    zone_upper = panel["zone"].str.upper()
+    panel["value_status"] = np.where(
+        observed & zone_upper.isin(census_zones), "evidenced_value",
+        np.where(
+            observed, "lower_bound",
+            np.where(zone_upper.isin(zero_zones), "evidenced_zero", "missing"),
+        ),
+    )
+    # An evidenced zero is a value, so it belongs in the numeric column too.
+    panel.loc[panel["value_status"] == "evidenced_zero", ["dc_load_gw"]] = 0.0
+
     threshold = float(cfg.get("treatment.threshold_gw", 1.0))
     over = panel["dc_load_gw"] >= threshold
     cohort = (
         panel.loc[over].groupby("zone")["month"].min().rename("treatment_cohort").reset_index()
     )
     panel = panel.merge(cohort, on="zone", how="left")
-    panel["treated_post"] = (
-        panel["treatment_cohort"].notna() & (panel["month"] >= panel["treatment_cohort"].fillna("9999-99"))
-    ).astype(int)
+    crossed = panel["treatment_cohort"].notna() & (
+        panel["month"] >= panel["treatment_cohort"].fillna("9999-99")
+    )
+    # Monotonicity buys us a one-sided conclusion and no more: at or above the
+    # threshold the zone is treated whatever the unobserved remainder adds, but
+    # below it a lower bound cannot rule treatment out.
+    undetermined = (panel["value_status"] == "lower_bound") & ~crossed
+    panel["treated_post"] = np.where(crossed, 1.0, np.where(undetermined, np.nan, 0.0))
+    panel.loc[panel["value_status"] == "missing", "treated_post"] = np.nan
 
     panel = panel.drop(columns=[c for c in panel.columns if c.startswith("_n_")])
     dedupe_key_check(panel, ("zone", "month"), "treatment/panel")

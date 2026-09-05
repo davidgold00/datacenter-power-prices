@@ -1,0 +1,4 @@
+through_block,n_controls,controls,n_obs,estimate,std_error,p_value,ci_low,ci_high,r2_within,r2,source,treatment_encoding,pct_change_from_baseline
+none,0,(fixed effects only),2880,4.064850166912883,0.17638029794716506,0.0,3.708087339781774,4.4216129940439926,0.6925196012469993,0.901123891028642,synthetic,continuous_dose,0.0
+first_half,4,"henry_hub_usd_mmbtu, cooling_degree_days, heating_degree_days, total_system_load_mwh",2880,4.092369667324974,0.05056152719175325,0.0,3.9900993253710224,4.194640009278925,0.8424555644301706,0.9493386217709869,synthetic,continuous_dose,0.6770114341752088
+second_half,8,"henry_hub_usd_mmbtu, cooling_degree_days, heating_degree_days, total_system_load_mwh, gas_share, coal_share, renewable_share, reserve_margin",2880,3.987410568758033,0.035522947827176764,0.0,3.9155586247350627,4.059262512781003,0.8683023957690986,0.9576501568229663,synthetic,continuous_dose,-1.9051033857334854

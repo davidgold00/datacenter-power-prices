@@ -9,7 +9,7 @@ eia,rto_fuel,7947,2019-01,2026-06,13,balancing authority,0.0,generation_mwh,2026
 pjm_bra,capacity,220,2018-06,2028-06,20,PJM zone,0.0,capacity_price_usd_mwday,,ok,,121
 pjm,da_lmp,0,,,0,PJM zone,100.0,lmp_usd_mwh,,PENDING KEY,PJM_API_KEY not set; no LMP data fetched or synthesized,0
 treatment_data,pjm_large_load_forecast,5040,2026-01,2046-12,20,PJM zone,0.0,large_load_mw,,FORECAST ONLY -- NOT REALIZED LOAD,PJM Table B-9b forward forecast; only 6 month(s) overlap the panel window ending 2026-06. Not usable as the realized-load treatment.,252
-treatment_data,dc_load_events,0,,,0,PJM zone,100.0,mw,,EMPTY -- TREATMENT UNAVAILABLE,no curated data-center load events; none fabricated. Phase 3 cannot construct the treatment variable until this is populated.,0
+treatment_data,dc_load_events,121,2015-01,2024-12,1,PJM zone,0.0,mw,,THIN COVERAGE: 1/20 zones,,120
 treatment_data,lbnl_queue,0,,,0,ISO/region,100.0,mw,,PENDING MANUAL DOWNLOAD,emp.lbl.gov blocks automated fetch; save the workbook to /Users/davidgold/datacenter-power-prices/data/raw/treatment/lbnl_queues_latest.xlsx,0
 noaa,degree_days,11552,2015-01,2026-06,42,state,0.0,degree_days,2026-07-28T16:03:46+00:00,ok,,138
 imm,attribution,4,2022/2023-2025/2026,2026/2027,4,published figure,0.0,value_usd,,4 figure(s) secondary-sourced,benchmark for Phase 6 external validation; page refs pending primary confirmation,0

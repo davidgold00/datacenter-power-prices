@@ -337,3 +337,48 @@ they are not treatment zeros.
 - Strict project-capacity evidence: **13 events** retained separately: nine Tier A
   and four Tier B (nine DOM events and four COMED events). These are not treated
   as complete zonal load.
+
+---
+
+# Part D addendum — PJM forecast vintages, auction calendar, Dominion census levels
+
+Added 2026-07-29. Every URL in this section was requested and its content read in-session;
+none is recalled or constructed. Where a fetch returned something other than the expected
+document, that is recorded here rather than silently dropped.
+
+## D.1 Sources used
+
+| source | URL | verification | what it supplied |
+|---|---|---|---|
+| PJM archived load forecast reports, 20 vintages 2007–2026 | `https://www.pjm.com/-/media/DotCom/planning/res-adeq/load-forecast/previous-load-forecast-reports.zip` | downloaded fresh; **sha256 954b3ed06ca04557… byte-identical** to the cached copy, so the tables read are the tables published | Table B-1 zone summer peaks (6,392 forecast cells) and base-year metered actuals (387 zone-years) |
+| PJM 2026 load report tables | `https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2026-load-report-tables.xlsx` | HTTP 206, workbook opened, sheet `Table B1` read | 2026 vintage, cell-level (no text extraction) |
+| PJM 2025 load report tables | `https://www.pjm.com/-/media/DotCom/library/reports-notices/load-forecast/2025-load-report-tables.xlsx` | opened from the archive | 2025 vintage |
+| PJM RPM auction schedule | `https://www.pjm.com/-/media/DotCom/markets-ops/rpm/rpm-auction-info/rpm-auction-schedule.xlsx` | downloaded, sheet `Future Schedule Post` read | scheduled BRA dates, 2028/29 and 2029/30 only |
+| PJM BRA reports, 11 delivery years | `…/rpm-auction-info/{DY}/{DY}-base-residual-auction-report.pdf` and `…/{DY}-bra-report.pdf` (paths differ by era) | **each file type-checked as PDF**; sha256 recorded per row in `auction_calendar.csv` | delivery windows, 3 cover dates |
+| Dominion Energy Virginia, "Data Center Forecasting" | `https://www.in.gov/iurc/files/1.-Data-Center-Forecasting.pdf` | re-downloaded and re-read in-session; slide 6 data labels confirmed | DOM annual billing demand 2013–2024 (census-quality zone totals) |
+
+## D.2 Leads that did not become citations
+
+| lead | why it is not cited |
+|---|---|
+| `…/rpm-auction-info/{DY}/{DY}-bra-report.pdf` for 2018/19–2025/26 | Returned **HTTP 200 with an HTML error page**, eight files byte-identical at 25,463 bytes. A status code is not proof of a document; the file type was checked and these were discarded. |
+| "BRA clears against the January-preceding load forecast vintage" | Searched for in all eleven BRA reports; **stated in none**. Probably true, but a convention is not a citation, so `forecast_vintage_used` is missing in all 11 rows. |
+| Search-engine summary giving 2028/29 results as "announced July 14, 2026" | A search summary is not a source. The 2028/29 report cover says 2026-05-12 and PJM's schedule says 2026-06-23; **both recorded, neither adopted, cell left missing.** |
+| Dominion slide 9 (3,514 MW for 2024) | Conflicts with slide 6 (3,584 MW) by 70 MW. Slide 6 used because it labels the actual/forecast boundary; **conflict logged in the source row, not averaged.** |
+| Dominion 2025F–2030P | Forecast, not actual. Excluded; the series is right-censored at 2024. |
+
+## D.3 Coverage restatement
+
+The earlier coverage line (33 / 2,880 = 1.15%) was computed on a 2013-01…2024-12 grid. The
+curation window is now **2015-01…2024-12** (20 × 120 = 2,400), matching the estimation
+sample. On that grid:
+
+| dataset | populated | zones |
+|---|---|---|
+| realized `dc_zone_month_panel.csv` | **9.8%** — 5.0% `evidenced_value`, 4.8% `lower_bound`, **0% `evidenced_zero`** | **2 / 20** |
+| `pjm_forecast_dose_panel.csv` | **100%** | **20 / 20** |
+| `pjm_forecast_summer_peak.csv` | 20 / 20 vintages complete | 20 / 20 |
+
+The realized series is sparse and says so. The forecast series is complete — and it is
+official, zone-level and dated by PJM's own cover pages, which is why Part F can measure
+donor exposure instead of assuming it.
