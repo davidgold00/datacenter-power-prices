@@ -58,6 +58,21 @@ LOG = get_logger("features.panel_build")
 
 MW_PER_GW = 1000.0
 SUMMER_MONTHS = (6, 7, 8, 9)
+
+# Added by the curated treatment builder (src/data/treatment.py). Carried through
+# verbatim when present; absent (older events-only build) they are simply not
+# joined, and the roles registry still classifies them so nothing is unlabelled.
+CURATED_TREATMENT_COLUMNS = [
+    "dc_load_value_status",
+    "dc_load_gw_lower_bound",
+    "dc_load_share_zone_peak",
+    "forecast_dose_gw",
+    "forecast_dose_gw_from2021",
+    "forecast_dose_share_from2015",
+    "forecast_dose_share_from2021",
+    "forecast_revision_mw",
+    "forecast_vintage_year",
+]
 SEASONS = {12: "winter", 1: "winter", 2: "winter", 3: "spring", 4: "spring", 5: "spring",
            6: "summer", 7: "summer", 8: "summer", 9: "fall", 10: "fall", 11: "fall"}
 
@@ -350,13 +365,19 @@ def treatment_panel(cfg: Config) -> tuple[pd.DataFrame, bool]:
     """
     path = REPO_ROOT / "data/processed/treatment_panel.parquet"
     columns = ["unit", "period", "dc_load_gw", "dc_load_gw_request",
-               "dc_load_gw_energized", "n_events_cumulative", "cohort", "treated_post"]
+               "dc_load_gw_energized", "n_events_cumulative", "cohort", "treated_post",
+               *CURATED_TREATMENT_COLUMNS]
     if not path.exists():
         LOG.warning("%s not built -- treatment columns will be missing", path)
         return pd.DataFrame(columns=columns), False
 
     tp = pd.read_parquet(path).rename(
-        columns={"zone": "unit", "month": "period", "treatment_cohort": "cohort"}
+        columns={
+            "zone": "unit",
+            "month": "period",
+            "treatment_cohort": "cohort",
+            "value_status": "dc_load_value_status",
+        }
     )
     available = bool(pd.to_numeric(tp["dc_load_gw"], errors="coerce").fillna(0).abs().sum() > 0)
     if not available:
@@ -485,6 +506,14 @@ def add_engineered(cfg: Config, panel: pd.DataFrame) -> pd.DataFrame:
     # months. shift(k) within unit on a sorted, gapless spine cannot look ahead.
     for k in cfg.get("panel_build.treatment.lags", [1, 2, 3, 4, 5, 6]):
         panel[f"dc_load_gw_l{int(k)}"] = panel.groupby("unit")["dc_load_gw"].shift(int(k))
+    # The forecast dose steps once a year (each January vintage), so its useful
+    # lags are annual: the auction that priced delivery year t cleared against a
+    # vintage published one to three years earlier.
+    if "forecast_dose_gw" in panel.columns:
+        for k in cfg.get("panel_build.treatment.forecast_lags", [12, 24, 36]):
+            panel[f"forecast_dose_gw_l{int(k)}"] = (
+                panel.groupby("unit")["forecast_dose_gw"].shift(int(k))
+            )
 
     # Logs for the percent-effect robustness spec; headline stays in levels.
     for source, target in (("retail_price_usd_mwh", "log_retail_price"),
@@ -536,6 +565,10 @@ def apply_missing_policy(cfg: Config, panel: pd.DataFrame, roles: CausalRoles) -
     for column in never:
         if column in panel.columns and panel[column].notna().any():
             panel[f"{column}_imputed"] = False
+    # The forecast dose is a step function by construction (the level between
+    # vintages genuinely is the last published one), never a fill of unknowns.
+    if "forecast_dose_gw" in panel.columns and panel["forecast_dose_gw"].notna().any():
+        panel["forecast_dose_gw_imputed"] = False
 
     return panel
 
@@ -630,11 +663,16 @@ def build_monthly_panel(cfg: Config) -> tuple[pd.DataFrame, dict[str, object]]:
     if treatment_available:
         # Donor balancing authorities sit outside the PJM treatment population,
         # so their zero is structural rather than missing. Only assert it once
-        # there is an events table to be outside of.
+        # there is an events table to be outside of. The forecast dose is a PJM
+        # planning product and is left missing for donors: their exposure is
+        # unmeasured, not zero (docs/donor_pool_assessment.md).
         donors = panel["unit_kind"].eq("donor_ba")
         for column in ("dc_load_gw", "dc_load_gw_request", "dc_load_gw_energized",
                        "n_events_cumulative", "treated_post"):
             panel.loc[donors, column] = 0.0
+        if "dc_load_value_status" in panel.columns:
+            panel["dc_load_value_status"] = panel["dc_load_value_status"].fillna("missing")
+            panel.loc[donors, "dc_load_value_status"] = "outside_population"
 
     # --- confounders -----------------------------------------------------
     panel = safe_join(panel, dd, on=["unit", "period"], label="degree_days")

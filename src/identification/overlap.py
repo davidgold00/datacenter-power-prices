@@ -41,9 +41,12 @@ from sklearn.model_selection import GroupKFold
 from src.identification.sample import (
     CONTINUOUS,
     IdentificationSample,
+    artifact_suffix,
+    dose_support_reason,
     not_estimable_row,
     sample_from_args,
     source_argument,
+    without_dose_support,
 )
 from src.utils.config import base_parser, load_config
 from src.utils.logging import banner, get_logger
@@ -274,7 +277,11 @@ def plot_overlap(
 
 def run(cfg, sample: IdentificationSample) -> dict[str, object]:
     if not sample.estimable:
-        return {"binned": not_estimable_row("overlap", sample), "summary": None}
+        return {"binned": not_estimable_row("overlap", sample), "summary": None, "sample": sample}
+    thin = dose_support_reason(sample)
+    if thin:
+        sample = without_dose_support(sample, thin)
+        return {"binned": not_estimable_row("overlap", sample), "summary": None, "sample": sample}
 
     controls = [c for c in sample.controls if c in sample.data.columns]
     needed = [sample.treatment, *controls]
@@ -322,7 +329,7 @@ def main() -> None:
     LOG.info(sample.describe())
     out = run(cfg, sample)
 
-    suffix = "" if sample.source == "real" else f"_{sample.source}"
+    suffix = artifact_suffix(sample)
     binned_path = cfg.table(f"overlap_diagnostics{suffix}.csv")
     out["binned"].to_csv(binned_path, index=False)
 
@@ -344,6 +351,9 @@ def main() -> None:
                  s["n_thin_bins"], len(out["binned"]), 100 * s["share_obs_in_thin_bins"])
         LOG.info("VERDICT: %s", s["verdict"])
     else:
+        # The run may have marked the sample not estimable itself (too few dosed
+        # zones); use that copy so the artifact and the log carry the reason.
+        sample = out.get("sample", sample)
         not_estimable_row("overlap_summary", sample).to_csv(summary_path, index=False)
         from src.identification.pretrends import plot_unavailable
 

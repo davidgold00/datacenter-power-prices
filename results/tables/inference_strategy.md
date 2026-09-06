@@ -19,11 +19,11 @@ Standard errors cluster by **`zone`**. Electricity prices are strongly serially 
 
 | method | estimate | t | p |
 |---|---|---|---|
-| analytical CRV1 (t reference) | 2.7791 | 4.277 | 0.0004 |
-| wild cluster bootstrap-t (Rademacher, null imposed, B=9999) | — | 4.259 | 0.4130 |
-| randomization inference (onset permuted, 2000 draws) | — | 4.277 | 0.2049 |
+| analytical CRV1 (t reference) | 3.2211 | 4.063 | 0.0007 |
+| wild cluster bootstrap-t (Rademacher, null imposed, B=9999) | — | 4.046 | 0.4149 |
+| randomization inference (onset permuted, 2000 draws) | — | 4.063 | 0.2489 |
 
-**Agreement:** DIVERGENT -- p ranges 0.0004 to 0.4130 across methods, straddling 0.05. The methods disagree about significance; the wild cluster bootstrap and randomization inference are the ones to believe at this cluster count.
+**Agreement:** DIVERGENT -- p ranges 0.0007 to 0.4149 across methods, straddling 0.05. The methods disagree about significance; the wild cluster bootstrap and randomization inference are the ones to believe at this cluster count.
 
 ## What Phase 5 must do
 

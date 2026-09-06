@@ -50,6 +50,7 @@ from src.identification.pretrends import (
     wald_all_zero,
 )
 from src.identification.sample import (
+    artifact_suffix,
     BINARY,
     IdentificationSample,
     not_estimable_row,
@@ -286,7 +287,7 @@ def main() -> None:
     LOG.info(sample.describe())
     out = run(cfg, sample)
 
-    suffix = "" if sample.source == "real" else f"_{sample.source}"
+    suffix = artifact_suffix(sample)
     near_path = cfg.table(f"anticipation_near_onset{suffix}.csv")
     shift_path = cfg.table(f"anticipation_onset_shift{suffix}.csv")
     out["near"].to_csv(near_path, index=False)

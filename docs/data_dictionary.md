@@ -315,23 +315,37 @@ in Phase 3 from the retained hourly cache.
 
 ### 4.2 `data/processed/treatment_panel.parquet` — zone × month
 
+Built by `build_treatment_panel_from_curated` in
+[`src/data/treatment.py`](../src/data/treatment.py) from two reconciliation-gated
+curated inputs: `data/reference/dc_zone_month_panel.csv` (realized; `make dc-panel`)
+and `data/reference/pjm_forecast_dose_panel.csv` (anticipatory; `make forecast-dose`).
+The events-only construction (`build_treatment_panel`) remains as the fallback and
+the unit-test fixture.
+
 | Column | Unit | Transformation |
 |---|---|---|
 | `zone` / `month` | identifier / YYYY-MM | Full 20 × 138 grid |
-| `dc_load_gw_request` | GW | Cumulative MW of request-dated events ÷ 1,000 |
-| `dc_load_gw_energized` | GW | Cumulative MW of energized events ÷ 1,000 (**primary**) |
-| `dc_load_gw` | GW | Alias of the configured `primary_variant` |
-| `treatment_cohort` | YYYY-MM | First month `dc_load_gw` ≥ `treatment.threshold_gw` (default 1.0) |
-| `treated_post` | 0/1 | 1 at and after the cohort month |
-| `n_events_cumulative` | count | Energized events to date; a thinness indicator |
+| `dc_load_gw` | GW | **Realized D.** PJM's zonal data-center *Historical July Peak* (census quality, tier A), evidenced values only. Populated in **July** of each observed year for AEP (2019–24), COMED (2015–24), DOM (2015–24), PSEG (2019–24); missing everywhere else. A July peak is not a monthly level, so it is not carried across months (QA §5.5). |
+| `dc_load_gw_energized` | GW | Alias of `dc_load_gw` under the primary (energized) variant |
+| `dc_load_gw_request` | GW | Entirely missing: no request-dated events curated. The forecast dose plays the anticipatory role. |
+| `dc_load_gw_lower_bound` | GW | Sum of named, cited facility phases (`dc_load_events.csv`). A **lower bound**, kept apart from `dc_load_gw` |
+| `dc_load_share_zone_peak` | fraction | `dc_load_gw` ÷ fixed 2014 metered zone summer peak (A3) |
+| `value_status` | enum | `evidenced_value` / `lower_bound` / `evidenced_zero` / `missing` per cell (A6); renamed `dc_load_value_status` in the monthly panel |
+| `treatment_cohort` | YYYY-MM | First month an evidenced value **or** a lower bound reaches `treatment.threshold_gw` (1.0 GW): DOM at **2017-07** |
+| `treated_post` | 0/1/null | 1 at and after the cohort; 0 only where an evidenced value sits below the threshold; null where undetermined |
+| `n_events_cumulative` | count | Named facility phases behind the cell; a thinness indicator (collider, never a control) |
+| `forecast_dose_gw` | GW | **Anticipatory D (S4).** Cumulative like-for-like revision to PJM's 3-year-ahead zonal summer-peak forecast since the 2015 vintage, stepped at each vintage's publication month. Complete, all 20 zones |
+| `forecast_dose_gw_from2021` | GW | Same, cumulated from the 2021 vintage (pre-registered sensitivity baseline) |
+| `forecast_dose_share_from2015` / `_from2021` | fraction | The two baselines ÷ fixed 2014 metered zone peak |
+| `forecast_revision_mw` | MW | The single-vintage revision in its publication month only |
+| `forecast_vintage_year` | year | Which vintage the month's dose comes from |
 
-Cumulative capacity is a step function: months without an event inherit the
-running total rather than being treated as missing.
-
-**Status: EMPTY — treatment is currently UNAVAILABLE.** No curated events have
-been sourced and **none were fabricated**. The panel builds correctly with all
-zeros and zero treated zones. Phase 3 cannot construct a treatment variable, and
-no causal estimate is possible, until this file is populated.
+**Coverage (2015-01 … 2024-12 curation window, 20 × 120 cells):** realized
+`evidenced_value` 32 cells (1.3%), `lower_bound` 214 (8.9%), `missing` 2,154 (89.8%),
+`evidenced_zero` **0** — no source establishes the absence of data-center load in
+any zone-month. Forecast dose: 100%. Months after 2024-12 are missing for the
+realized series (right-censored by the curation window) and populated for the
+forecast dose through 2026-06.
 
 ### 4.3 `data/reference/pjm_large_load_forecast.csv` — PJM Table B-9b
 
@@ -463,11 +477,21 @@ The **role** column below is authoritative and comes from [`data/reference/causa
 
 | Column | Unit | Role | Source | Transform | Missing-data rule |
 |---|---|---|---|---|---|
-| `dc_load_gw` | GW | `treatment` | data/reference/dc_load_events.csv -> src/data/treatment.py | — | NEVER imputed |
-| `dc_load_gw_energized` | GW | `treatment` | data/reference/dc_load_events.csv -> src/data/treatment.py | — | NEVER imputed |
-| `dc_load_gw_request` | GW | `treatment` | data/reference/dc_load_events.csv -> src/data/treatment.py | — | NEVER imputed |
-| `treated_post` | — | `treatment` | data/reference/dc_load_events.csv -> src/data/treatment.py | — | — |
+| `dc_load_gw` | GW | `treatment` | data/reference/dc_zone_month_panel.csv (PJM accuracy report July peaks) -> src/data/treatment.py | evidenced values only; July of each observed year, 4 zones | NEVER imputed; missing is not zero |
+| `dc_load_gw_energized` | GW | `treatment` | as above | alias of the primary variant | NEVER imputed |
+| `dc_load_gw_request` | GW | `treatment` | (no request-dated events curated) | entirely missing | NEVER imputed |
+| `dc_load_gw_lower_bound` | GW | `treatment` | data/reference/dc_load_events.csv -> dc_zone_month_panel.csv | sum of named facility phases; a lower bound | NEVER imputed |
+| `dc_load_share_zone_peak` | fraction | `treatment` | derived | dc_load_gw ÷ fixed 2014 zone summer peak | — |
+| `dc_load_value_status` | enum | `meta` | src/data/treatment.py | evidence state per cell (A6) | — |
+| `treated_post` | — | `treatment` | src/data/treatment.py | 1 from the threshold crossing; 0 only where evidenced below; null otherwise | — |
 | `n_events_cumulative` | — | `collider` | data/reference/dc_load_events.csv -> src/data/treatment.py | — | — |
+| `forecast_dose_gw` | GW | `treatment` | data/reference/pjm_forecast_dose_panel.csv -> src/data/treatment.py | cumulative 3-yr-ahead forecast revision since the 2015 vintage; stepped at publication month | step function by construction; never filled |
+| `forecast_dose_gw_from2021` | GW | `treatment` | as above | 2021-baseline sensitivity | — |
+| `forecast_dose_share_from2015` | fraction | `treatment` | as above | ÷ fixed 2014 zone peak | — |
+| `forecast_dose_share_from2021` | fraction | `treatment` | as above | ÷ fixed 2014 zone peak | — |
+| `forecast_revision_mw` | MW | `treatment` | as above | single-vintage news, publication month only | — |
+| `forecast_vintage_year` | year | `meta` | as above | provenance | — |
+| `forecast_dose_gw_l12` / `_l24` / `_l36` | GW | `treatment` | computed in src/features/panel_build.py | annual lags of the forecast dose, strictly backward-looking | — |
 | `dc_load_gw_l1` | — | `treatment` | computed in src/features/panel_build.py | — | — |
 | `dc_load_gw_l2` | — | `treatment` | computed in src/features/panel_build.py | — | — |
 | `dc_load_gw_l3` | — | `treatment` | computed in src/features/panel_build.py | — | — |

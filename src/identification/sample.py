@@ -103,12 +103,18 @@ class IdentificationSample:
                 f"({self.meta.get('rows_dropped_after_sample_end', 0)} rows dropped: "
                 f"treatment right-censored)"
             )
+        excluded = ""
+        if self.meta.get("exclude_zones"):
+            excluded = f", comparison set excludes {self.meta['exclude_zones']}"
         return (
             f"source={self.source}: {len(self.data):,} rows, "
             f"{self.data[self.unit_col].nunique()} zones "
             f"({self.n_treated_clusters} ever-treated), "
             f"{self.data[self.time_col].nunique()} periods, "
-            f"{len(self.controls)} controls{truncation}"
+            f"{len(self.controls)} controls, treatment={self.treatment} "
+            f"(threshold {self.meta.get('threshold_label', self.meta.get('threshold_gw'))}, "
+            f"{self.meta.get('n_dose_cells', 'n/a')} dose cells over "
+            f"{self.meta.get('n_dose_zones', 'n/a')} zones){truncation}{excluded}"
         )
 
 
@@ -123,17 +129,25 @@ def _panel_path(cfg: Config):
     )
 
 
-def _derive_cohort_idx(panel: pd.DataFrame, threshold_gw: float) -> pd.Series:
+def _derive_cohort_idx(
+    panel: pd.DataFrame, threshold: float, treatment: str = "dc_load_gw"
+) -> pd.Series:
     """Onset ``time_idx`` per zone; 0 for never-treated.
 
     Phase 3 writes a `cohort` timestamp, but deriving it here from the dose keeps the
     threshold a Phase 4 knob (the config carries `threshold_sensitivities`) and means
     the event study and the Bacon decomposition cannot drift apart.
+
+    For the realized dose a lower bound at or above the threshold also establishes
+    onset (docs/decisions.md A6): whatever the unfound remainder adds, the zone is
+    over the line. Below it a bound rules nothing out, so it never sets a cohort.
     """
-    dose = panel["dc_load_gw"]
+    dose = panel[treatment]
+    if treatment == "dc_load_gw" and "dc_load_gw_lower_bound" in panel.columns:
+        dose = dose.where(dose.notna(), panel["dc_load_gw_lower_bound"])
     if not dose.notna().any():
         return pd.Series(0, index=panel.index, dtype=int)
-    crossed = panel.loc[dose >= threshold_gw]
+    crossed = panel.loc[dose >= threshold]
     onset = crossed.groupby("zone")["time_idx"].min()
     return panel["zone"].map(onset).fillna(0).astype(int)
 
@@ -145,6 +159,8 @@ def load_real(
     treatment: str = "dc_load_gw",
     threshold_gw: float | None = None,
     include_donors: bool = False,
+    exclude_zones: tuple[str, ...] | list[str] = (),
+    tag: str = "",
 ) -> IdentificationSample:
     """The Phase 3 monthly panel, normalised.
 
@@ -153,6 +169,13 @@ def load_real(
     would compare zones that do not share a capacity auction, a transmission planning
     process, or a market monitor. They are available for the sensitivity, not the
     headline comparison.
+
+    `treatment` selects the dose column the binarization and the continuous checks
+    read: the realized `dc_load_gw` (default) or the anticipatory forecast dose. The
+    threshold is applied to that same column, so a share-normalized treatment takes a
+    share-scale threshold. `exclude_zones` drops named zones from the comparison set
+    -- the "narrower comparison set" adaptation, recorded in `meta` and in every
+    artifact's suffix via `tag`.
     """
     path = _panel_path(cfg)
     if not path.exists():
@@ -165,6 +188,9 @@ def load_real(
     )
 
     work = panel if include_donors else panel[panel["unit_kind"].eq("pjm_zone")]
+    exclude_zones = tuple(str(z) for z in exclude_zones if str(z))
+    if exclude_zones:
+        work = work[~work["zone"].isin(exclude_zones)]
     work = work.copy()
 
     # Truncate to the last month the treatment is actually OBSERVED rather than
@@ -178,7 +204,12 @@ def load_real(
         keep = work["period"].astype(str) <= str(sample_end)
         n_dropped = int((~keep).sum())
         work = work[keep]
-    work["cohort_idx"] = _derive_cohort_idx(work, threshold)
+    if treatment not in work.columns:
+        raise KeyError(
+            f"treatment column {treatment!r} is not in the panel; available treatment "
+            f"columns: {sorted(c for c in work.columns if 'dc_load' in c or 'forecast' in c)}"
+        )
+    work["cohort_idx"] = _derive_cohort_idx(work, threshold, treatment)
     work["ever_treated"] = (work["cohort_idx"] > 0).astype(int)
     work["treated_post"] = (
         (work["cohort_idx"] > 0) & (work["time_idx"] >= work["cohort_idx"])
@@ -187,14 +218,21 @@ def load_real(
         work["cohort_idx"] > 0, work["time_idx"] - work["cohort_idx"], np.nan
     )
 
+    threshold_units = "GW" if treatment.endswith("_gw") else f"of {treatment}"
     meta: dict[str, object] = {
         "panel_path": str(path.relative_to(REPO_ROOT)),
+        "treatment": treatment,
         "threshold_gw": threshold,
+        "threshold_label": f"{threshold:g} {threshold_units}",
+        "tag": str(tag or ""),
+        "exclude_zones": list(exclude_zones),
         "include_donors": include_donors,
         "n_zones": int(work["zone"].nunique()),
         "sample_end": str(sample_end) if sample_end else "",
         "rows_dropped_after_sample_end": n_dropped,
         "sample_end_reason": str(cfg.get("estimation.sample_end_reason", "")).strip(),
+        "n_dose_cells": int(work[treatment].notna().sum()),
+        "n_dose_zones": int(work.loc[work[treatment].notna(), "zone"].nunique()),
     }
 
     reason = _real_estimability(work, outcome=outcome, treatment=treatment)
@@ -214,16 +252,59 @@ def _real_estimability(panel: pd.DataFrame, *, outcome: str, treatment: str) -> 
         return f"outcome `{outcome}` is unavailable in the panel"
     if treatment not in panel or not panel[treatment].notna().any():
         return (
-            f"treatment `{treatment}` is entirely missing: data/reference/"
-            "dc_load_events.csv holds no curated events, so Phase 3 wrote the "
-            "treatment columns as missing rather than zero. Curate cited events "
-            "and rerun `make data panel`."
+            f"treatment `{treatment}` is entirely missing: no curated series reached "
+            "the panel, so Phase 3 wrote the treatment columns as missing rather than "
+            "zero. Run `make treatment data panel`."
         )
     if panel[treatment].nunique(dropna=True) < 2:
         return f"treatment `{treatment}` has no variation"
     if not (panel["cohort_idx"] > 0).any():
         return "no zone crosses the configured treatment threshold"
     return None
+
+
+def dose_support_reason(sample: IdentificationSample, minimum_zones: int = 2) -> str | None:
+    """Why a continuous-dose check cannot run, or None when it can.
+
+    The DML-side checks cross-fit by zone, so they need the dose to be evidenced in at
+    least two zones. When it is not, the honest artifact is a `not_estimable` row that
+    says so -- not a traceback, and not a number computed on one zone's time series.
+    """
+    dose = sample.data[sample.treatment]
+    zones = sample.data.loc[dose.notna(), sample.unit_col].unique().tolist()
+    if len(zones) >= minimum_zones:
+        return None
+    return (
+        f"continuous dose `{sample.treatment}` is evidenced in only {len(zones)} zone(s) "
+        f"({', '.join(sorted(zones)) or 'none'}) in this sample; a within-zone "
+        f"dose-response check needs at least {minimum_zones} dosed zones to cross-fit "
+        f"by zone"
+    )
+
+
+def without_dose_support(sample: IdentificationSample, reason: str) -> IdentificationSample:
+    """The same sample marked not estimable, so `not_estimable_row` carries the reason."""
+    from dataclasses import replace
+
+    return replace(sample, reason=reason)
+
+
+def artifact_suffix(sample: IdentificationSample, *, timing: str | None = None) -> str:
+    """Filename suffix every Phase 4 artifact carries, so runs never overwrite each other.
+
+    Real-panel default run: no suffix (the artifacts of record). Synthetic runs carry
+    the source (and, for the pre-trends check, the timing regime). A `tag` -- set when
+    the run targets a non-default treatment or comparison set -- is appended last.
+    """
+    parts: list[str] = []
+    if sample.source != REAL:
+        parts.append(sample.source)
+        if timing:
+            parts.append(timing)
+    tag = str(sample.meta.get("tag") or "")
+    if tag:
+        parts.append(tag)
+    return "".join(f"_{p}" for p in parts)
 
 
 # ---------------------------------------------------------------------------
@@ -486,6 +567,38 @@ def source_argument(parser):
             "(parallel trends TRUE)"
         ),
     )
+    parser.add_argument(
+        "--treatment",
+        default=None,
+        help=(
+            "real source only: the dose column to binarize and diagnose "
+            "(default: treatment.continuous_col, the realized dc_load_gw; "
+            "e.g. forecast_dose_share_from2015 for the anticipatory S4 encoding)"
+        ),
+    )
+    parser.add_argument(
+        "--threshold",
+        type=float,
+        default=None,
+        help=(
+            "real source only: onset threshold applied to --treatment "
+            "(default: treatment.threshold_gw). Same units as the treatment column."
+        ),
+    )
+    parser.add_argument(
+        "--exclude-zones",
+        default="",
+        help=(
+            "real source only: comma-separated zones dropped from the comparison set "
+            "(the narrower-comparison adaptation; e.g. AEP,DAY,COMED)"
+        ),
+    )
+    parser.add_argument(
+        "--tag",
+        default="",
+        help="suffix appended to every artifact this run writes (required when "
+             "--treatment, --threshold or --exclude-zones deviate from the defaults)",
+    )
     return parser
 
 
@@ -493,4 +606,27 @@ def sample_from_args(cfg: Config, args) -> IdentificationSample:
     """Build the sample a CLI asked for, passing synthetic-only options through."""
     if args.source == SYNTHETIC:
         return load_synthetic(cfg, timing=getattr(args, "timing", CONFOUNDED_TIMING))
-    return load_real(cfg)
+    treatment = getattr(args, "treatment", None) or str(
+        cfg.get("treatment.continuous_col", "dc_load_gw")
+    )
+    exclude = tuple(
+        z.strip() for z in str(getattr(args, "exclude_zones", "") or "").split(",") if z.strip()
+    )
+    tag = str(getattr(args, "tag", "") or "")
+    deviates = (
+        treatment != str(cfg.get("treatment.continuous_col", "dc_load_gw"))
+        or getattr(args, "threshold", None) is not None
+        or bool(exclude)
+    )
+    if deviates and not tag:
+        raise SystemExit(
+            "--tag is required when --treatment, --threshold or --exclude-zones deviate "
+            "from the configured defaults, so the default artifacts are never overwritten"
+        )
+    return load_real(
+        cfg,
+        treatment=treatment,
+        threshold_gw=getattr(args, "threshold", None),
+        exclude_zones=exclude,
+        tag=tag,
+    )

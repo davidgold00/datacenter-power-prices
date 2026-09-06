@@ -764,6 +764,10 @@ panel_build:
   treatment:
     # Strictly backward-looking lags of D for the Phase 5 dynamics.
     lags: [1, 2, 3, 4, 5, 6]
+    # Annual lags of the forecast dose: it steps once per January vintage, and
+    # the auction that prices delivery year t cleared against a vintage
+    # published one to three years earlier.
+    forecast_lags: [12, 24, 36]
 
   outliers:
     # Real price spikes (2021 winter storm, 2022 gas prices) are SIGNAL and

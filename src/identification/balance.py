@@ -32,6 +32,7 @@ import numpy as np
 import pandas as pd
 
 from src.identification.sample import (
+    artifact_suffix,
     BINARY,
     IdentificationSample,
     not_estimable_row,
@@ -225,7 +226,7 @@ def main() -> None:
     LOG.info(sample.describe())
     table = run(cfg, sample)
 
-    suffix = "" if sample.source == "real" else f"_{sample.source}"
+    suffix = artifact_suffix(sample)
     path = cfg.table(f"covariate_balance{suffix}.csv")
     table.to_csv(path, index=False)
 

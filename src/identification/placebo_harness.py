@@ -38,6 +38,7 @@ import pandas as pd
 import pyfixest as pf
 
 from src.identification.sample import (
+    artifact_suffix,
     BINARY,
     IdentificationSample,
     not_estimable_row,
@@ -376,7 +377,7 @@ def main() -> None:
     LOG.info(sample.describe())
     table = run_suite(cfg, sample, phases=phases)
 
-    suffix = "" if sample.source == "real" else f"_{sample.source}"
+    suffix = artifact_suffix(sample)
     path = cfg.table(f"placebo_checks{suffix}.csv")
     table.to_csv(path, index=False)
 

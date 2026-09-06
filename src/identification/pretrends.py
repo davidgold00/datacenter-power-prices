@@ -42,6 +42,7 @@ import pandas as pd
 from scipy import stats
 
 from src.identification.sample import (
+    artifact_suffix,
     BINARY,
     IdentificationSample,
     not_estimable_row,
@@ -655,7 +656,7 @@ def plot_event_study(
     ax.set_title(
         f"Event-study pre-trends — {src}\n"
         f"{sample.n_treated_clusters} ever-treated zones · treatment = {BINARY} "
-        f"· threshold {sample.meta.get('threshold_gw')} GW",
+        f"· threshold {sample.meta.get('threshold_label', sample.meta.get('threshold_gw'))}",
         fontsize=12,
         loc="left",
     )
@@ -874,7 +875,7 @@ def main() -> None:
     LOG.info(sample.describe())
 
     out = run(cfg, sample)
-    suffix = "" if sample.source == "real" else f"_{sample.source}_{args.timing}"
+    suffix = artifact_suffix(sample, timing=args.timing)
 
     coef_path = cfg.table(f"pretrends{suffix}.csv")
     test_path = cfg.table(f"pretrends_joint_test{suffix}.csv")

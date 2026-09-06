@@ -41,9 +41,11 @@ the resulting file.
 ```text
 make validate     known-effect synthetic recovery (must pass first)
 make data         cached, schema-checked source ingestion
+make treatment    curated treatment layer: PJM forecast vintages, realized zone peaks, forecast dose
 make describe     optional live EIA/PJM schema-drift check
 make panel        monthly analysis panel (hourly source data remain cached)
-make identify     pre-trends and coefficient-stability checks
+make identify     identification checks on the realized treatment (writes reports/identification.md)
+make identify-forecast  the same checks on the anticipatory forecast dose (artifacts suffixed _s4)
 make estimate     DML, staggered DiD, synthetic control, causal forest
 make robustness   placebos, leave-one-out, and external validation
 make figures      publication-ready figures

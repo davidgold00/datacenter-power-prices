@@ -29,7 +29,7 @@
   "unclassified_columns": [],
   "rows_with_outcome": 4384,
   "rows_complete_core": 4384,
-  "rows_estimable": 4384,
+  "rows_estimable": 1676,
   "hourly_rows": 0,
-  "columns": 74
+  "columns": 87
 }

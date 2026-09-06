@@ -1,0 +1,5 @@
+comparison,treated_group,control_group,estimate,raw_weight,n_treated_units,n_control_units,forbidden,weight,contribution,source,treatment_encoding
+treated vs never-treated,60,0,-0.963605142944175,0.011250000000000001,1,18,False,0.5928853754940712,-0.5713073970024753,real,binarized
+treated vs never-treated,96,0,-7.563155776586925,0.0072000000000000015,1,18,False,0.37944664031620556,-2.869814049614011,real,binarized
+earlier vs later-treated (control not yet treated),60,96,3.7040974777652593,0.0003750000000000001,1,1,False,0.019762845849802375,0.0732035074657166,real,binarized
+later vs earlier-treated (control ALREADY treated),96,60,9.872729415440176,0.00015000000000000004,1,1,True,0.00790513833992095,0.07804529182166148,real,binarized

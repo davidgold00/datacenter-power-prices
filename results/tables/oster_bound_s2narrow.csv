@@ -1,0 +1,2 @@
+check,source,status,reason
+oster_bound,real,not_estimable,continuous dose `dc_load_gw` is evidenced in only 1 zone(s) (DOM) in this sample; a within-zone dose-response check needs at least 2 dosed zones to cross-fit by zone

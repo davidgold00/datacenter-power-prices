@@ -90,6 +90,29 @@ TREATMENT_SCHEMA = pa.DataFrameSchema(
     name="treatment_panel",
 )
 
+# Columns the curated builder adds on top of TREATMENT_SCHEMA. All nullable: the
+# realized lower bound and share exist only where evidence does, and the
+# forecast dose exists only for PJM zones inside the vintage archive.
+CURATED_TREATMENT_SCHEMA = pa.DataFrameSchema(
+    {
+        **TREATMENT_SCHEMA.columns,
+        "dc_load_gw_lower_bound": pa.Column(float, pa.Check.ge(0), nullable=True),
+        "dc_load_share_zone_peak": pa.Column(float, pa.Check.ge(0), nullable=True),
+        "forecast_dose_gw": pa.Column(float, nullable=True),
+        "forecast_dose_gw_from2021": pa.Column(float, nullable=True),
+        "forecast_dose_share_from2015": pa.Column(float, nullable=True),
+        "forecast_dose_share_from2021": pa.Column(float, nullable=True),
+        "forecast_revision_mw": pa.Column(float, nullable=True),
+        "forecast_vintage_year": pa.Column("Int64", nullable=True),
+    },
+    strict=False,
+    unique=["zone", "month"],
+    name="treatment_panel_curated",
+)
+
+CURATED_PANEL_CSV = REPO_ROOT / "data/reference/dc_zone_month_panel.csv"
+FORECAST_DOSE_CSV = REPO_ROOT / "data/reference/pjm_forecast_dose_panel.csv"
+
 
 class ManualDownloadRequired(RuntimeError):
     """A source blocks automated retrieval and must be fetched by hand."""
@@ -559,6 +582,107 @@ def build_treatment_panel(cfg: Config, events: pd.DataFrame) -> pd.DataFrame:
     return panel.sort_values(["zone", "month"]).reset_index(drop=True)
 
 
+def build_treatment_panel_from_curated(cfg: Config) -> pd.DataFrame:
+    """Zone x month treatment from the reconciliation-gated curated panels.
+
+    Supersedes the events-only construction whenever the two curated inputs exist:
+
+    * ``data/reference/dc_zone_month_panel.csv`` (``make dc-panel``) -- realized
+      data-center load, derived from census-quality zone observations (PJM's own
+      "Historical July Peak" of data-center load, four zones) plus named facility
+      events (lower bounds). Every non-missing cell reconciles to a cited input row.
+    * ``data/reference/pjm_forecast_dose_panel.csv`` (``make forecast-dose``) -- the
+      anticipatory dose: cumulative like-for-like revisions to PJM's three-year-
+      ahead zonal peak forecast, all twenty zones, stepped at publication month.
+
+    Encoding rules, each argued in docs/decisions.md and docs/qa_report.md:
+
+    * ``dc_load_gw`` carries **evidenced values only** -- the July coincident peaks.
+      A July peak is not a monthly level (QA 5.5), so the other eleven months stay
+      missing rather than inherit it. Lower bounds from named facilities go to
+      ``dc_load_gw_lower_bound``; putting a 30 MW facility sum in the same column
+      as a 3,000 MW zone total would invent within-zone swings that are pure
+      measurement artefacts.
+    * The binary cohort (S2) is the first month either an evidenced value or a
+      lower bound reaches ``treatment.threshold_gw`` -- a bound above the line
+      establishes treatment whatever the unfound remainder adds (A6).
+    * ``treated_post`` is 0 only where an evidenced value sits below the threshold;
+      a lower bound below it, or a missing cell, leaves treatment undetermined.
+    * The forecast dose is carried in GW (so coefficients read per GW, like the
+      realized dose) and as a share of the fixed 2014 zone peak. The 2015 baseline
+      is primary because it is the one pre-registered in the builder before any
+      outcome was examined; the 2021 baseline rides alongside as the sensitivity.
+    """
+    if not CURATED_PANEL_CSV.exists() or not FORECAST_DOSE_CSV.exists():
+        raise FileNotFoundError(
+            f"curated treatment inputs missing ({CURATED_PANEL_CSV.name}, "
+            f"{FORECAST_DOSE_CSV.name}); run `make treatment` first"
+        )
+    zones = list(cfg.get("markets.pjm_zones", []))
+    months = expected_months(cfg).astype(str)
+    grid = pd.MultiIndex.from_product([zones, months], names=["zone", "month"])
+    panel = pd.DataFrame(index=grid).reset_index()
+
+    realized = pd.read_csv(CURATED_PANEL_CSV, dtype={"month": str})
+    realized = realized[realized["zone"].isin(zones)]
+    dedupe_key_check(realized, ("zone", "month"), "treatment/curated_realized")
+    evidenced = realized["value_status"].eq("evidenced_value")
+    bound = realized["value_status"].eq("lower_bound")
+    realized = realized.assign(
+        dc_load_gw_energized=realized["dc_load_gw"].where(evidenced),
+        dc_load_gw_lower_bound=realized["dc_load_gw"].where(bound),
+        dc_load_share_zone_peak=realized["dc_load_share_zone_peak"].where(evidenced),
+        n_events_cumulative=realized["contributing_ids"].fillna("").map(
+            lambda s: sum(1 for i in str(s).split(";") if i and not i.startswith("LVL-"))
+        ),
+    )
+    keep = [
+        "zone", "month", "dc_load_gw_energized", "dc_load_gw_lower_bound",
+        "dc_load_share_zone_peak", "value_status", "n_events_cumulative",
+    ]
+    panel = panel.merge(realized[keep], on=["zone", "month"], how="left")
+    panel["value_status"] = panel["value_status"].fillna("missing")
+    panel["n_events_cumulative"] = panel["n_events_cumulative"].fillna(0).astype(int)
+    # No interconnection-request events have been curated; the column stays so the
+    # schema (and the request-vs-energized sensitivity) is explicit about that.
+    panel["dc_load_gw_request"] = np.nan
+    panel["dc_load_gw"] = panel["dc_load_gw_energized"]
+
+    threshold = float(cfg.get("treatment.threshold_gw", 1.0))
+    over = (panel["dc_load_gw_energized"] >= threshold) | (
+        panel["dc_load_gw_lower_bound"] >= threshold
+    )
+    panel = panel.sort_values(["zone", "month"])
+    cohort = panel.loc[over].groupby("zone")["month"].min().rename("treatment_cohort")
+    panel = panel.merge(cohort.reset_index(), on="zone", how="left")
+    crossed = panel["treatment_cohort"].notna() & (
+        panel["month"] >= panel["treatment_cohort"].fillna("9999-99")
+    )
+    established_zero = panel["value_status"].eq("evidenced_value") & ~crossed
+    panel["treated_post"] = np.where(
+        crossed, 1.0, np.where(established_zero, 0.0, np.nan)
+    )
+
+    forecast = pd.read_csv(FORECAST_DOSE_CSV, dtype={"month": str})
+    forecast = forecast[forecast["zone"].isin(zones)]
+    dedupe_key_check(forecast, ("zone", "month"), "treatment/forecast_dose")
+    forecast = forecast.assign(
+        forecast_dose_gw=forecast["forecast_dose_mw_from2015"] / MW_PER_GW,
+        forecast_dose_gw_from2021=forecast["forecast_dose_mw_from2021"] / MW_PER_GW,
+        forecast_vintage_year=forecast["vintage_year"].astype("Int64"),
+    )
+    panel = panel.merge(
+        forecast[
+            ["zone", "month", "forecast_dose_gw", "forecast_dose_gw_from2021",
+             "forecast_dose_share_from2015", "forecast_dose_share_from2021",
+             "forecast_revision_mw", "forecast_vintage_year"]
+        ],
+        on=["zone", "month"], how="left",
+    )
+    dedupe_key_check(panel, ("zone", "month"), "treatment/panel")
+    return panel.sort_values(["zone", "month"]).reset_index(drop=True)
+
+
 def main() -> None:
     ap = base_parser("Build data-center treatment intensity by zone and month.")
     ap.add_argument("--refresh", action="store_true", help="re-attempt remote downloads")
@@ -598,16 +722,31 @@ def main() -> None:
             "No treatment series was fabricated; the gap is recorded in the coverage report.",
             events_loader.events_path,
         )
-    panel = build_treatment_panel(cfg, events)
-    TREATMENT_SCHEMA.validate(panel, lazy=True)
+    if CURATED_PANEL_CSV.exists() and FORECAST_DOSE_CSV.exists():
+        panel = build_treatment_panel_from_curated(cfg)
+        CURATED_TREATMENT_SCHEMA.validate(panel, lazy=True)
+        basis = f"curated panels ({CURATED_PANEL_CSV.name} + {FORECAST_DOSE_CSV.name})"
+    else:
+        events_loader.log.warning(
+            "curated zone-month panels not found; falling back to the events-only "
+            "construction, which yields lower bounds at best. Run `make treatment`."
+        )
+        panel = build_treatment_panel(cfg, events)
+        TREATMENT_SCHEMA.validate(panel, lazy=True)
+        basis = f"events only ({events_loader.events_path.name})"
 
     out = REPO_ROOT / "data/processed/treatment_panel.parquet"
     out.parent.mkdir(parents=True, exist_ok=True)
     panel.to_parquet(out, index=False)
+    status = panel["value_status"].value_counts()
     events_loader.log.info(
-        "wrote %s | zones=%d months=%d treated_zones=%d max_dc_load_gw=%.3f",
-        out, panel["zone"].nunique(), panel["month"].nunique(),
-        int(panel.groupby("zone")["treated_post"].max().sum()), panel["dc_load_gw"].max(),
+        "wrote %s from %s | zones=%d months=%d treated_zones=%d max_dc_load_gw=%.3f | "
+        "evidenced=%d lower_bound=%d missing=%d",
+        out, basis, panel["zone"].nunique(), panel["month"].nunique(),
+        int(panel.groupby("zone")["treated_post"].max().fillna(0).sum()),
+        float(panel["dc_load_gw"].max()) if panel["dc_load_gw"].notna().any() else float("nan"),
+        int(status.get("evidenced_value", 0)), int(status.get("lower_bound", 0)),
+        int(status.get("missing", 0)),
     )
 
 

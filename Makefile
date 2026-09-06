@@ -89,6 +89,23 @@ identify:  ## PHASE 4 -- identification checks against the real panel
 	$(PY) -m src.identification.placebo_harness --config $(CONF)
 	$(PY) -m src.report.identification          --config $(CONF)
 
+identify-forecast:  ## PHASE 4 -- same checks against the anticipatory forecast dose (S4), artifacts suffixed _s4
+	$(PY) -m src.identification.pretrends       --config $(CONF) $(S4_ARGS)
+	$(PY) -m src.identification.balance         --config $(CONF) $(S4_ARGS)
+	$(PY) -m src.identification.overlap         --config $(CONF) $(S4_ARGS)
+	$(PY) -m src.identification.coef_stability  --config $(CONF) $(S4_ARGS)
+	$(PY) -m src.identification.bacon           --config $(CONF) $(S4_ARGS)
+	$(PY) -m src.identification.anticipation    --config $(CONF) $(S4_ARGS)
+	$(PY) -m src.identification.inference       --config $(CONF) $(S4_ARGS)
+	$(PY) -m src.identification.nuisance_diag   --config $(CONF) $(S4_ARGS)
+	$(PY) -m src.identification.placebo_harness --config $(CONF) $(S4_ARGS)
+	$(PY) -m src.report.identification          --config $(CONF) $(S4_ARGS)
+
+# S4 = forecast dose as a share of the fixed 2014 zone peak; onset = +5% (the
+# S4-binary specification in docs/phase5_readiness.md). Override on the command
+# line, e.g. `make identify-forecast S4_ARGS="--treatment forecast_dose_gw --threshold 1.0 --tag s4gw"`.
+S4_ARGS ?= --treatment forecast_dose_share_from2015 --threshold 0.05 --tag s4
+
 identify-synthetic:  ## PHASE 4 -- same checks against the Phase 1 DGP (demonstrates they work)
 	$(PY) -m src.identification.pretrends       --config $(CONF) --source synthetic
 	$(PY) -m src.identification.balance         --config $(CONF) --source synthetic

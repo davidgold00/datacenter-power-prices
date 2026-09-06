@@ -42,6 +42,7 @@ import pyfixest as pf
 from scipy import stats
 
 from src.identification.sample import (
+    artifact_suffix,
     BINARY,
     IdentificationSample,
     not_estimable_row,
@@ -376,7 +377,7 @@ def main() -> None:
     LOG.info(sample.describe())
     table = run(cfg, sample)
 
-    suffix = "" if sample.source == "real" else f"_{sample.source}"
+    suffix = artifact_suffix(sample)
     csv_path = cfg.table(f"inference_strategy{suffix}.csv")
     md_path = cfg.table(f"inference_strategy{suffix}.md")
     table.to_csv(csv_path, index=False)

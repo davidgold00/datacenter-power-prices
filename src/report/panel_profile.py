@@ -164,25 +164,48 @@ def treatment_section(cfg: Config, panel: pd.DataFrame) -> str:
 
     pjm = panel[panel["unit_kind"].eq("pjm_zone")]
     cohorts = pjm.groupby("zone")["cohort"].first().dropna().sort_values()
-    latest = pjm.groupby("zone")[treatment].max().sort_values()
+    evidenced = pjm.dropna(subset=[treatment])
+    latest = evidenced.groupby("zone")[treatment].max().sort_values()
+    n_evidenced_zones = int(evidenced["zone"].nunique())
 
     fig, axes = plt.subplots(1, 2, figsize=(11, 5))
     ax = axes[0]
-    ax.barh(range(len(cohorts)), [1] * len(cohorts), color=BLUE, height=0.55)
-    ax.set_yticks(range(len(cohorts)), list(cohorts.index))
-    ax.set_title("Threshold-crossing month by zone", loc="left", fontsize=11)
+    for i, (zone, grp) in enumerate(evidenced.groupby("zone")):
+        ax.plot(grp["month_date"], grp[treatment], marker="o", ms=4, lw=1.2,
+                color=BLUE if zone != "DOM" else ORANGE, label=zone)
+    ax.set_ylabel("Realized data-center load, July peak (GW)", color=MUTED, fontsize=9)
+    ax.set_title("Evidenced realized dose (July peaks only)", loc="left", fontsize=11)
+    ax.legend(frameon=False, fontsize=8)
     _style(ax)
     ax = axes[1]
-    ax.barh(range(len(latest)), latest.to_numpy(), color=BLUE, height=0.55)
-    ax.set_yticks(range(len(latest)), list(latest.index))
-    ax.set_xlabel("Peak cumulative data-center load (GW)", color=MUTED, fontsize=9)
-    ax.set_title("Treatment dose by zone", loc="left", fontsize=11)
+    if "forecast_dose_gw" in pjm.columns and pjm["forecast_dose_gw"].notna().any():
+        for zone, grp in pjm.groupby("zone"):
+            ax.plot(grp["month_date"], grp["forecast_dose_gw"], lw=1.0,
+                    color=ORANGE if zone == "DOM" else GRID if zone not in latest.index else BLUE,
+                    alpha=1.0 if zone in latest.index else 0.9)
+        ax.set_ylabel("Cumulative forecast revision since 2015 (GW)", color=MUTED, fontsize=9)
+        ax.set_title("Anticipatory dose, all 20 zones (DOM orange)", loc="left", fontsize=11)
+    else:
+        ax.barh(range(len(latest)), latest.to_numpy(), color=BLUE, height=0.55)
+        ax.set_yticks(range(len(latest)), list(latest.index))
+        ax.set_title("Treatment dose by zone", loc="left", fontsize=11)
     _style(ax)
     path = _save(cfg, "panel_treatment_rollout.png")
 
+    cohort_text = ", ".join(f"{z} ({m})" for z, m in cohorts.items()) or "none"
     lines += [
-        f"{len(cohorts)} of {pjm['zone'].nunique()} PJM zones cross the "
-        f"{cfg.get('treatment.threshold_gw')} GW threshold inside the window.",
+        f"**Realized treatment.** {n_evidenced_zones} of {pjm['zone'].nunique()} PJM zones "
+        f"carry a census-quality realized series (PJM's own zonal data-center July "
+        f"peak): {', '.join(latest.index)}. Peak evidenced dose: "
+        f"{', '.join(f'{z} {v:.2f} GW' for z, v in latest.sort_values(ascending=False).items())}. "
+        f"{len(cohorts)} zone(s) cross the {cfg.get('treatment.threshold_gw')} GW threshold "
+        f"inside the window: {cohort_text}. The remaining zones are **missing, not "
+        f"untreated** -- PJM shows history only where the utility supplied it.",
+        "",
+        "**Anticipatory treatment.** `forecast_dose_gw` -- the cumulative like-for-like "
+        "revision to PJM's three-year-ahead zonal peak forecast -- is complete for all "
+        "20 zones and 138 months, stepped at each January vintage. It is the encoding "
+        "with real cross-sectional variation, and the one RPM actually clears against.",
         "",
         f"![Treatment rollout]({path})",
         "",
@@ -232,6 +255,25 @@ def missingness_section(cfg: Config, panel: pd.DataFrame, roles: CausalRoles) ->
     ]
     flags = pd.DataFrame(rows)
 
+    pjm = panel[panel["unit_kind"].eq("pjm_zone")]
+    treatment = str(cfg.get("treatment.continuous_col", "dc_load_gw"))
+    n_cells = int(pjm[treatment].notna().sum())
+    n_zones = int(pjm.loc[pjm[treatment].notna(), "zone"].nunique())
+    if n_cells == 0:
+        treatment_gap = (
+            "| Treatment columns | entire window | no curated treatment series reached "
+            "the panel (see §2). |"
+        )
+    else:
+        treatment_gap = (
+            f"| Realized treatment `{treatment}` | all but {n_cells:,} of {len(pjm):,} "
+            f"PJM zone-months | PJM publishes realized data-center load as an annual "
+            f"**July** coincident peak, for {n_zones} of {pjm['zone'].nunique()} zones "
+            f"(the EDC/LSE supplied history for those alone). A July peak is not a "
+            f"monthly level, so it populates July only; the other months and the "
+            f"other zones are **missing, not zero** (docs/qa_report.md §5.5). The "
+            f"anticipatory `forecast_dose_gw` is complete for every zone-month. |"
+        )
     return "\n".join([
         "## 3. Missingness",
         "",
@@ -243,8 +285,7 @@ def missingness_section(cfg: Config, panel: pd.DataFrame, roles: CausalRoles) ->
         "|---|---|---|",
         "| Day-ahead LMP and its components | entire window | `PJM_API_KEY` is unset, so "
         "no LMP was fetched. The wholesale outcome and the hourly panel are empty. |",
-        "| Treatment columns | entire window | `dc_load_events.csv` holds no curated "
-        "events (see §2). |",
+        treatment_gap,
         "| EIA-930 mediators (`sysload_*`, `gen_share_*`) | before 2019-07 | EIA-930 "
         "hourly reporting does not reach back further. These are mediators, so the gap "
         "does not touch the control set. |",

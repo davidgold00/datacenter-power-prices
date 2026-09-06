@@ -105,15 +105,29 @@ The primary treatment is cumulative energized data-center capacity attributed
 to a zone. Request-date capacity is retained as a sensitivity. Both are public
 proxies for actual operational load and may contain measurement error.
 
-**Coverage is the binding constraint, and it reshapes the design.** Only one PJM
-zone — Dominion — has a realised, citable data-center load history that could be
-found; [`docs/treatment_coverage.md`](treatment_coverage.md) records every source
-searched, what was used, and what was rejected and why. With one treated zone the
-staggered-DiD arm has no staggering and the wild cluster bootstrap cannot return a
-p-value below 0.5, so **synthetic control on Dominion is the credible arm**, not the
-twenty-zone panel the estimator set was written for. The Dominion series is also
-annual (interpolated to months, so onset timing is resolved to about ±6 months),
-measured as *billing demand* rather than average load, and right-censored at 2024-12.
+**Coverage is the binding constraint, and it reshapes the design.** Two treatment
+series exist, and they answer different questions
+([`docs/phase5_readiness.md`](phase5_readiness.md), [`docs/decisions.md`](decisions.md) A10):
+
+- **Realized load** comes from PJM's own load-forecast accuracy report, which
+  publishes each zone's historical data-center *July coincident peak* where the
+  utility supplied it: four zones (AEP, COMED, DOM, PSEG), at July resolution only.
+  It is placed in July and nowhere else, because a July peak is not a monthly level
+  ([`docs/qa_report.md`](qa_report.md) §5.5). Only DOM crosses the 1 GW binary
+  threshold inside the window (2017-07), so on this encoding the staggered-DiD arm
+  has no staggering and the wild cluster bootstrap cannot return a p-value below
+  0.5. The earlier Dominion utility-deck series (annual, interpolated to months,
+  and measuring a sub-zonal footprint) was retired for the reasons in the QA report.
+- **Anticipated load** is the cumulative like-for-like revision to PJM's three-year-
+  ahead zonal peak forecast, complete for all twenty zones and dated by each
+  vintage's own cover page. RPM capacity auctions clear against this forecast, so
+  for the capacity outcome it is the priced quantity itself; for retail price it is
+  a leading indicator. Its cross-sectional spread is what a within-zone continuous-
+  dose design can use.
+
+Synthetic control on DOM is the credible arm for the realized series; the forecast
+dose supports a twenty-zone continuous design. The two are reported as separate
+estimands and are never pooled.
 
 Phase 3 settled this discipline into a written DAG ([`docs/dag.md`](dag.md)) and
 a machine-readable role for every candidate variable

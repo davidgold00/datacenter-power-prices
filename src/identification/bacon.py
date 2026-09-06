@@ -34,6 +34,7 @@ import pandas as pd
 import pyfixest as pf
 
 from src.identification.sample import (
+    artifact_suffix,
     BINARY,
     IdentificationSample,
     not_estimable_row,
@@ -344,7 +345,7 @@ def main() -> None:
     LOG.info(sample.describe())
     out = run(cfg, sample)
 
-    suffix = "" if sample.source == "real" else f"_{sample.source}"
+    suffix = artifact_suffix(sample)
     detail_path = cfg.table(f"bacon_decomposition{suffix}.csv")
     summary_path = cfg.table(f"bacon_summary{suffix}.csv")
     fig_path = cfg.figure(f"bacon_decomposition{suffix}.png")
