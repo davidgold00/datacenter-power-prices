@@ -54,6 +54,7 @@ from src.identification.sample import (
 )
 from src.utils.config import base_parser, load_config
 from src.utils.logging import banner, get_logger
+from src.utils.io import write_csv
 
 LOG = get_logger("identification.nuisance_diag")
 
@@ -128,6 +129,7 @@ def verify_no_mediators(cfg, sample: IdentificationSample) -> dict[str, object]:
 
 
 def diagnose(cfg, sample: IdentificationSample) -> pd.DataFrame:
+    """Cross-fitted R-squared of g(X) and m(X) on the given frame, with a leakage check that folds are split by zone."""
     controls = [c for c in sample.controls if c in sample.data.columns]
     needed = [sample.outcome, sample.treatment, *controls]
     data = sample.data.dropna(subset=needed).copy()
@@ -198,6 +200,7 @@ def verdict(table: pd.DataFrame) -> str:
 
 
 def run(cfg, sample: IdentificationSample) -> pd.DataFrame:
+    """Run the nuisance-fit diagnostics on the configured sample and write nuisance_diagnostics{suffix}.csv."""
     if not sample.estimable:
         return not_estimable_row("nuisance_diagnostics", sample)
     thin = dose_support_reason(sample)
@@ -207,6 +210,7 @@ def run(cfg, sample: IdentificationSample) -> pd.DataFrame:
 
 
 def main() -> None:
+    """CLI entry point: sub-phase 4.6 -- nuisance-model diagnostics for DML."""
     args = source_argument(base_parser(__doc__)).parse_args()
     cfg = load_config(args.config)
     banner(LOG, f"PHASE 4.6 -- NUISANCE DIAGNOSTICS  [source={args.source}]")
@@ -217,7 +221,7 @@ def main() -> None:
 
     suffix = artifact_suffix(sample)
     path = cfg.table(f"nuisance_diagnostics{suffix}.csv")
-    table.to_csv(path, index=False)
+    write_csv(table, path)
 
     if "nuisance" in table.columns:
         LOG.info(

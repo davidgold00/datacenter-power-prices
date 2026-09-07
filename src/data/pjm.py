@@ -524,6 +524,7 @@ class DayAheadLmpFetcher(BaseFetcher):
 
 
 def main() -> None:
+    """CLI entry point: pJM ingestion: day-ahead zonal LMP (mechanism) and RPM capacity prices."""
     ap = base_parser("Ingest PJM capacity (BRA) and day-ahead zonal LMP.")
     ap.add_argument("--capacity", action="store_true", help="build the BRA capacity table")
     ap.add_argument("--lmp", action="store_true", help="pull day-ahead zonal LMP (needs a key)")

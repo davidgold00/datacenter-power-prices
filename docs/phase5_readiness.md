@@ -1,5 +1,17 @@
 # Phase 5 readiness (Part H)
 
+> **Erratum (2026-09-06).** This document states that with *G* treated clusters the wild cluster bootstrap admits only 2^G distinct draws and cannot return a p-value below 2^-G. That is incorrect: the distinct-draw count depends on the total number of clusters (2^20 here), and a large enough effect can produce a small bootstrap p even with one treated cluster. The real limitations, measured in `results/tables/inference_validation.csv`, are that the cluster-robust t over-rejects and the restricted wild bootstrap has little power with one or two treated clusters, and that exact randomization inference over which zone is treated has a floor of 1/20. The design conclusions below stand on those corrected grounds; the original text is kept as the record of the reasoning at the time. See AUDIT.md S2-1.
+
+> **Superseded in part (2026-09-06, audit decisions D1/D2).** This document was written
+> against the 2024-12 curation window, where G = 1 under S2. The window was then extended
+> to 2025-12: AEP crosses 1 GW at 2025-07, so the realized binary encoding has **two**
+> treated clusters, and `estimation.sample_end` is **2026-05** (2024-12 is kept as
+> `robustness_sample_end` and reported as the pre-registered-window variant). The
+> recommendation itself stands: the synthetic control on DOM is the estimate
+> (`estimation.primary_arm`), the binary DiD is a diagnostic reported as underpowered, and
+> DML / causal forest are not estimable on the realized dose. Current numbers: `RESULTS.md`.
+
+
 Written 2026-07-29, after Parts A–G. Every number is computed from the curated files; none
 is recalled or estimated.
 

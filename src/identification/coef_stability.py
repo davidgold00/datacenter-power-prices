@@ -54,6 +54,7 @@ from src.identification.sample import (
 )
 from src.utils.config import base_parser, load_config
 from src.utils.logging import banner, get_logger
+from src.utils.io import write_csv
 
 LOG = get_logger("identification.coef_stability")
 
@@ -179,6 +180,7 @@ def _oster_verdict(row: pd.Series) -> str:
 
 
 def run(cfg, sample: IdentificationSample) -> dict[str, pd.DataFrame]:
+    """Add confounder blocks sequentially, record how the dose coefficient moves, compute Oster's delta, and write coef_stability{suffix}.csv."""
     if not sample.estimable:
         return {
             "stability": not_estimable_row("coefficient_stability", sample),
@@ -281,6 +283,7 @@ def run(cfg, sample: IdentificationSample) -> dict[str, pd.DataFrame]:
 
 
 def main() -> None:
+    """CLI entry point: sub-phase 4.3 -- coefficient stability and sensitivity to unobservables."""
     args = source_argument(base_parser(__doc__)).parse_args()
     cfg = load_config(args.config)
     banner(LOG, f"PHASE 4.3 -- COEFFICIENT STABILITY & OSTER BOUND  [source={args.source}]")
@@ -292,8 +295,8 @@ def main() -> None:
     suffix = artifact_suffix(sample)
     stab_path = cfg.table(f"coef_stability{suffix}.csv")
     oster_path = cfg.table(f"oster_bound{suffix}.csv")
-    out["stability"].to_csv(stab_path, index=False)
-    out["oster"].to_csv(oster_path, index=False)
+    write_csv(out["stability"], stab_path)
+    write_csv(out["oster"], oster_path)
 
     if "estimate" in out["stability"].columns:
         LOG.info(

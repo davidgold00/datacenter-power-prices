@@ -50,6 +50,7 @@ from src.identification.sample import (
 )
 from src.utils.config import base_parser, load_config
 from src.utils.logging import banner, get_logger
+from src.utils.io import write_csv
 
 LOG = get_logger("identification.overlap")
 
@@ -203,6 +204,7 @@ def plot_overlap(
     sample: IdentificationSample,
     destination,
 ) -> None:
+    """Histogram of the dose residual after X with thin-support bins shaded."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -276,6 +278,7 @@ def plot_overlap(
 
 
 def run(cfg, sample: IdentificationSample) -> dict[str, object]:
+    """Run the overlap/positivity diagnostics on the configured sample and write overlap{suffix}.csv and the figure."""
     if not sample.estimable:
         return {"binned": not_estimable_row("overlap", sample), "summary": None, "sample": sample}
     thin = dose_support_reason(sample)
@@ -321,6 +324,7 @@ def run(cfg, sample: IdentificationSample) -> dict[str, object]:
 
 
 def main() -> None:
+    """CLI entry point: sub-phase 4.2b -- common support / positivity for the continuous DML treatment."""
     args = source_argument(base_parser(__doc__)).parse_args()
     cfg = load_config(args.config)
     banner(LOG, f"PHASE 4.2b -- OVERLAP / POSITIVITY  [source={args.source}]")
@@ -331,13 +335,13 @@ def main() -> None:
 
     suffix = artifact_suffix(sample)
     binned_path = cfg.table(f"overlap_diagnostics{suffix}.csv")
-    out["binned"].to_csv(binned_path, index=False)
+    write_csv(out["binned"], binned_path)
 
     summary_path = cfg.table(f"overlap_summary{suffix}.csv")
     fig_path = cfg.figure(f"overlap_treatment{suffix}.png")
 
     if out["summary"] is not None:
-        pd.DataFrame([out["summary"]]).to_csv(summary_path, index=False)
+        write_csv(pd.DataFrame([out["summary"]]), summary_path)
         plot_overlap(
             out["data"], out["fitted"], out["residual"], out["binned"],
             out["summary"], sample, fig_path,
@@ -354,7 +358,7 @@ def main() -> None:
         # The run may have marked the sample not estimable itself (too few dosed
         # zones); use that copy so the artifact and the log carry the reason.
         sample = out.get("sample", sample)
-        not_estimable_row("overlap_summary", sample).to_csv(summary_path, index=False)
+        write_csv(not_estimable_row("overlap_summary", sample), summary_path)
         from src.identification.pretrends import plot_unavailable
 
         plot_unavailable(sample, fig_path, "Overlap / positivity")

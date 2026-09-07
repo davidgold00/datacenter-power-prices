@@ -545,6 +545,7 @@ def build(cfg: Config, refresh: bool = False) -> tuple[pd.DataFrame, pd.DataFram
 
 
 def main() -> None:
+    """CLI entry point: pJM load-forecast vintages: Table B-1 summer peaks, extracted not transcribed."""
     ap = base_parser("Extract PJM Table B-1 summer peaks across forecast vintages.")
     ap.add_argument("--refresh", action="store_true", help="re-extract reports from the archive")
     args = ap.parse_args()

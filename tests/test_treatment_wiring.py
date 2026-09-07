@@ -121,10 +121,14 @@ def test_dom_cohort_is_the_first_july_at_or_above_one_gw(cfg, curated) -> None:
     assert before.loc[before["value_status"] == "lower_bound", "treated_post"].isna().all()
 
 
-def test_only_one_zone_crosses_the_threshold_in_window(curated) -> None:
-    """The design fact that governs Phase 5: G = 1 for the realized binary encoding."""
-    treated = curated.loc[curated["treated_post"].eq(1.0), "zone"].unique().tolist()
-    assert treated == ["DOM"]
+def test_two_zones_cross_the_threshold_in_window(curated) -> None:
+    """The design fact that governs Phase 5: two treated clusters on the realized encoding.
+
+    DOM crosses 1 GW at 2017-07; AEP crosses at 2025-07 once the curation window was
+    extended to the last published July (decision D2, 2026-09-06).
+    """
+    cohorts = curated.groupby("zone")["treatment_cohort"].first().dropna().to_dict()
+    assert cohorts == {"AEP": "2025-07", "DOM": "2017-07"}
 
 
 def test_forecast_dose_matches_the_published_revision_series(curated) -> None:

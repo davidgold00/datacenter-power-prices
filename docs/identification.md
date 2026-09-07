@@ -65,7 +65,7 @@ records which encoding it used in a `treatment_encoding` column.
 | Assumption | Testable? | Check | Artifact |
 |---|---|---|---|
 | **Parallel trends** — absent treatment, treated and control zones would have moved together. | **Partially.** Pre-treatment leads are testable; the counterfactual post-period is not. | Dynamic event study with leads `k = −12 … −2` (reference `k = −1`), plus a joint Wald test that all leads are zero. | `pretrends_event_study.png`, `pretrends.csv` |
-| **No anticipation** — price does not respond before onset. Genuinely at risk here: interconnection agreements and capacity auctions are forward-looking. | **Yes.** | Near-onset leads `β₋₁, β₋₂, β₋₃` tested jointly and separately; plus a sensitivity that shifts onset earlier to the interconnection-approval date. | `anticipation.csv` |
+| **No anticipation** — price does not respond before onset. Genuinely at risk here: interconnection agreements and capacity auctions are forward-looking. | **Yes.** | Near-onset leads `β₋₁, β₋₂, β₋₃` against a k = −4 reference, by randomization across zones when treated clusters are few; plus a sensitivity that shifts onset earlier. | `anticipation_near_onset.csv`, `anticipation_onset_shift.csv` |
 | **Correct handling of staggered, heterogeneous timing** | **Yes, diagnosable.** | Goodman–Bacon decomposition of the naive TWFE estimand: how much weight sits on forbidden already-treated-as-control 2×2s. | `bacon_decomposition.png`, `bacon_decomposition.csv` |
 | **Valid comparison group** — controls are never-treated or not-yet-treated, never already-treated. | **Yes, by construction.** | Sun–Abraham / Callaway–Sant'Anna use clean controls by design. Bacon quantifies what naive TWFE *would* have done wrong. | as above |
 
@@ -73,8 +73,8 @@ records which encoding it used in a `treatment_encoding` column.
 
 | Assumption | Testable? | Check | Artifact |
 |---|---|---|---|
-| **Good pre-treatment fit** — the donor mix reproduces the treated unit before onset. | **Yes.** | Pre-period RMSPE relative to outcome scale. | scaffolded in §7 of the build; run in Phase 5 |
-| **Valid donor pool** — no donor is itself treated or spilled onto. | **Yes.** | Donor BAs are non-PJM and screened for data-center growth; donor treatment status re-checked at run time. | `donor_validity.csv` |
+| **Good pre-treatment fit** — the donor mix reproduces the treated unit before onset. | **Yes.** | Pre-period RMSPE, and a hard gate: a fit whose pre-period loss is not below uniform donor weights is rejected, never written. | `synthetic_control_estimate.csv` |
+| **Valid donor pool** — no donor is itself treated or spilled onto. | **Yes.** | Donors are PJM zones screened on PJM's own forecast revisions and realized series (docs/donor_pool_assessment.md); in-space placebos re-fit every donor as pseudo-treated. | `synthetic_control_placebos.csv`, `synthetic_control_weights.csv` |
 | **No interference / SUTVA** — a data center in DOM does not move price in the donors. | **Weakly.** | Donors are outside PJM, so no shared capacity auction; residual concern is gas-market linkage, which `X` absorbs. | discussed in verdict |
 
 ---
@@ -95,9 +95,13 @@ inference is honest.
    randomization inference that permutes treatment onset across zones. Where the three
    disagree, the divergence itself is reported.
 4. **The binding constraint is the number of *treated* clusters**, not total clusters.
-   With Rademacher weights there are only `2^G` distinct bootstrap draws, so with very
-   few treated clusters the achievable p-value is bounded below — a limitation stated
-   up front rather than buried.
+   With one or two treated zones the cluster-robust t over-rejects and the restricted
+   wild bootstrap has little power (`results/tables/inference_validation.csv`).
+   Randomization inference over which zones are treated is exact and is the reported
+   basis there; with one treated zone among twenty its floor is 1/20. Below
+   `estimation.few_treated_clusters` the pre-trends and anticipation verdicts also come
+   from randomization across zones, because the cluster-bootstrap sup-t fires on every
+   true-null panel with a single treated zone (`results/tables/pretrends_validation.csv`).
 
 ---
 
@@ -128,20 +132,21 @@ The exclusions that matter most, and why (full reasoning in `docs/dag.md`):
 
 ## 6. Preconditions this phase depends on
 
-Every check in §3 requires a treatment series with variation. Phase 3 reports
-`data/reference/dc_load_events.csv` as empty, so `dc_load_gw`, `cohort` and
-`treated_post` are all missing and `row_estimable` is 0 across the panel.
+Every check in §3 requires a treatment series with variation. Two curated series reach
+the panel (`docs/data_dictionary.md` §4.2): PJM's realized data-center July peaks for
+four zones, and the forecast dose for all twenty. The default run uses the realized
+series; `make identify-forecast` runs the same checks on the forecast dose and
+`make identify-narrow` on the realized series with exposed zones dropped from the
+comparison set. Each artifact records which encoding it used.
 
-Phase 4 therefore runs each check in one of two modes, recorded in every artifact:
+Phase 4 runs each check in one of two modes, recorded in every artifact:
 
-- `source = real` — run against `panel_monthly.parquet`. Where the treatment is
-  absent, the module writes a `not_estimable` row naming the missing input. It does
-  **not** substitute zero for missing treatment; zero would assert that no data center
-  energized anywhere in PJM between 2015 and 2026, which is false.
+- `source = real` — run against `panel_monthly.parquet`. Where an input is absent the
+  module writes a `not_estimable` row naming it. It never substitutes zero for a
+  missing treatment; zero would assert that no data center energized anywhere in PJM.
 - `source = synthetic` — run against the Phase 1 DGP (`src/validation/simulate.py`),
   which has staggered adoption, a known θ, and known-true parallel trends. This
-  validates that each check *has the power to detect what it claims to detect*, and is
-  what `tests/` assert against.
+  validates that each check *has the power to detect what it claims to detect*.
 
 The verdict in `reports/identification.md` reports both, and never presents a
 synthetic-source result as evidence about PJM.

@@ -1,0 +1,19 @@
+n_treated_clusters,n_clusters_total,true_effect,method,n_runs,reject_rate_5pct,median_p,min_p,interpretation
+1,20,0,analytical CRV1 (t reference),12,0.5,0.08409336808,5.819195478e-10,size: false-positive rate (target ~0.05)
+1,20,0,wild cluster bootstrap-t (WCR-11),12,0,0.4464464464,0.2632632633,size: false-positive rate (target ~0.05)
+1,20,0,randomization inference (onset permuted),12,0,0.675,0.05,size: false-positive rate (target ~0.05)
+1,20,3,analytical CRV1 (t reference),12,1,1.155258894e-15,4.499839699e-19,power: detection rate of a 1.5-SD effect
+1,20,3,wild cluster bootstrap-t (WCR-11),12,0.1666666667,0.1276276276,0.04204204204,power: detection rate of a 1.5-SD effect
+1,20,3,randomization inference (onset permuted),12,0,0.05,0.05,power: detection rate of a 1.5-SD effect
+2,20,0,analytical CRV1 (t reference),12,0.1666666667,0.3008583314,0.01501617267,size: false-positive rate (target ~0.05)
+2,20,0,wild cluster bootstrap-t (WCR-11),12,0,0.536036036,0.1991991992,size: false-positive rate (target ~0.05)
+2,20,0,randomization inference (onset permuted),12,0,0.5131578947,0.2157894737,size: false-positive rate (target ~0.05)
+2,20,3,analytical CRV1 (t reference),12,1,3.048867783e-07,1.033684759e-15,power: detection rate of a 1.5-SD effect
+2,20,3,wild cluster bootstrap-t (WCR-11),12,1,0.006006006006,0.001,power: detection rate of a 1.5-SD effect
+2,20,3,randomization inference (onset permuted),12,0.9166666667,0.005263157895,0.005263157895,power: detection rate of a 1.5-SD effect
+4,20,0,analytical CRV1 (t reference),12,0.1666666667,0.2937306786,0.02781206704,size: false-positive rate (target ~0.05)
+4,20,0,wild cluster bootstrap-t (WCR-11),12,0,0.3658658659,0.06306306306,size: false-positive rate (target ~0.05)
+4,20,0,randomization inference (onset permuted),12,0,0.3405315615,0.07973421927,size: false-positive rate (target ~0.05)
+4,20,3,analytical CRV1 (t reference),12,1,1.966195109e-09,5.772956667e-15,power: detection rate of a 1.5-SD effect
+4,20,3,wild cluster bootstrap-t (WCR-11),12,1,0.001,0.001,power: detection rate of a 1.5-SD effect
+4,20,3,randomization inference (onset permuted),12,1,0.003322259136,0.003322259136,power: detection rate of a 1.5-SD effect

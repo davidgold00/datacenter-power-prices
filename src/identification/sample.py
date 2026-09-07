@@ -517,6 +517,7 @@ def make_parallel_trends_panel(
 
 
 def load_sample(cfg: Config, source: str = REAL, **kwargs) -> IdentificationSample:
+    """Load the real or synthetic identification sample named by the CLI arguments, applying the estimation window and any zone exclusions."""
     if source == REAL:
         return load_real(cfg, **kwargs)
     if source == SYNTHETIC:

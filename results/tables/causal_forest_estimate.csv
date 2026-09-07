@@ -1,2 +1,2 @@
 estimator,status,reason,estimate,std_error,ci_low,ci_high
-CausalForestDML,not_estimable,realized treatment has no variation; curate cited events in data/reference/dc_load_events.csv and rerun `make data panel`,,,,
+CausalForestDML,not_estimable,"the realized dose is evidenced in 35 zone-months across 4 zones (annual July peaks); per-zone and per-season heterogeneity is not identifiable from that. Reported as not estimable, not as a number.",,,,

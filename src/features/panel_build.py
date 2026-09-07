@@ -531,7 +531,7 @@ def add_engineered(cfg: Config, panel: pd.DataFrame) -> pd.DataFrame:
 
 def apply_missing_policy(cfg: Config, panel: pd.DataFrame, roles: CausalRoles) -> pd.DataFrame:
     """Fill what the policy allows, flag every fill, never touch Y or D."""
-    never = set(cfg.get("panel_build.missing.never_impute", []))
+    never = sorted(set(cfg.get("panel_build.missing.never_impute", [])))
     max_gap = int(cfg.get("panel_build.missing.interpolate_max_gap", 1))
     panel = panel.sort_values(["unit", "time_idx"]).reset_index(drop=True)
 
@@ -562,7 +562,7 @@ def apply_missing_policy(cfg: Config, panel: pd.DataFrame, roles: CausalRoles) -
             if column.startswith("installed_") and column in panel.columns:
                 panel[f"{column}_imputed"] = panel["installed_capacity_imputed"].fillna(False)
 
-    for column in never:
+    for column in sorted(never):
         if column in panel.columns and panel[column].notna().any():
             panel[f"{column}_imputed"] = False
     # The forecast dose is a step function by construction (the level between
@@ -783,6 +783,7 @@ def build_hourly_panel(cfg: Config, monthly: pd.DataFrame) -> pd.DataFrame:
 def _summary(cfg: Config, panel: pd.DataFrame, hourly: pd.DataFrame,
              notes: dict[str, object], path: Path) -> dict[str, object]:
     headline = str(cfg.get("outcomes.retail.col", "retail_price_usd_mwh"))
+    treatment_col = str(cfg.get("treatment.continuous_col", "dc_load_gw"))
     treated = (
         int(panel.groupby("zone")["treated_post"].max().fillna(0).sum())
         if "treated_post" in panel else 0
@@ -806,12 +807,22 @@ def _summary(cfg: Config, panel: pd.DataFrame, hourly: pd.DataFrame,
         "rows_with_outcome": int(panel[headline].notna().sum()),
         "rows_complete_core": int(panel["row_complete_core"].sum()),
         "rows_estimable": int(panel["row_estimable"].sum()),
+        # S3-2: row_estimable counts non-PJM donors' structural zeros; this is the
+        # number that matters for a realized-dose design.
+        "rows_with_realized_dose": int(
+            (panel["unit_kind"].eq("pjm_zone") & panel["row_complete_core"].astype(bool)
+             & panel[treatment_col].notna()).sum()
+        ) if treatment_col in panel.columns else 0,
+        "zones_with_realized_dose": int(
+            panel.loc[panel["unit_kind"].eq("pjm_zone") & panel[treatment_col].notna(), "zone"].nunique()
+        ) if treatment_col in panel.columns else 0,
         "hourly_rows": len(hourly),
         "columns": len(panel.columns),
     }
 
 
 def main() -> None:
+    """CLI entry point: phase 3 -- assemble the analysis-ready panels from the Phase 2 raw cache."""
     args = base_parser(__doc__).parse_args()
     cfg = load_config(args.config)
     banner(LOG, "PHASE 3 -- PANEL CONSTRUCTION")

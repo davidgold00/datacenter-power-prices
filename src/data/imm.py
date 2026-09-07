@@ -94,6 +94,7 @@ class ImmAttributionLoader(BaseFetcher):
 
 
 def main() -> None:
+    """CLI entry point: independent Market Monitor attribution figures, for Phase 6 external validation."""
     ap = base_parser("Validate the curated IMM attribution figures.")
     args = ap.parse_args()
     cfg = load_config(args.config)

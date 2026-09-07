@@ -26,6 +26,7 @@ from src.models.synth import SyntheticFit, fit_synthetic_control
 from src.utils.config import Config, base_parser, load_config
 from src.utils.logging import banner, get_logger
 from src.utils.seeds import set_seeds
+from src.utils.io import write_csv
 from src.validation.simulate import SimSpec, simulate_panel
 
 def synthetic_confounders(cfg) -> list[str]:
@@ -185,7 +186,7 @@ def main() -> None:
     LOG.info("seed=%s; no external or real data are accessed", cfg["seed"])
     run = run_validation(cfg)
     destination = cfg.table("synthetic_validation_estimates.csv")
-    run.table.to_csv(destination, index=False)
+    write_csv(run.table, destination)
     display = run.table[
         [
             "estimator",

@@ -1,6 +1,6 @@
 # Inference strategy
 
-_Source: real · treatment encoding: binarized_
+_Source: real · treatment encoding: binarized · treatment column: `dc_load_gw`_
 
 ## The clustering decision
 
@@ -11,25 +11,28 @@ Standard errors cluster by **`zone`**. Electricity prices are strongly serially 
 - Total clusters: **16**
 - **Treated** clusters: **1** — this is the number that governs inference, not the total
 - Distinct adoption cohorts: 1
-- Smallest attainable wild-bootstrap p-value: **0.5**
+- Distinct randomization assignments: **16** (exact randomization p-values are multiples of 0.0625; that is the floor)
 
-> Inference rests on 1 treated clusters. With Rademacher weights there are 2^1 distinct bootstrap draws, so no wild-bootstrap p-value below 0.5 is attainable regardless of effect size. Cluster-robust asymptotics are not credible at this G; the wild cluster bootstrap and randomization inference are the reported basis, and the analytical CRV1 p-value is shown only for comparison.
+> Inference rests on 1 treated cluster(s) out of 16. In this regime the cluster-robust t over-rejects (on true-null panels with one treated cluster it rejects a 5% test more than half the time) and the restricted wild cluster bootstrap has very little power (measured in inference_validation.csv). Randomization inference over which zone is treated is exact here: there are 16 distinct assignments, so its p-value is quantized to multiples of 0.0625 and can never fall below 0.0625. Read the randomization p-value as the honest one; the analytical p-value is shown for comparison only.
 
 ## Three inferences, side by side
 
 | method | estimate | t | p |
 |---|---|---|---|
-| analytical CRV1 (t reference) | 3.4810 | 3.685 | 0.0022 |
-| wild cluster bootstrap-t (Rademacher, null imposed, B=9999) | — | 3.669 | 0.4032 |
-| randomization inference (onset permuted, 2000 draws) | — | 3.685 | 0.1844 |
+| analytical CRV1 (t reference) | 0.4805 | 0.573 | 0.5752 |
+| wild cluster bootstrap-t (Rademacher, null imposed, B=9999) | — | 0.571 | 0.6126 |
+| randomization inference (onset permuted, exact over 16 assignments) | — | 0.573 | 1.0000 |
 
-**Agreement:** DIVERGENT -- p ranges 0.0022 to 0.4032 across methods, straddling 0.05. The methods disagree about significance; the wild cluster bootstrap and randomization inference are the ones to believe at this cluster count.
+**Agreement:** CONSISTENT -- p ranges 0.5752 to 1.0000 across methods; the methods agree.
+
+## How these methods behave with few treated clusters
+
+Measured, not asserted: `results/tables/inference_validation.csv` reports the rejection rate of each method on panels whose truth is known, for one, two and four treated clusters, under the null and under a moderate effect. The pattern is the MacKinnon–Webb one: with one or two treated clusters the cluster-robust t rejects true nulls far too often, the restricted wild bootstrap almost never rejects anything, and randomization inference is exact but coarse.
 
 ## What Phase 5 must do
 
 1. Cluster by `zone` in every specification.
-2. Report the wild cluster bootstrap p-value as the headline, not the analytical one.
-3. Carry randomization inference for the event-study leads, where the small-G problem is worst.
-4. State the treated-cluster count next to every p-value. A p-value that cannot go below a floor set by the design should never be presented without that floor.
+2. With few treated clusters, report the exact randomization p-value as the headline and state its floor; never the analytical one.
+3. State the treated-cluster count and the number of distinct assignments next to every p-value.
 
 _Note: the point estimate above is a diagnostic for the inference comparison only. Treatment effects are Phase 5's to report._

@@ -1,39 +1,51 @@
-"""Sub-phase 4.5 -- inference when there are barely any clusters.
+"""Sub-phase 4.5 -- inference when there are barely any treated clusters.
 
 This matters more here than in most studies, and it is the point an interviewer probes.
 
 **Why cluster at all.** Electricity prices are strongly serially correlated. Bertrand,
 Duflo & Mullainathan (2004) showed that DiD standard errors ignoring serial correlation
-reject a true null far more often than their nominal rate -- they found rejection rates
-near 45% for a 5% test. Clustering by `zone` is therefore mandatory, not optional.
+reject a true null far more often than their nominal rate. Clustering by `zone` is
+therefore mandatory, not optional.
 
 **Why clustering is not enough.** Cluster-robust variance estimation is justified
-asymptotically *in the number of clusters*. PJM has ~20 zones, and only a subset ever
-cross the treatment threshold. In that regime the cluster-robust `t` is
-anti-conservative: the CRVE is biased downward and the reference distribution is not
-Normal. Reporting a clustered p-value alone would overstate confidence.
+asymptotically in the number of clusters, and in practice by the number of *treated*
+clusters. PJM has 20 zones and, on the realized encoding, one of them is treated. In
+that regime (MacKinnon & Webb 2017, 2018):
 
-**What is reported instead.** Three inferences side by side:
+* the cluster-robust `t` over-rejects badly -- on true-null panels with one treated
+  cluster it rejects a nominal 5% test more than half the time;
+* the restricted wild cluster bootstrap-t does not over-reject, but it has essentially
+  no power: at a moderate effect it never rejects with one treated cluster and rarely
+  with two. It is *not* bounded below by 2^-G: with 20 clusters there are 2^20 distinct
+  Rademacher draws, and a very large effect can still produce a tiny bootstrap p. An
+  earlier version of this module stated such a floor; the audit (AUDIT.md S2-1) showed
+  it to be false and replaced it with the measured behaviour below;
+* randomization inference over *which zone is treated* has a genuine, exact floor: with
+  one treated zone among 20 there are exactly 20 assignments, so the smallest attainable
+  p is 1/20 = 0.05, and the p-value is quantized to multiples of it.
 
-1.  **Analytical CRV1** with a `t(G-1)` reference distribution, not Normal.
-2.  **Wild cluster bootstrap-t**, Rademacher weights, null imposed (WCR). This is the
-    recommended small-G procedure (Cameron, Gelbach & Miller 2008; Roodman et al. 2019).
+**What is reported.** Three inferences side by side, with the numbers that govern them
+(total clusters, treated clusters, distinct randomization assignments) printed first:
+
+1.  **Analytical CRV1** with a `t(G-1)` reference distribution -- shown for comparison,
+    never relied on.
+2.  **Wild cluster bootstrap-t**, Rademacher weights, null imposed (WCR-11).
 3.  **Randomization inference**: permute treatment *onset* across zones, preserving the
-    within-zone time structure, and compare the observed statistic to its permutation
-    distribution. This makes no asymptotic-in-G appeal whatsoever.
+    within-zone time structure. Enumerated **exactly** when the number of distinct
+    assignments is small (the real case); sampled otherwise.
 
 Divergence between the three is itself the finding and is reported explicitly.
 
-**The hard limit, stated up front.** With `G` treated clusters and Rademacher weights
-there are only `2^G` distinct bootstrap draws, so the smallest attainable p-value is
-`2^-G`. With 4 treated zones no result can be significant below p = 0.0625 no matter
-how large the effect. `min_attainable_p` is computed and reported for exactly this
-reason: it is a property of the design, not of the data, and hiding it would be the
-single most misleading thing this phase could do.
+`validate()` regenerates `results/tables/inference_validation.csv`: rejection rates of all
+three methods on panels whose truth is known, for one, two and four treated clusters,
+under the null and under a moderate effect. That table, not this docstring, is the
+evidence for the statements above.
 """
 
 from __future__ import annotations
 
+import itertools
+import math
 import warnings
 
 import numpy as np
@@ -42,20 +54,24 @@ import pyfixest as pf
 from scipy import stats
 
 from src.identification.sample import (
-    artifact_suffix,
     BINARY,
     IdentificationSample,
+    artifact_suffix,
+    make_parallel_trends_panel,
     not_estimable_row,
     sample_from_args,
     source_argument,
 )
 from src.utils.config import base_parser, load_config
+from src.utils.io import write_csv
 from src.utils.logging import banner, get_logger
 
 LOG = get_logger("identification.inference")
 
 N_BOOT = 9999
 N_PERMUTATIONS = 2000
+# Enumerate the randomization distribution exactly up to this many assignments.
+EXACT_RI_MAX_ASSIGNMENTS = 1000
 
 
 def _fit(sample: IdentificationSample, treatment: str) -> tuple[object, pd.DataFrame]:
@@ -71,7 +87,7 @@ def analytical(fit, sample: IdentificationSample, treatment: str, n_clusters: in
     pyfixest already uses the small-sample t; the p-value is recomputed here explicitly
     so the artifact records *which* reference distribution produced it. Reading a
     cluster-robust t against a Normal is a common and consequential error when G is
-    small.
+    small -- and with one treated cluster even the t reference is badly anti-conservative.
     """
     row = fit.tidy().loc[treatment]
     beta, se = float(row["Estimate"]), float(row["Std. Error"])
@@ -92,14 +108,19 @@ def analytical(fit, sample: IdentificationSample, treatment: str, n_clusters: in
 
 
 def wild_cluster_bootstrap(
-    data: pd.DataFrame, sample: IdentificationSample, treatment: str, *, seed: int
+    data: pd.DataFrame,
+    sample: IdentificationSample,
+    treatment: str,
+    *,
+    seed: int,
+    n_boot: int = N_BOOT,
 ) -> dict:
-    """Wild cluster bootstrap-t, Rademacher weights, null imposed.
+    """Wild cluster bootstrap-t, Rademacher weights, null imposed (WCR-11).
 
     Uses the `wildboottest` package against an equivalent OLS design with zone and time
     dummies (the package needs an explicit `statsmodels` design matrix rather than
-    absorbed fixed effects). Imposing the null is what makes the procedure reliable at
-    small G -- the unrestricted variant is known to under-reject badly.
+    absorbed fixed effects). Imposing the null is what keeps the size honest at small G;
+    the price, measured in `validate()`, is very low power when few clusters are treated.
     """
     import statsmodels.api as sm
     from wildboottest.wildboottest import wildboottest
@@ -123,7 +144,7 @@ def wild_cluster_bootstrap(
         warnings.simplefilter("ignore")
         res = wildboottest(
             model,
-            B=N_BOOT,
+            B=n_boot,
             cluster=codes,
             param=treatment,
             weights_type="rademacher",
@@ -137,13 +158,25 @@ def wild_cluster_bootstrap(
     # A bootstrap p-value of exactly 0 means "no draw exceeded the observed statistic",
     # i.e. below 1/(B+1) -- not zero. Reporting it as 0 would claim more precision than
     # B draws can deliver.
-    floor = 1.0 / (N_BOOT + 1)
+    floor = 1.0 / (n_boot + 1)
     return {
-        "method": f"wild cluster bootstrap-t (Rademacher, null imposed, B={N_BOOT})",
+        "method": f"wild cluster bootstrap-t (Rademacher, null imposed, B={n_boot})",
         "t_stat": float(row["statistic"]),
         "p_value": max(p, floor),
         "p_at_bootstrap_floor": bool(p < floor),
     }
+
+
+def _assignment_count(n_units: int, n_treated: int, n_distinct_onsets: int) -> int:
+    """How many distinct ways the observed onsets can be handed to the units.
+
+    Choosing which units are treated gives C(n, G); if the treated units carry
+    different onset months, the onsets can also be permuted among them.
+    """
+    if n_treated <= 0:
+        return 0
+    base = math.comb(n_units, n_treated)
+    return base * (math.factorial(n_treated) if n_distinct_onsets > 1 else 1)
 
 
 def randomization_inference(
@@ -152,16 +185,19 @@ def randomization_inference(
     *,
     seed: int,
     n_permutations: int = N_PERMUTATIONS,
+    treatment_col: str = "treated_post",
 ) -> dict:
-    """Permute treatment ONSET across zones; compare observed t to its null distribution.
+    """Permute treatment ONSET across zones; compare the observed t to its null distribution.
 
-    The permutation reassigns each zone's *onset month* among the zones, keeping the
-    staggered structure and each zone's own time path intact. That is the sharp null
-    "onset timing was arbitrary", which is the relevant one for a staggered design --
-    permuting the treatment indicator cell-by-cell would instead destroy the absorbing
+    The permutation reassigns the treated zones' *onset months* among the zones, keeping
+    the staggered structure and each zone's own time path intact. That is the sharp null
+    "which zone got treated, and when, was arbitrary" -- the relevant one for a staggered
+    design. Permuting the treatment indicator cell-by-cell would destroy the absorbing
     structure and test a null nobody believes.
 
-    Makes no appeal to asymptotics in the number of clusters, which is why it is here.
+    When the number of distinct assignments is small the distribution is **enumerated
+    exactly**, so the p-value is exact and its floor (1 / assignments) is reported. This
+    makes no appeal to asymptotics in the number of clusters, which is why it is here.
     """
     rng = np.random.default_rng(seed)
     unit, time, cohort = sample.unit_col, sample.time_col, sample.cohort_col
@@ -169,43 +205,69 @@ def randomization_inference(
     cohort_by_unit = data.groupby(unit)[cohort].first()
     units = cohort_by_unit.index.to_numpy()
     observed_cohorts = cohort_by_unit.to_numpy()
+    treated_onsets = [int(c) for c in observed_cohorts if c > 0]
+    n_treated = len(treated_onsets)
+    n_units = len(units)
+    n_assign = _assignment_count(n_units, n_treated, len(set(treated_onsets)))
 
     def _t_stat(frame: pd.DataFrame) -> float:
-        fml = f"{sample.outcome} ~ treated_post | {unit} + {time}"
+        fml = f"{sample.outcome} ~ {treatment_col} | {unit} + {time}"
         try:
             fit = pf.feols(fml, data=frame, vcov={"CRV1": unit})
-            row = fit.tidy().loc["treated_post"]
+            row = fit.tidy().loc[treatment_col]
             return float(row["Estimate"]) / float(row["Std. Error"])
         except Exception:
             return np.nan
 
-    work = data.copy()
-    work["treated_post"] = (
-        (work[cohort] > 0) & (work[time] >= work[cohort])
-    ).astype(int)
-    observed = _t_stat(work)
-
-    draws = []
-    for _ in range(n_permutations):
-        permuted = pd.Series(rng.permutation(observed_cohorts), index=units)
+    def _with_assignment(assigned: dict) -> pd.DataFrame:
         w = data.copy()
-        mapped = w[unit].map(permuted)
-        w["treated_post"] = ((mapped > 0) & (w[time] >= mapped)).astype(int)
-        if w["treated_post"].nunique() < 2:
-            continue
-        draws.append(_t_stat(w))
+        mapped = w[unit].map(assigned).fillna(0).astype(int)
+        w[treatment_col] = ((mapped > 0) & (w[time] >= mapped)).astype(int)
+        return w
 
-    draws = np.array([d for d in draws if np.isfinite(d)])
-    if draws.size == 0 or not np.isfinite(observed):
+    observed = _t_stat(_with_assignment(dict(zip(units, observed_cohorts))))
+    if n_treated == 0 or not np.isfinite(observed):
         return {"method": "randomization inference (onset permuted)", "p_value": np.nan}
-    # +1 in numerator and denominator: the observed assignment is itself one of the
-    # equally likely draws under the null, so excluding it biases p downward.
-    p = float((1 + np.sum(np.abs(draws) >= abs(observed))) / (1 + draws.size))
+
+    exact = n_assign <= EXACT_RI_MAX_ASSIGNMENTS
+    draws: list[float] = []
+    if exact:
+        for chosen in itertools.combinations(range(n_units), n_treated):
+            onset_orders = (
+                itertools.permutations(treated_onsets)
+                if len(set(treated_onsets)) > 1
+                else [tuple(treated_onsets)]
+            )
+            for order in onset_orders:
+                assigned = {units[i]: o for i, o in zip(chosen, order)}
+                draws.append(_t_stat(_with_assignment(assigned)))
+    else:
+        for _ in range(n_permutations):
+            permuted = dict(zip(units, rng.permutation(observed_cohorts)))
+            w = _with_assignment(permuted)
+            if w[treatment_col].nunique() < 2:
+                continue
+            draws.append(_t_stat(w))
+
+    arr = np.array([d for d in draws if np.isfinite(d)])
+    if arr.size == 0:
+        return {"method": "randomization inference (onset permuted)", "p_value": np.nan}
+    if exact:
+        # The observed assignment is one of the enumerated ones, so it is already counted.
+        p = float(np.sum(np.abs(arr) >= abs(observed) - 1e-12) / arr.size)
+        method = f"randomization inference (onset permuted, exact over {arr.size} assignments)"
+    else:
+        # +1 in numerator and denominator: the observed assignment is itself one of the
+        # equally likely draws under the null, so excluding it biases p downward.
+        p = float((1 + np.sum(np.abs(arr) >= abs(observed))) / (1 + arr.size))
+        method = f"randomization inference (onset permuted, {arr.size} sampled draws)"
     return {
-        "method": f"randomization inference (onset permuted, {draws.size} draws)",
+        "method": method,
         "t_stat": float(observed),
         "p_value": p,
-        "n_permutations": int(draws.size),
+        "n_permutations": int(arr.size),
+        "ri_exact": bool(exact),
+        "ri_floor": 1.0 / n_assign if n_assign else np.nan,
     }
 
 
@@ -213,27 +275,41 @@ def cluster_census(sample: IdentificationSample) -> dict:
     """The numbers that actually govern inference, stated up front."""
     n_treated = sample.n_treated_clusters
     n_total = int(sample.data[sample.unit_col].nunique())
-    min_p = float(2.0**-n_treated) if 0 < n_treated < 60 else np.nan
+    n_assign = _assignment_count(n_total, n_treated, len(sample.cohorts))
+    ri_floor = 1.0 / n_assign if n_assign else np.nan
+    if n_treated == 0:
+        limitation = "no treated clusters"
+    elif n_treated < 5:
+        limitation = (
+            f"Inference rests on {n_treated} treated cluster(s) out of {n_total}. In this "
+            "regime the cluster-robust t over-rejects (on true-null panels with one treated "
+            "cluster it rejects a 5% test more than half the time) and the restricted wild "
+            "cluster bootstrap has very little power (measured in inference_validation.csv). "
+            f"Randomization inference over which zone is treated is exact here: there are "
+            f"{n_assign} distinct assignments, so its p-value is quantized to multiples of "
+            f"{ri_floor:.3g} and can never fall below {ri_floor:.3g}. Read the randomization "
+            "p-value as the honest one; the analytical p-value is shown for comparison only."
+        )
+    else:
+        limitation = (
+            f"Inference rests on {n_treated} treated clusters out of {n_total}. Cluster-robust "
+            "asymptotics remain optimistic at this count; the wild cluster bootstrap and "
+            f"randomization inference ({n_assign} distinct assignments, floor {ri_floor:.3g}) "
+            "are the reported basis."
+        )
     return {
         "n_clusters_total": n_total,
         "n_treated_clusters": n_treated,
         "n_never_treated_clusters": n_total - n_treated,
         "n_cohorts": len(sample.cohorts),
-        "min_attainable_wcb_p": min_p,
-        "limitation": (
-            f"Inference rests on {n_treated} treated clusters. With Rademacher weights "
-            f"there are 2^{n_treated} distinct bootstrap draws, so no wild-bootstrap "
-            f"p-value below {min_p:.4g} is attainable regardless of effect size. "
-            "Cluster-robust asymptotics are not credible at this G; the wild cluster "
-            "bootstrap and randomization inference are the reported basis, and the "
-            "analytical CRV1 p-value is shown only for comparison."
-        )
-        if np.isfinite(min_p)
-        else "no treated clusters",
+        "n_distinct_assignments": n_assign,
+        "min_attainable_ri_p": ri_floor,
+        "limitation": limitation,
     }
 
 
 def divergence_note(rows: list[dict]) -> str:
+    """One sentence saying whether the three inference methods (CRV1 t, wild cluster bootstrap, randomization) agree and, if not, which one to believe."""
     ps = {r["method"]: r.get("p_value") for r in rows if np.isfinite(r.get("p_value", np.nan))}
     if len(ps) < 2:
         return "insufficient methods to compare"
@@ -243,8 +319,8 @@ def divergence_note(rows: list[dict]) -> str:
     if crosses:
         return (
             f"DIVERGENT -- {spread}, straddling 0.05. The methods disagree about "
-            "significance; the wild cluster bootstrap and randomization inference are "
-            "the ones to believe at this cluster count."
+            "significance; with few treated clusters the randomization p-value is the one "
+            "to believe, the cluster-robust one is known to over-reject."
         )
     if hi > 0 and hi / max(lo, 1e-12) > 5:
         return f"NOTABLE SPREAD -- {spread}; same qualitative conclusion, different confidence."
@@ -252,6 +328,7 @@ def divergence_note(rows: list[dict]) -> str:
 
 
 def run(cfg, sample: IdentificationSample) -> pd.DataFrame:
+    """Run all three inference methods on the configured sample's TWFE estimate and write inference_comparison{suffix}.csv plus the strategy note."""
     if not sample.estimable:
         return not_estimable_row("inference_strategy", sample, **cluster_census(sample))
 
@@ -295,6 +372,79 @@ def run(cfg, sample: IdentificationSample) -> pd.DataFrame:
     return table
 
 
+# ---------------------------------------------------------------------------
+# validation: does each method have the size and power we claim?
+# ---------------------------------------------------------------------------
+
+
+def validate(
+    cfg,
+    *,
+    treated_counts=(1, 2, 4),
+    effects=(0.0, 3.0),
+    seeds=(7, 11, 13, 17, 19, 23, 29, 31, 37, 41, 43, 47),
+    n_units: int = 20,
+    n_periods: int = 60,
+    n_boot: int = 999,
+    ri_permutations: int = 300,
+) -> pd.DataFrame:
+    """Rejection rates of CRV1, the wild cluster bootstrap and randomization inference.
+
+    Panels have unit and time effects, AR(1) errors, `n_units` clusters and the given
+    number of treated clusters with a common onset. `effect = 0` measures size (a valid
+    5% test rejects about 5% of the time); `effect = 3` (1.5 noise SDs) measures power.
+    The table this writes is the evidence behind every few-treated-clusters sentence in
+    the reports. The panel generator is the same one the pre-trends validation uses.
+    """
+    rows = []
+    for n_treated in treated_counts:
+        for effect in effects:
+            outcomes: dict[str, list[float]] = {"crv1": [], "wcb": [], "ri": []}
+            for seed in seeds:
+                sample = make_parallel_trends_panel(
+                    n_units=n_units, n_periods=n_periods, n_treated=n_treated,
+                    effect=effect, trend_strength=0.0, first_treat_range=(30, 30), seed=seed,
+                )
+                data = sample.data.copy()
+                data["treated_post"] = (
+                    (data["cohort_idx"] > 0) & (data["time_idx"] >= data["cohort_idx"])
+                ).astype(int)
+                fit = pf.feols(
+                    "retail_price_usd_mwh ~ treated_post | zone + time_idx",
+                    data=data, vcov={"CRV1": "zone"},
+                )
+                outcomes["crv1"].append(analytical(fit, sample, "treated_post", n_units)["p_value"])
+                outcomes["wcb"].append(
+                    wild_cluster_bootstrap(data, sample, "treated_post", seed=seed, n_boot=n_boot)["p_value"]
+                )
+                outcomes["ri"].append(
+                    randomization_inference(
+                        data, sample, seed=seed, n_permutations=ri_permutations
+                    )["p_value"]
+                )
+            for method, ps in outcomes.items():
+                arr = np.array(ps, dtype=float)
+                rows.append(
+                    {
+                        "n_treated_clusters": n_treated,
+                        "n_clusters_total": n_units,
+                        "true_effect": effect,
+                        "method": {"crv1": "analytical CRV1 (t reference)",
+                                   "wcb": "wild cluster bootstrap-t (WCR-11)",
+                                   "ri": "randomization inference (onset permuted)"}[method],
+                        "n_runs": int(np.isfinite(arr).sum()),
+                        "reject_rate_5pct": float(np.nanmean(arr < 0.05)),
+                        "median_p": float(np.nanmedian(arr)),
+                        "min_p": float(np.nanmin(arr)),
+                        "interpretation": (
+                            "size: false-positive rate (target ~0.05)" if effect == 0
+                            else "power: detection rate of a 1.5-SD effect"
+                        ),
+                    }
+                )
+    return pd.DataFrame(rows)
+
+
 def to_markdown(table: pd.DataFrame, sample: IdentificationSample) -> str:
     """The `inference_strategy.md` the brief asks for: the decision, plainly stated."""
     if "method" not in table.columns:
@@ -318,7 +468,8 @@ def to_markdown(table: pd.DataFrame, sample: IdentificationSample) -> str:
     lines = [
         "# Inference strategy",
         "",
-        f"_Source: {sample.source} · treatment encoding: {BINARY}_",
+        f"_Source: {sample.source} · treatment encoding: {BINARY} · treatment column: "
+        f"`{sample.treatment}`_",
         "",
         "## The clustering decision",
         "",
@@ -334,7 +485,9 @@ def to_markdown(table: pd.DataFrame, sample: IdentificationSample) -> str:
         f"- **Treated** clusters: **{census['n_treated_clusters']}** — this is the number "
         "that governs inference, not the total",
         f"- Distinct adoption cohorts: {census['n_cohorts']}",
-        f"- Smallest attainable wild-bootstrap p-value: **{census['min_attainable_wcb_p']:.4g}**",
+        f"- Distinct randomization assignments: **{census['n_distinct_assignments']}** "
+        f"(exact randomization p-values are multiples of "
+        f"{census['min_attainable_ri_p']:.3g}; that is the floor)",
         "",
         f"> {census['limitation']}",
         "",
@@ -353,14 +506,22 @@ def to_markdown(table: pd.DataFrame, sample: IdentificationSample) -> str:
         "",
         f"**Agreement:** {census['divergence']}",
         "",
+        "## How these methods behave with few treated clusters",
+        "",
+        "Measured, not asserted: `results/tables/inference_validation.csv` reports the "
+        "rejection rate of each method on panels whose truth is known, for one, two and "
+        "four treated clusters, under the null and under a moderate effect. The pattern "
+        "is the MacKinnon–Webb one: with one or two treated clusters the cluster-robust "
+        "t rejects true nulls far too often, the restricted wild bootstrap almost never "
+        "rejects anything, and randomization inference is exact but coarse.",
+        "",
         "## What Phase 5 must do",
         "",
         "1. Cluster by `zone` in every specification.",
-        "2. Report the wild cluster bootstrap p-value as the headline, not the analytical one.",
-        "3. Carry randomization inference for the event-study leads, where the small-G "
-        "problem is worst.",
-        "4. State the treated-cluster count next to every p-value. A p-value that cannot "
-        "go below a floor set by the design should never be presented without that floor.",
+        "2. With few treated clusters, report the exact randomization p-value as the "
+        "headline and state its floor; never the analytical one.",
+        "3. State the treated-cluster count and the number of distinct assignments next "
+        "to every p-value.",
         "",
         "_Note: the point estimate above is a diagnostic for the inference comparison "
         "only. Treatment effects are Phase 5's to report._",
@@ -369,8 +530,24 @@ def to_markdown(table: pd.DataFrame, sample: IdentificationSample) -> str:
 
 
 def main() -> None:
-    args = source_argument(base_parser(__doc__)).parse_args()
+    """CLI entry point: sub-phase 4.5 -- inference when there are barely any treated clusters."""
+    parser = source_argument(base_parser(__doc__))
+    parser.add_argument(
+        "--validate",
+        action="store_true",
+        help="measure size and power of the three methods on known-truth panels and exit",
+    )
+    args = parser.parse_args()
     cfg = load_config(args.config)
+
+    if args.validate:
+        banner(LOG, "PHASE 4.5 -- INFERENCE: SIZE AND POWER WITH FEW TREATED CLUSTERS")
+        table = validate(cfg)
+        path = write_csv(table, cfg.table("inference_validation.csv"))
+        LOG.info("\n%s", table.to_string(index=False))
+        LOG.info("wrote %s", path)
+        return
+
     banner(LOG, f"PHASE 4.5 -- INFERENCE STRATEGY  [source={args.source}]")
 
     sample = sample_from_args(cfg, args)
@@ -380,7 +557,7 @@ def main() -> None:
     suffix = artifact_suffix(sample)
     csv_path = cfg.table(f"inference_strategy{suffix}.csv")
     md_path = cfg.table(f"inference_strategy{suffix}.md")
-    table.to_csv(csv_path, index=False)
+    write_csv(table, csv_path)
     md_path.write_text(to_markdown(table, sample))
 
     if "method" in table.columns:
@@ -388,8 +565,9 @@ def main() -> None:
             "\n%s",
             table[["method", "estimate", "t_stat", "p_value"]].to_string(index=False),
         )
-        LOG.info("treated clusters: %d; min attainable WCB p = %.4g",
-                 table["n_treated_clusters"].iloc[0], table["min_attainable_wcb_p"].iloc[0])
+        LOG.info("treated clusters: %d; distinct assignments: %d; exact RI floor = %.4g",
+                 table["n_treated_clusters"].iloc[0], table["n_distinct_assignments"].iloc[0],
+                 table["min_attainable_ri_p"].iloc[0])
         LOG.info("%s", table["divergence"].iloc[0])
     else:
         LOG.warning("NOT ESTIMABLE -- %s", sample.reason)

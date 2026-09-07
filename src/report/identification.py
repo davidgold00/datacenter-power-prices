@@ -140,26 +140,43 @@ def verdict_parallel_trends(cfg: Config, sample: IdentificationSample, blocked_r
             "Until then no claim about parallel trends is available in either direction.",
         )
     sa = tests[tests["estimator"] == "sun_abraham"]
-    row = sa.iloc[0] if not sa.empty else tests.iloc[0]
+    basis = sa[sa.get("is_verdict", pd.Series(False, index=sa.index)) == True]  # noqa: E712
+    row = basis.iloc[0] if not basis.empty else (sa.iloc[0] if not sa.empty else tests.iloc[0])
+    other = sa[(sa.get("test", "") != row.get("test", ""))]
     p, slope_p = row.get("p_value"), row.get("lead_slope_p")
     ok = pd.notna(p) and float(p) > 0.05 and (pd.isna(slope_p) or float(slope_p) > 0.05)
-    driver = _driving_lead(cfg, sample)
+    n_treated = int(row.get("n_treated_clusters", sample.n_treated_clusters))
+    if str(row.get("test", "")) == "randomization":
+        evidence = (
+            f"Randomization across zones (the valid test at {n_treated} treated cluster(s)): "
+            f"the largest pre-onset lead, {row.get('max_abs_lead', float('nan')):.1f} $/MWh, is "
+            f"matched or exceeded in {p:.0%} of {int(row.get('n_assignments', 0))} placebo "
+            f"assignments (p = {p:.3f}; |lead slope| p = {slope_p:.3f}; floor "
+            f"{row.get('ri_floor', float('nan')):.3f})."
+        )
+        if not other.empty and pd.notna(other.iloc[0].get("p_value")):
+            evidence += (
+                f" The cluster-bootstrap sup-t (p = {float(other.iloc[0]['p_value']):.3f}) is "
+                "reported but not used: it is uncalibrated below five treated zones "
+                "(pretrends_validation.csv)."
+            )
+    else:
+        evidence = (
+            f"Sun–Abraham leads: bootstrap sup-t p = {p:.3f}, precision-weighted lead slope "
+            f"p = {slope_p:.3f} ({int(row.get('n_leads', 0))} pre-treatment leads, "
+            f"{n_treated} treated zone(s))." + _driving_lead(cfg, sample)
+        )
     ramp_caveat = (
         " Read the dose-path caveat in the Bottom line before reading this as a "
         "parallel-trends failure."
-        if _dose_is_a_ramp(sample)
+        if _dose_is_a_ramp(sample) and not ok
         else ""
     )
     return Verdict(
         "Parallel trends",
         "Staggered DiD / event study",
         GREEN if ok else RED,
-        f"Sun–Abraham leads: bootstrap sup-t p = {p:.3f}, "
-        f"precision-weighted lead slope p = {slope_p:.3f} "
-        f"({int(row.get('n_leads', 0))} pre-treatment leads, "
-        f"{int(row.get('n_treated_clusters', 0))} treated zone(s))."
-        + driver
-        + ramp_caveat,
+        evidence + ramp_caveat,
         ""
         if ok
         else (
@@ -214,12 +231,25 @@ def verdict_anticipation(cfg: Config, blocked_reason: str) -> Verdict:
     rec = str(near["recommendation"].iloc[0]) if "recommendation" in near else ""
     status = GREEN if rec.startswith("GREEN") else (AMBER if rec.startswith("AMBER") else RED)
     joint = near[near["check"] == "near_onset_joint_test"]
-    p = float(joint["p_value"].iloc[0]) if not joint.empty else float("nan")
+    basis = joint[joint.get("is_verdict", pd.Series(False, index=joint.index)) == True]  # noqa: E712
+    row = basis.iloc[0] if not basis.empty else (joint.iloc[0] if not joint.empty else None)
+    p = float(row["p_value"]) if row is not None else float("nan")
+    ref = int(row["reference_period"]) if row is not None and pd.notna(row.get("reference_period")) else -4
+    test = str(row.get("test", "")) if row is not None else ""
+    if test == "randomization":
+        evidence = (
+            f"Near-onset leads (k = {ref + 1}..−1, reference k = {ref}): the largest is matched "
+            f"or exceeded in {p:.0%} of {int(row.get('n_assignments', 0))} placebo zone "
+            f"assignments (randomization p = {p:.3f}). The bootstrap Wald test is reported "
+            "alongside but not used at this cluster count."
+        )
+    else:
+        evidence = f"Near-onset leads (reference pushed back to k = {ref}) jointly test p = {p:.3f}."
     return Verdict(
         "No anticipation",
         "Staggered DiD / event study",
         status,
-        f"Near-onset leads (reference pushed back to k = −4) jointly test p = {p:.3f}.",
+        evidence,
         "" if status == GREEN else rec,
     )
 
@@ -412,17 +442,22 @@ def verdict_inference(cfg: Config, sample: IdentificationSample) -> Verdict:
             f"{n_total} PJM zones total, {n_treated} ever-treated. The clustering "
             "decision is settled (cluster by zone; wild cluster bootstrap and "
             "randomization inference alongside), but no p-value can be computed yet.",
-            "Report the treated-cluster count next to every p-value in Phase 5, and "
-            "state the wild-bootstrap p-value floor of 2^−G explicitly.",
+            "Report the treated-cluster count and the exact randomization floor next to "
+            "every p-value in Phase 5.",
         )
     row = table.iloc[0]
+    n_assign = int(row.get("n_distinct_assignments", 0) or 0)
+    floor = float(row.get("min_attainable_ri_p", float("nan")))
     return Verdict(
         "Inference valid at this cluster count",
         "All estimators",
         AMBER,
-        f"{int(row['n_treated_clusters'])} treated cluster(s); smallest attainable "
-        f"wild-bootstrap p = {row['min_attainable_wcb_p']:.4g}. {row['divergence']}",
-        "Headline the wild cluster bootstrap p-value, not the analytical one.",
+        f"{int(row['n_treated_clusters'])} treated cluster(s) of {int(row['n_clusters_total'])}. "
+        f"Exact randomization inference has {n_assign} distinct assignments (floor {floor:.3g}); "
+        "the cluster-robust t over-rejects and the wild bootstrap under-rejects at this count "
+        f"(inference_validation.csv). {row['divergence']}",
+        "Report the exact randomization p-value and its floor next to every estimate from "
+        "this encoding; treat the analytical p-value as a comparison only.",
     )
 
 
@@ -442,6 +477,12 @@ def _treatment_narrative(sample: IdentificationSample) -> list[str]:
     treated = sample.treated_zones
     threshold_label = str(meta.get("threshold_label", meta.get("threshold_gw")))
     excluded = list(meta.get("exclude_zones", []) or [])
+    import math
+
+    n_assign = math.comb(n_zones, n_treated) * (
+        math.factorial(n_treated) if len(sample.cohorts) > 1 else 1
+    ) if n_treated else 0
+    ri_floor = 1.0 / n_assign if n_assign else float("nan")
 
     lines: list[str] = []
     is_realized = treatment.startswith("dc_load")
@@ -469,9 +510,12 @@ def _treatment_narrative(sample: IdentificationSample) -> list[str]:
         f"**Binary encoding for the event-study checks:** onset = first month the dose "
         f"reaches **{threshold_label}**. That yields **{n_treated} treated zone(s)**"
         + (f": {', '.join(treated)}" if treated else "")
-        + f". With G = {n_treated} the wild cluster bootstrap admits 2^{n_treated} "
-        f"distinct draws, so no p-value below **{2.0 ** -n_treated:.2g}** is attainable "
-        f"from any clustered panel design on this encoding, whatever the effect size."
+        + (
+            f". With {n_treated} treated cluster(s) the cluster-robust t is not credible and "
+            "the wild bootstrap has little power (measured in `inference_validation.csv`); "
+            "exact randomization inference over which zones are treated is the honest test, "
+            f"with {n_assign} distinct assignments and a floor of **{ri_floor:.3g}**."
+        )
         + (f" Comparison set excludes {', '.join(excluded)}." if excluded else ""),
     ]
     if treated:
@@ -502,6 +546,71 @@ def _treatment_narrative(sample: IdentificationSample) -> list[str]:
             "independent evidence against parallel trends, and it argues for a dose-response "
             "or synthetic-control framing over an event study.",
         ]
+    return lines
+
+
+def _validation_section(cfg: Config) -> list[str]:
+    """Plain-language lines computed from pretrends_validation.csv and inference_validation.csv."""
+    lines: list[str] = []
+    # The validation tables are not suffixed per run; read them directly.
+    pre = pd.read_csv(cfg.table("pretrends_validation.csv")) if cfg.table("pretrends_validation.csv").exists() else None
+    inf = pd.read_csv(cfg.table("inference_validation.csv")) if cfg.table("inference_validation.csv").exists() else None
+    if pre is not None and "test" in pre.columns:
+        null = pre[pre["parallel_trends_true"]]
+        lines.append("**Pre-trends tests, false-positive rate on true-null panels** (target about 0.05):")
+        lines.append("")
+        lines.append("| test | 1 treated unit | 2 treated | 10 treated |")
+        lines.append("|---|---|---|---|")
+        for test in ("cluster_bootstrap_sup_t", "randomization", "unclustered_wald"):
+            sub = null[null["test"] == test]
+            cells = []
+            for n in (1, 2, 10):
+                r = sub[sub["n_treated"] == n]
+                cells.append(f"{float(r['flag_rate'].iloc[0]):.0%}" if len(r) else "—")
+            lines.append(f"| {test} | " + " | ".join(cells) + " |")
+        power = pre[(~pre["parallel_trends_true"]) & (pre["trend_strength"] == 0.6)]
+        det = {t_: {int(n): float(power[(power['test'] == t_) & (power['n_treated'] == n)]['flag_rate'].iloc[0])
+                    for n in (1, 2, 10) if len(power[(power['test'] == t_) & (power['n_treated'] == n)])}
+               for t_ in ("cluster_bootstrap_sup_t", "randomization")}
+        lines.append("")
+        lines.append(
+            "Detection of a 0.6 $/MWh-per-month pre-trend: "
+            + "; ".join(
+                f"{t_}: " + ", ".join(f"{k} treated {v:.0%}" for k, v in sorted(d.items()))
+                for t_, d in det.items() if d
+            )
+            + ". This is why the verdict basis switches to randomization inference below "
+            f"{int(cfg.get('estimation.few_treated_clusters', 5))} treated zones, and why the "
+            "unclustered Wald test is kept only as the record of a defect."
+        )
+    else:
+        lines.append("_pretrends_validation.csv not found; run `make identify-validate`._")
+    if inf is not None and "method" in inf.columns:
+        lines.append("")
+        lines.append("**Inference methods, rejection rate at the 5% level** (true null / 1.5-SD effect):")
+        lines.append("")
+        lines.append("| method | 1 treated | 2 treated | 4 treated |")
+        lines.append("|---|---|---|---|")
+        for method in sorted(inf["method"].unique()):
+            cells = []
+            for n in (1, 2, 4):
+                r0 = inf[(inf["method"] == method) & (inf["n_treated_clusters"] == n) & (inf["true_effect"] == 0)]
+                r1 = inf[(inf["method"] == method) & (inf["n_treated_clusters"] == n) & (inf["true_effect"] > 0)]
+                cells.append(
+                    f"{float(r0['reject_rate_5pct'].iloc[0]):.0%} / {float(r1['reject_rate_5pct'].iloc[0]):.0%}"
+                    if len(r0) and len(r1) else "—"
+                )
+            lines.append(f"| {method} | " + " | ".join(cells) + " |")
+        lines.append("")
+        lines.append(
+            "The cluster-robust t rejects true nulls far too often with one or two treated "
+            "clusters; the restricted wild bootstrap holds size but has little power there; "
+            "randomization inference holds size exactly and is coarse (its floor is one over "
+            "the number of assignments). Earlier text in this repository claimed a wild-"
+            "bootstrap floor of 2^-G; that claim was false and is retracted (AUDIT.md S2-1)."
+        )
+    else:
+        lines.append("_inference_validation.csv not found; run `make identify-validate`._")
     return lines
 
 
@@ -540,9 +649,14 @@ def build(cfg: Config, sample: IdentificationSample) -> str:
     ]
 
     if n_blocked:
+        blocked_names = ", ".join(v.assumption for v in verdicts if v.status == BLOCKED)
+        why = str(sample.reason or blocked_reason or "").strip()
         lines += [
-            f"**The design cannot be assessed on this treatment.** {n_blocked} of "
-            f"{len(verdicts)} assumptions are untestable: {sample.reason}",
+            f"**The continuous-dose arm cannot be assessed on this sample.** {n_blocked} of "
+            f"{len(verdicts)} assumptions are untestable ({blocked_names})"
+            + (f": {why}" if why else ".")
+            + f" The remaining {len(verdicts) - n_blocked} are assessed below; they cover the "
+            "binary event-study and synthetic-control arms, which is what this run is for.",
             "",
             "**Untested is not the same as satisfied.** Nothing below claims an "
             "assumption holds.",
@@ -560,14 +674,12 @@ def build(cfg: Config, sample: IdentificationSample) -> str:
             "",
             f"- **Binary staggered DiD / event study on this encoding:** G = {n_treated}. "
             + (
-                "One cohort means no staggering and an inference floor of 0.5; the arm "
-                "cannot carry a headline and its leads are read as a diagnostic only."
-                if n_treated <= 1
-                else f"Inference floor {2.0 ** -n_treated:.2g}; "
-                + ("below the conventional 0.05 bar, so the arm can carry inference."
-                   if 2.0 ** -n_treated < 0.05
-                   else "above the conventional 0.05 bar, so no result on this arm can be "
-                        "called significant.")
+                "Below five treated zones the cluster-robust interval is not credible and the "
+                "wild bootstrap has little power, so the arm is a diagnostic with exact "
+                "randomization inference, not a headline."
+                if n_treated < int(cfg.get("estimation.few_treated_clusters", 5))
+                else "Enough treated clusters for the cluster bootstrap to be informative; "
+                "randomization inference is still reported alongside."
             ),
             "- **Continuous-dose DML:** identified off within-zone, over-time variation "
             "(zone and period effects partialled out). Whether that variation is rich "
@@ -586,7 +698,8 @@ def build(cfg: Config, sample: IdentificationSample) -> str:
         "|---|---|---|---|",
     ]
     for v in verdicts:
-        lines.append(f"| {v.assumption} | {v.estimators} | {v.badge} | {v.evidence} |")
+        evidence = v.evidence.replace("|", "\\|")
+        lines.append(f"| {v.assumption} | {v.estimators} | {v.badge} | {evidence} |")
 
     adaptations = [v for v in verdicts if v.adaptation]
     if adaptations:
@@ -600,27 +713,17 @@ def build(cfg: Config, sample: IdentificationSample) -> str:
         "",
         "A check that has never been shown to fail is not evidence. Every module runs "
         "against two sources: the real panel, and panels whose truth is known by "
-        "construction. That validation caught two defects that would each have produced "
-        "a confident, wrong verdict:",
+        "construction. The tables below are regenerated by `make identify-validate`; the "
+        "sentences are computed from them, not typed.",
         "",
-        "1. **Unclustered standard errors.** `pyfixest`'s saturated (Sun–Abraham) event "
-        "study returns iid standard errors unless `cluster=` is passed. Left unclustered, "
-        "the pre-trends check flagged **80% of true-null panels**.",
-        "2. **Miscalibrated joint test.** Even clustered, the aggregated Sun–Abraham "
-        "standard errors are about **2.5× too small** (measured against 60 draws from a "
-        "known null; the point estimates are unbiased). The joint test now uses a "
-        "zone-level cluster bootstrap and a sup-t statistic, which inverts no covariance "
-        "matrix and so avoids the small-sample inflation a bootstrap Wald form suffers.",
-        "",
-        "Current calibration on purpose-built panels is in "
-        "`results/tables/pretrends_validation.csv`.",
+        *_validation_section(cfg),
         "",
         "## Design decisions recorded in `conf/config.yaml`",
         "",
         f"1. **Primary arm: `{cfg.get('estimation.primary_arm', 'n/a')}`.** "
         f"`{', '.join(cfg.get('estimation.underpowered_arms', []) or [])}` are listed as "
-        "underpowered on the realized binary encoding — they still triangulate, but a "
-        f"p-value floored at {2.0 ** -max(n_treated, 1):.2g} is never read as evidence.",
+        "underpowered on the realized binary encoding — they still triangulate, but their "
+        "p-values are read against the exact randomization floor, never as headline evidence.",
         f"2. **Estimation sample ends `{cfg.get('estimation.sample_end', 'n/a')}`** "
         f"({sample.meta.get('rows_dropped_after_sample_end', 0)} zone-months after it "
         "dropped). This truncates the estimation sample, not the panel — one config key "
@@ -651,6 +754,7 @@ def build(cfg: Config, sample: IdentificationSample) -> str:
 
 
 def main() -> None:
+    """CLI entry point: sub-phase 4.8 -- the identification verdict report."""
     global SUFFIX
     args = source_argument(base_parser(__doc__)).parse_args()
     cfg = load_config(args.config)

@@ -67,6 +67,18 @@ DOMINION_URL = "https://www.in.gov/iurc/files/1.-Data-Center-Forecasting.pdf"
 #   DOM - NOVEC               alongside the DOM sheet would double-count the
 #   DOM - ODEC                zone; they sum to the DOM total.
 #   PEPCO/APS sub-sheets   -- likewise components, and carry no historical rows
+# Workbook rows labelled "Historical" that the report's own text says are estimates,
+# not metered history. Recorded with use_in_panel=False and the reason, never dropped.
+# Source: data/reference/evidence_log.md, PSEG section (accuracy report printed p. 30).
+EXCLUDED_AS_ESTIMATE = {
+    ("PSEG", 2024): (
+        "EXCLUDED (use_in_panel=False): the workbook labels this July 2024 value "
+        "'Historical', but the accuracy report states PJM lacked 2024 hourly history for "
+        "PS and included an estimate of existing data-center load (printed p. 30). The "
+        "report narrative controls; an estimate is not a realized observation."
+    ),
+}
+
 SHEET_TO_ZONE = {
     "AEP": "AEP",
     "COMED": "COMED",
@@ -94,6 +106,7 @@ def _pjm_rows() -> list[dict]:
         for _, row in hist.iterrows():
             year = int(row["Year"])
             mw = float(row["Load MW"])
+            excluded = EXCLUDED_AS_ESTIMATE.get((zone, year))
             rows.append({
                 "zone": zone,
                 # The metric is a July peak, so it is placed in July and nowhere else.
@@ -103,7 +116,7 @@ def _pjm_rows() -> list[dict]:
                 "footprint": "pjm_zone",
                 "mw": round(mw, 3),
                 "coverage_basis": "zone_census",
-                "use_in_panel": True,
+                "use_in_panel": excluded is None,
                 "source_url": ACCURACY_URL,
                 "source_type": "PJM official load forecast accuracy report",
                 "source_locator": f"sheet '{sheet}', Zone={label}, "
@@ -111,9 +124,11 @@ def _pjm_rows() -> list[dict]:
                 "quoted_evidence": f"{label} | {year} | Historical July Peak | {mw:.6g}",
                 "access_date": "2026-07-29",
                 "confidence": "A",
-                "notes": "PJM's own accounting of realized zonal data-center load, "
-                         "supplied by the EDC/LSE. Coincident July peak, so it is not "
-                         "carried into other months.",
+                "notes": (
+                    "PJM's own accounting of realized zonal data-center load, supplied by "
+                    "the EDC/LSE. Coincident July peak, so it is not carried into other months."
+                    if excluded is None else excluded
+                ),
             })
     return rows
 
@@ -162,6 +177,7 @@ def build() -> pd.DataFrame:
 
 
 def main() -> None:
+    """CLI entry point: census-quality zone-level data-center load observations."""
     ap = base_parser("Extract census-quality zone-level data-center load observations.")
     args = ap.parse_args()
     load_config(args.config)

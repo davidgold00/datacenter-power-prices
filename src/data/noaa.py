@@ -183,6 +183,7 @@ class NoaaDegreeDayFetcher(BaseFetcher):
 
 
 def main() -> None:
+    """CLI entry point: nOAA Climate Data Online -- FALLBACK weather only."""
     ap = base_parser("Ingest NOAA GSOM degree days (fallback weather source).")
     ap.add_argument("--refresh", action="store_true")
     args = ap.parse_args()

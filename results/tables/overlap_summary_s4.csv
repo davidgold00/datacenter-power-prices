@@ -1,2 +1,2 @@
 m_cross_fit_r2,residual_sd,dose_sd,residual_share_of_dose_variance,n_thin_bins,share_obs_in_thin_bins,verdict,source,n_obs,n_folds,fold_grouping,treatment_encoding
-0.015255308676502821,0.056973032071391934,0.057587090716108826,0.9787874419947342,0,0.0,GREEN -- dose retains variation across the covariate space,real,2400,5,zone,continuous_dose
+-0.04505910312,0.06761172295,0.06617700163,1.043830144,0,0,"AMBER -- m(X) is uninformative out-of-fold (R² = -0.05); residual spread reflects an unpredictive treatment model, not demonstrated overlap. Identification rests on within-zone dose variation; see sub-phase 4.6",real,2740,5,zone,continuous_dose

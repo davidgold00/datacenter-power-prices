@@ -1,15 +1,25 @@
 """Continuous-treatment double/debiased machine learning.
 
-The estimand is the partially linear average marginal effect of one additional
-GW of data-center load on price, in $/MWh per GW. Zone and calendar-period fixed
-effects are removed before nuisance estimation. Cross-fitting is performed by
-zone, and DoubleML's score variance is clustered at that same level.
+**Estimand.** The partially linear average marginal effect of one additional GW of
+data-center load on price, in $/MWh per GW, identified from *within-zone, over-time*
+variation: zone and calendar-period fixed effects are removed (exactly, by alternating
+projections) from the outcome, the dose and every control before the nuisance models
+are fitted. Cross-fitting is performed by zone, and DoubleML's score variance is
+clustered at that same level.
+
+**Where it stands on the real panel.** The realized dose is PJM's July peak, evidenced
+in four zones (35 zone-months). That is far too few dose cells, and far too few dosed
+zones, for a cross-fitted machine-learning estimator to say anything; the real-data
+entry point therefore writes a `not_estimable` row with that reason. The estimator is
+kept, tested, and validated on the Phase 1 synthetic panel (where it recovers the
+known effect) so that it can run the moment a monthly, multi-zone realized series exists.
 """
 
 from __future__ import annotations
 
 from collections.abc import Sequence
 
+import numpy as np
 import pandas as pd
 from doubleml import DoubleMLClusterData, DoubleMLPLR
 from lightgbm import LGBMRegressor
@@ -26,6 +36,7 @@ from src.models.workflow import (
 from src.utils.config import Config, base_parser, load_config
 from src.utils.logging import banner, get_logger
 from src.utils.seeds import set_seeds
+from src.utils.io import write_csv
 
 LOG = get_logger("models.dml")
 
@@ -59,14 +70,37 @@ def configured_confounders(cfg: Config) -> list[str]:
     return names
 
 
-def _two_way_demean(df: pd.DataFrame, column: str, unit_col: str, time_col: str) -> pd.Series:
-    """Remove additive unit and time effects from a balanced panel column."""
-    return (
-        df[column]
-        - df.groupby(unit_col, observed=True)[column].transform("mean")
-        - df.groupby(time_col, observed=True)[column].transform("mean")
-        + df[column].mean()
-    )
+def _two_way_demean(
+    df: pd.DataFrame,
+    column: str,
+    unit_col: str,
+    time_col: str,
+    *,
+    tol: float = 1e-10,
+    max_iter: int = 5000,
+) -> pd.Series:
+    """Residual of a column on unit and time fixed effects, exact on any panel.
+
+    The one-pass formula (x minus unit mean minus time mean plus grand mean) is the
+    exact two-way projection only when every unit is observed in every period. The
+    real dose panel is not balanced -- AEP and PSEG are evidenced from 2019 -- and on it
+    the one-pass shortcut mis-demeaned the outcome by up to 10 $/MWh against a residual
+    spread of 5 (AUDIT.md S2-2). Alternating projections converge to the exact
+    within-transformation on balanced and unbalanced panels alike, and on a balanced
+    panel the first sweep already equals the one-pass formula.
+    """
+    x = df[column].to_numpy(dtype=float).copy()
+    units = df[unit_col].to_numpy()
+    periods = df[time_col].to_numpy()
+    for _ in range(max_iter):
+        previous = x.copy()
+        x = x - pd.Series(x).groupby(units).transform("mean").to_numpy()
+        x = x - pd.Series(x).groupby(periods).transform("mean").to_numpy()
+        if np.max(np.abs(x - previous)) < tol:
+            break
+    else:  # pragma: no cover -- alternating projections converge; this is a guard
+        raise RuntimeError(f"two-way demeaning of {column!r} did not converge")
+    return pd.Series(x, index=df.index)
 
 
 def prepare_dml_data(
@@ -95,7 +129,10 @@ def prepare_dml_data(
     if df.duplicated([unit_col, time_col]).any():
         raise ValueError(f"DML input has duplicate {unit_col} x {time_col} rows")
 
-    work = df[required].copy()
+    # Canonical row order: LightGBM's subsampling and DoubleML's fold draws consume rows in
+    # the order given, so without this the estimate would depend on how the caller happened
+    # to order the frame (AUDIT.md verification log, DML determinism probe).
+    work = df[required].sort_values([unit_col, time_col], kind="mergesort").reset_index(drop=True)
     engineered: list[str] = []
     if "henry_hub_usd_mmbtu" in work:
         work["gas_price_squared"] = work["henry_hub_usd_mmbtu"] ** 2
@@ -179,6 +216,7 @@ def fit_dml(
 
 
 def main() -> None:
+    """CLI entry point: continuous-treatment double/debiased machine learning."""
     args = base_parser(__doc__).parse_args()
     cfg = load_config(args.config)
     banner(LOG, "PHASE 5 -- DOUBLE/DEBIASED MACHINE LEARNING")
@@ -188,15 +226,21 @@ def main() -> None:
     confounders = admissible_real_data_confounders(panel, configured_confounders(cfg))
     required = [outcome, "dc_load_gw", "zone", "time_idx", *confounders]
     work = available_complete_cases(panel, required)
-    if reason is None and len(work) < 100:
-        reason = f"only {len(work)} complete observations are available"
+    n_zones = int(work["zone"].nunique()) if len(work) else 0
+    few = int(cfg.get("estimation.few_treated_clusters", 5))
+    if reason is None and (len(work) < 100 or n_zones < few):
+        reason = (
+            f"the realized dose is evidenced in {len(work)} zone-months across {n_zones} "
+            f"zones (PJM's annual July peaks); a cross-fitted DML needs monthly dose "
+            f"variation in many zones. Reported as not estimable, not as a number."
+        )
     table = (
         status_table("DoubleMLPLR (LightGBM)", reason)
         if reason
         else estimate_table(fit_dml(work, cfg))
     )
     destination = cfg.table("dml_estimate.csv")
-    table.to_csv(destination, index=False)
+    write_csv(table, destination)
     LOG.warning(reason) if reason else LOG.info("\n%s", table.to_string(index=False))
     LOG.info("wrote %s", destination)
 

@@ -1,2 +1,2 @@
 estimator,status,reason,estimate,std_error,ci_low,ci_high
-DoubleMLPLR (LightGBM),not_estimable,realized treatment has no variation; curate cited events in data/reference/dc_load_events.csv and rerun `make data panel`,,,,
+DoubleMLPLR (LightGBM),not_estimable,"the realized dose is evidenced in 35 zone-months across 4 zones (PJM's annual July peaks); a cross-fitted DML needs monthly dose variation in many zones. Reported as not estimable, not as a number.",,,,

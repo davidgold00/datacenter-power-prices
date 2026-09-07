@@ -1,5 +1,8 @@
 # Treatment coverage: what could be sourced, and what could not
 
+> **Erratum (2026-09-06).** This document states that with *G* treated clusters the wild cluster bootstrap admits only 2^G distinct draws and cannot return a p-value below 2^-G. That is incorrect: the distinct-draw count depends on the total number of clusters (2^20 here), and a large enough effect can produce a small bootstrap p even with one treated cluster. The real limitations, measured in `results/tables/inference_validation.csv`, are that the cluster-robust t over-rejects and the restricted wild bootstrap has little power with one or two treated clusters, and that exact randomization inference over which zone is treated has a floor of 1/20. The design conclusions below stand on those corrected grounds; the original text is kept as the record of the reasoning at the time. See AUDIT.md S2-1.
+
+
 > **SUPERSEDED IN PART (2026-07-29).** Three claims below are now known to be wrong, and are
 > left in place because the reasoning that produced them is part of the record:
 >
@@ -15,7 +18,16 @@
 >    footprint, and monthly precision invented by interpolation. DOM crosses 1.0 GW at
 >    **2017-07** on PJM's zone series.
 >
-> Current figures: `docs/phase5_readiness.md`. Defect log: `docs/qa_report.md`.
+> 4. **(added 2026-09-06, audit decisions D1/D2)** "`sample_end: 2024-12`" and "one treated
+>    cluster" describe the pre-audit configuration. The estimation sample now runs to
+>    **2026-05** (`estimation.sample_end`), with 2024-12 kept as `robustness_sample_end`
+>    and reported as the pre-registered-window variant; and with the curation window
+>    extended to 2025-12, **two** zones cross 1 GW on PJM's series (DOM 2017-07, AEP
+>    2025-07). The synthetic control on DOM is the estimate (`estimation.primary_arm`);
+>    DiD is reported as underpowered and DML / causal forest as not estimable, each with
+>    its reason in `results/tables/main_estimates.csv`.
+>
+> Current figures: `RESULTS.md`. Defect log: `docs/qa_report.md`. Audit: `AUDIT.md`.
 > Definitions: `docs/decisions.md`.
 
 The treatment variable is cumulative energized data-center load by PJM zone and month.

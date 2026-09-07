@@ -1,2 +1,4 @@
 comparison,weight,n_comparisons,weighted_estimate,avg_estimate,forbidden,twfe_coefficient,implied_twfe,source,treatment_encoding,verdict
-treated vs never-treated,1.0,1,3.2211367103411988,3.2211367103411988,False,3.221136710341199,3.2211367103411988,real,binarized,"GREEN for TWFE -- no already-treated-as-control comparisons arise (no variation in timing, or a single cohort)"
+treated vs never-treated,0.9545832179,2,-4.497938032,-4.711939145,False,-4.449917768,-4.449917768,real,binarized,"1.2% of the naive TWFE estimand rests on forbidden comparisons. Small, but the heterogeneity-robust estimators remain the headline."
+earlier vs later-treated (control not yet treated),0.03323179175,1,0.0188206099,0.5663435195,False,-4.449917768,-4.449917768,real,binarized,"1.2% of the naive TWFE estimand rests on forbidden comparisons. Small, but the heterogeneity-robust estimators remain the headline."
+later vs earlier-treated (control ALREADY treated),0.01218499031,1,0.0291996535,2.396362472,True,-4.449917768,-4.449917768,real,binarized,"1.2% of the naive TWFE estimand rests on forbidden comparisons. Small, but the heterogeneity-robust estimators remain the headline."

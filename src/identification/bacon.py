@@ -43,6 +43,7 @@ from src.identification.sample import (
 )
 from src.utils.config import base_parser, load_config
 from src.utils.logging import banner, get_logger
+from src.utils.io import write_csv
 
 LOG = get_logger("identification.bacon")
 
@@ -222,6 +223,7 @@ def twfe_coefficient(sample: IdentificationSample) -> float:
 
 
 def summarise(table: pd.DataFrame, twfe: float) -> pd.DataFrame:
+    """Collapse the Goodman-Bacon 2x2 comparisons into weight shares by comparison type (clean vs forbidden)."""
     grouped = (
         table.groupby("comparison")
         .agg(
@@ -239,6 +241,7 @@ def summarise(table: pd.DataFrame, twfe: float) -> pd.DataFrame:
 
 
 def verdict(summary: pd.DataFrame) -> str:
+    """Translate the forbidden-comparison weight share into the GREEN/AMBER/RED badge and its evidence sentence."""
     bad = float(summary.loc[summary["forbidden"], "weight"].sum())
     if bad <= 0:
         return (
@@ -260,6 +263,7 @@ def verdict(summary: pd.DataFrame) -> str:
 def plot_bacon(
     table: pd.DataFrame, summary: pd.DataFrame, sample: IdentificationSample, destination
 ) -> None:
+    """Scatter of 2x2 estimates against their TWFE weights, forbidden comparisons highlighted."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -316,6 +320,7 @@ def plot_bacon(
 
 
 def run(cfg, sample: IdentificationSample) -> dict[str, pd.DataFrame]:
+    """Run the Goodman-Bacon decomposition on the configured sample and write bacon_summary{suffix}.csv and the figure."""
     if not sample.estimable:
         return {
             "detail": not_estimable_row("bacon_decomposition", sample),
@@ -337,6 +342,7 @@ def run(cfg, sample: IdentificationSample) -> dict[str, pd.DataFrame]:
 
 
 def main() -> None:
+    """CLI entry point: sub-phase 4.4a -- Goodman-Bacon decomposition of the naive TWFE estimand."""
     args = source_argument(base_parser(__doc__)).parse_args()
     cfg = load_config(args.config)
     banner(LOG, f"PHASE 4.4a -- GOODMAN-BACON DECOMPOSITION  [source={args.source}]")
@@ -349,8 +355,8 @@ def main() -> None:
     detail_path = cfg.table(f"bacon_decomposition{suffix}.csv")
     summary_path = cfg.table(f"bacon_summary{suffix}.csv")
     fig_path = cfg.figure(f"bacon_decomposition{suffix}.png")
-    out["detail"].to_csv(detail_path, index=False)
-    out["summary"].to_csv(summary_path, index=False)
+    write_csv(out["detail"], detail_path)
+    write_csv(out["summary"], summary_path)
 
     if "weight" in out["summary"].columns:
         LOG.info(

@@ -639,7 +639,7 @@ class FuelTypeFetcher(HourlyChunkedFetcher):
 
 def fuel_shares(fuel: pd.DataFrame) -> pd.DataFrame:
     """Monthly generation shares per respondent, as used by the confounder block."""
-    renewable = {"WND", "SUN", "WAT"}
+    renewable = ("SUN", "WAT", "WND")  # fixed order: set iteration reorders floating-point sums
     tot = fuel.groupby(["period", "respondent"])["generation_mwh"].transform("sum")
     d = fuel.assign(share=fuel["generation_mwh"] / tot.replace(0, pd.NA))
     wide = d.pivot_table(index=["period", "respondent"], columns="fueltype",
@@ -869,6 +869,7 @@ DEFAULT_ORDER = ["retail_sales", "henry_hub", "steo_degree_days", "installed_cap
 
 
 def main() -> None:
+    """CLI entry point: eIA Open Data API v2 ingestion."""
     ap = base_parser("Ingest EIA Open Data API v2 tables.")
     ap.add_argument("--table", action="append", choices=list(FETCHERS),
                     help="table(s) to fetch; repeatable. Default: all, smallest first.")

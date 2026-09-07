@@ -40,6 +40,7 @@ def estimability_reason(
     treatment: str = "dc_load_gw",
     require_cohorts: bool = False,
 ) -> str | None:
+    """Return None when the estimator can run on this frame, otherwise the plain-language reason it cannot (written to the status table verbatim)."""
     if outcome not in panel or not panel[outcome].notna().any():
         return f"outcome {outcome} is unavailable"
     if treatment not in panel or panel[treatment].fillna(0).nunique() < 2:
@@ -58,6 +59,7 @@ def available_complete_cases(
     *,
     pjm_only: bool = True,
 ) -> pd.DataFrame:
+    """Rows with the outcome, the dose and every confounder present, which is what an estimator actually fits on."""
     work = panel.loc[panel["unit_kind"].eq("pjm_zone")] if pjm_only else panel
     return work.dropna(subset=list(columns)).copy()
 
@@ -87,6 +89,7 @@ def admissible_real_data_confounders(
 
 
 def status_table(estimator: str, reason: str) -> pd.DataFrame:
+    """One-row table stating an estimator's status (estimated / underpowered / not_estimable) and reason, in the shared schema."""
     return pd.DataFrame(
         [
             {
@@ -103,5 +106,6 @@ def status_table(estimator: str, reason: str) -> pd.DataFrame:
 
 
 def estimate_table(result: object) -> pd.DataFrame:
+    """One-row estimate table in the shared schema (estimate, ci_low, ci_high, se, p, n, status, reason)."""
     row = result.as_dict()  # type: ignore[attr-defined]
     return pd.DataFrame([{**row, "status": "estimated", "reason": ""}])

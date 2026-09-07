@@ -27,10 +27,78 @@ from src.data.imm import ImmAttributionLoader
 from src.data.noaa import NoaaDegreeDayFetcher
 from src.data.pjm import CapacityFetcher, DayAheadLmpFetcher
 from src.data.treatment import DcLoadEventsLoader, LbnlQueueFetcher, PjmLargeLoadForecast
-from src.utils.config import Config, base_parser, load_config
+from src.utils.config import REPO_ROOT, Config, base_parser, load_config
 from src.utils.logging import banner, get_logger
+from src.utils.io import write_csv
 
 LOG = get_logger(__name__)
+
+class CuratedReferenceTable:
+    """Coverage row for a curated, reconciliation-gated reference CSV.
+
+    The treatment inputs the estimators actually read are derived tables under
+    data/reference, not fetcher outputs; without these rows the coverage report would
+    describe the raw events file and stay silent about the series that matter.
+    """
+
+    UNIT_KIND = "PJM zone"
+
+    def __init__(self, cfg: Config, *, source: str, table: str, path: str,
+                 value_column: str, status_column: str | None = None, note: str = "") -> None:
+        self.cfg = cfg
+        self.SOURCE_NAME = source
+        self.TABLE_NAME = table
+        self.VALUE_COLUMN = value_column
+        self.path = REPO_ROOT / path
+        self.status_column = status_column
+        self.note = note
+
+    def coverage(self) -> CoverageRow:
+        if not self.path.exists():
+            raise FileNotFoundError(f"{self.path} not built; run `make treatment`")
+        df = pd.read_csv(self.path, dtype={"month": str})
+        values = df[self.VALUE_COLUMN]
+        flags = ""
+        notes = self.note
+        if self.status_column and self.status_column in df.columns:
+            counts = df[self.status_column].value_counts()
+            evidenced = int(counts.get("evidenced_value", 0))
+            bound = int(counts.get("lower_bound", 0))
+            missing = int(counts.get("missing", 0))
+            zones = int(df.loc[df[self.status_column] == "evidenced_value", "zone"].nunique())
+            notes = (
+                f"{evidenced} evidenced cells ({zones} zones), {bound} lower bounds, "
+                f"{missing} missing; no evidenced zero. {self.note}"
+            ).strip()
+            if zones < len(self.cfg.get("markets.pjm_zones", [])):
+                flags = f"THIN COVERAGE: {zones}/{len(self.cfg.get('markets.pjm_zones', []))} zones evidenced"
+        return CoverageRow(
+            source=self.SOURCE_NAME, table=self.TABLE_NAME, rows=int(len(df)),
+            date_min=str(df["month"].min()), date_max=str(df["month"].max()),
+            n_units=int(df["zone"].nunique()), unit_kind=self.UNIT_KIND,
+            pct_missing_key=round(float(values.isna().mean() * 100), 3),
+            key_column=self.VALUE_COLUMN, fetch_timestamp="", flags=flags, notes=notes,
+        )
+
+
+def _curated_realized(cfg: Config) -> CuratedReferenceTable:
+    return CuratedReferenceTable(
+        cfg, source="treatment_curated", table="dc_zone_month_panel",
+        path="data/reference/dc_zone_month_panel.csv", value_column="dc_load_gw",
+        status_column="value_status",
+        note="Realized data-center load: PJM-published July peaks (evidenced) plus named "
+             "facility sums (lower bounds). Missing is missing, not zero.",
+    )
+
+
+def _curated_forecast(cfg: Config) -> CuratedReferenceTable:
+    return CuratedReferenceTable(
+        cfg, source="treatment_curated", table="pjm_forecast_dose_panel",
+        path="data/reference/pjm_forecast_dose_panel.csv", value_column="forecast_dose_mw",
+        status_column="value_status",
+        note="Anticipatory dose from PJM forecast revisions; complete for all zones.",
+    )
+
 
 # Every source in the study, in pipeline order.
 SOURCES: list[tuple[str, Callable[[Config], object]]] = [
@@ -45,6 +113,8 @@ SOURCES: list[tuple[str, Callable[[Config], object]]] = [
     ("pjm_da_lmp", DayAheadLmpFetcher),
     ("pjm_large_load", PjmLargeLoadForecast),
     ("treatment_events", DcLoadEventsLoader),
+    ("treatment_curated_realized", _curated_realized),
+    ("treatment_curated_forecast", _curated_forecast),
     ("lbnl_queue", LbnlQueueFetcher),
     ("noaa_degree_days", NoaaDegreeDayFetcher),
     ("imm_attribution", ImmAttributionLoader),
@@ -153,16 +223,20 @@ def render_markdown(cfg: Config, df: pd.DataFrame) -> str:
         "",
         "## Provenance",
         "",
-        "Every raw pull is cached under `data/raw/<source>/` beside a "
-        "`*.manifest.json` recording endpoint, parameters, UTC fetch time, row "
-        "count, and any dtype coercion. Re-running is idempotent; `--refresh` "
-        "forces a re-pull.",
+        "Every raw file under `data/raw/<source>/` sits beside a `*.manifest.json`. "
+        "Files the fetchers downloaded carry endpoint, parameters, UTC fetch time and "
+        "row count; files fetched by hand (PJM auction workbooks and reports, the "
+        "load-forecast archive, Census and EIA-861 extracts) carry a sha256, the source "
+        "URL where one is recorded, and the local file time as the retrieval date, "
+        "written after the fact by `src/data/manifests.py` and labelled as such. "
+        "Re-running is idempotent; `--refresh` forces a re-pull.",
         "",
     ]
     return "\n".join(lines)
 
 
 def main() -> None:
+    """CLI entry point: coverage report: one honest row per source table."""
     ap = base_parser("Build the Phase 2 data coverage report.")
     args = ap.parse_args()
     cfg = load_config(args.config)
@@ -171,7 +245,7 @@ def main() -> None:
     df = apply_thresholds(cfg, collect(cfg))
     csv_path = cfg.table("data_coverage.csv")
     md_path = cfg.table("data_coverage.md")
-    df.to_csv(csv_path, index=False)
+    write_csv(df, csv_path)
     md_path.write_text(render_markdown(cfg, df))
 
     LOG.info("wrote %s and %s", md_path, csv_path)

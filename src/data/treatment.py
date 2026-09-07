@@ -684,6 +684,7 @@ def build_treatment_panel_from_curated(cfg: Config) -> pd.DataFrame:
 
 
 def main() -> None:
+    """CLI entry point: treatment intensity: data-center load by zone and month."""
     ap = base_parser("Build data-center treatment intensity by zone and month.")
     ap.add_argument("--refresh", action="store_true", help="re-attempt remote downloads")
     args = ap.parse_args()

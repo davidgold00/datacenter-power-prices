@@ -204,6 +204,7 @@ def build(cfg: Config) -> pd.DataFrame:
 
 
 def main() -> None:
+    """CLI entry point: forecast-dose treatment: zone-month exposure built from PJM forecast revisions."""
     ap = base_parser("Build the forecast-dose treatment panel from PJM forecast revisions.")
     args = ap.parse_args()
     cfg = load_config(args.config)

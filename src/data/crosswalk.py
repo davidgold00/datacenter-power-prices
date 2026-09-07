@@ -581,6 +581,7 @@ def load_county_map(cfg: Config) -> pd.DataFrame:
 
 
 def main() -> None:
+    """CLI entry point: zone crosswalk: the join key for the entire panel."""
     ap = base_parser("Build the PJM zone / donor BA crosswalk.")
     ap.add_argument("--refresh", action="store_true", help="re-download raw reference files")
     ap.add_argument("--county-map", action="store_true",

@@ -1,2 +1,2 @@
-estimator,status,reason,estimate,std_error,ci_low,ci_high
-Gardner DID2S,not_estimable,realized treatment has no variation; curate cited events in data/reference/dc_load_events.csv and rerun `make data panel`,,,,
+estimator,estimand,estimate,std_error,ci_low,ci_high,status,reason,n_treated_clusters,treated_zones,ri_p_value,ri_n_assignments,ri_floor
+Gardner DID2S,average post-threshold ATT ($/MWh),-1.260453149,2.195880735,-5.566203002,3.045296705,underpowered,"2 treated zone(s) (AEP, DOM); the clustered CI is not credible at this count and the exact randomization p-value (0.545, floor 0.00263) is the inference to read. Diagnostic cross-check only; see estimation.underpowered_arms.",2,"AEP, DOM",0.5447368421,380,0.002631578947

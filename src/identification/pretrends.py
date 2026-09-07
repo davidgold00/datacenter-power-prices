@@ -51,6 +51,7 @@ from src.identification.sample import (
 )
 from src.utils.config import base_parser, load_config
 from src.utils.logging import banner, get_logger
+from src.utils.io import write_csv
 
 LOG = get_logger("identification.pretrends")
 
@@ -73,11 +74,15 @@ def _event_window(sample: IdentificationSample, leads: int, lags: int) -> pd.Dat
     return work.dropna(subset=[sample.outcome])
 
 
-def sun_abraham(sample: IdentificationSample, leads: int, lags: int) -> pd.DataFrame:
+def sun_abraham(
+    sample: IdentificationSample, leads: int, lags: int, *, cluster: bool = True
+) -> pd.DataFrame:
     """Sun & Abraham (2021) interaction-weighted event study.
 
     Estimates cohort-specific event-time effects, then aggregates them with
     cohort-share weights, so an already-treated unit never serves as a control.
+    `cluster=False` reproduces the unclustered fit only so `validate()` can measure the
+    defect it caused; it is never used for a verdict.
     """
     import pyfixest as pf
 
@@ -100,7 +105,7 @@ def sun_abraham(sample: IdentificationSample, leads: int, lags: int) -> pd.DataF
             # treatment is assigned to zones. The size validation in `validate()`
             # caught exactly that: unclustered, this estimator flagged 80% of
             # true-null panels as having a pre-trend.
-            cluster=sample.unit_col,
+            cluster=sample.unit_col if cluster else None,
         )
         agg = fit.aggregate()
 
@@ -549,6 +554,168 @@ def lead_slope(coefs: pd.DataFrame) -> dict[str, float]:
     return {"lead_slope": float(slope), "lead_slope_se": slope_se, "lead_slope_p": p}
 
 
+
+# ---------------------------------------------------------------------------
+# the randomization-inference joint test (valid with one treated zone)
+# ---------------------------------------------------------------------------
+
+RI_MAX_ASSIGNMENTS = 1000
+
+
+def _relabel(sample: IdentificationSample, assignment: dict) -> IdentificationSample:
+    """The same panel with the treated onsets handed to different zones."""
+    data = sample.data.copy()
+    cohort = data[sample.unit_col].map(assignment).fillna(0).astype(int)
+    data[sample.cohort_col] = cohort
+    data["ever_treated"] = (cohort > 0).astype(int)
+    data["treated_post"] = ((cohort > 0) & (data[sample.time_col] >= cohort)).astype(int)
+    data["rel_time"] = np.where(cohort > 0, data[sample.time_col] - cohort, np.nan)
+    return IdentificationSample(
+        data=data, source=sample.source, outcome=sample.outcome,
+        treatment=sample.treatment, controls=sample.controls, reason=None, meta=sample.meta,
+    )
+
+
+def placebo_assignments(
+    sample: IdentificationSample, *, max_assignments: int, rng: np.random.Generator
+) -> tuple[list[dict], bool]:
+    """Every way (or a sample of ways) to hand the observed onsets to the zones.
+
+    Returns the assignments and whether they are the complete enumeration. The
+    observed assignment is always included, so an exact p-value counts it.
+    """
+    import itertools
+    import math
+
+    zones = sorted(sample.data[sample.unit_col].unique().tolist())
+    cohort_of = sample.data.groupby(sample.unit_col)[sample.cohort_col].first()
+    onsets = sorted(int(c) for c in cohort_of[cohort_of > 0])
+    g = len(onsets)
+    if g == 0:
+        return [], True
+    distinct = len(set(onsets)) > 1
+    total = math.comb(len(zones), g) * (math.factorial(g) if distinct else 1)
+    observed = {z: int(c) for z, c in cohort_of.items() if c > 0}
+    if total <= max_assignments:
+        out = []
+        for chosen in itertools.combinations(zones, g):
+            orders = itertools.permutations(onsets) if distinct else [tuple(onsets)]
+            for order in orders:
+                out.append(dict(zip(chosen, order)))
+        return out, True
+    out = [observed]
+    seen = {tuple(sorted(observed.items()))}
+    while len(out) < max_assignments:
+        chosen = rng.choice(zones, size=g, replace=False)
+        order = rng.permutation(onsets) if distinct else np.array(onsets)
+        cand = dict(zip(chosen.tolist(), [int(o) for o in order]))
+        key = tuple(sorted(cand.items()))
+        if key not in seen:
+            seen.add(key)
+            out.append(cand)
+    return out, False
+
+
+def lead_statistics(coefs: pd.DataFrame) -> dict[str, float]:
+    """Scalar summaries of the pre-period leads that need no standard errors."""
+    leads = coefs[coefs["rel_time"] < REFERENCE_PERIOD].dropna(subset=["estimate"])
+    if leads.empty:
+        return {"max_abs_lead": np.nan, "abs_slope": np.nan, "n_leads": 0}
+    x = leads["rel_time"].to_numpy(dtype=float)
+    y = leads["estimate"].to_numpy(dtype=float)
+    slope = np.nan
+    if len(leads) >= 3 and np.var(x) > 0:
+        slope = float(np.cov(x, y, ddof=0)[0, 1] / np.var(x))
+    return {
+        "max_abs_lead": float(np.abs(y).max()),
+        "abs_slope": float(abs(slope)) if np.isfinite(slope) else np.nan,
+        "n_leads": int(len(leads)),
+    }
+
+
+def randomization_joint_test(
+    sample: IdentificationSample,
+    estimator,
+    leads: int,
+    lags: int,
+    *,
+    label: str,
+    seed: int,
+    max_assignments: int = RI_MAX_ASSIGNMENTS,
+) -> dict[str, object]:
+    """Are the observed leads unusual among all the zones that could have been treated?
+
+    The sharp null is "the treated zone's pre-period path is exchangeable with the other
+    zones'". Each candidate assignment re-runs the same event study with the onset(s)
+    handed to other zones; the statistics are the largest absolute lead and the absolute
+    lead slope, compared with the observed values. No standard error enters, so the
+    single-treated-zone failure of the bootstrap cannot occur here. The price is
+    coarseness: with one treated zone among twenty the p-value is a multiple of 1/20.
+    """
+    rng = np.random.default_rng(seed)
+    observed = estimator(sample, leads, lags)
+    obs = lead_statistics(observed)
+    assignments, exact = placebo_assignments(sample, max_assignments=max_assignments, rng=rng)
+    unavailable = {
+        "estimator": label,
+        "test": "randomization",
+        "n_leads": obs["n_leads"],
+        "p_value": np.nan,
+        "lead_slope_p": np.nan,
+        "max_abs_lead": obs["max_abs_lead"],
+        "lead_slope": obs["abs_slope"],
+        "n_assignments": len(assignments),
+        "ri_exact": exact,
+        "verdict": "randomization test unavailable",
+    }
+    if not assignments or not np.isfinite(obs["max_abs_lead"]):
+        return unavailable
+
+    max_stats, slope_stats = [], []
+    for assignment in assignments:
+        try:
+            path = estimator(_relabel(sample, assignment), leads, lags)
+        except Exception:
+            continue
+        s = lead_statistics(path)
+        max_stats.append(s["max_abs_lead"])
+        slope_stats.append(s["abs_slope"])
+    max_arr = np.array([v for v in max_stats if np.isfinite(v)])
+    slope_arr = np.array([v for v in slope_stats if np.isfinite(v)])
+    if max_arr.size < 5:
+        return unavailable
+
+    tol = 1e-12
+    if exact:
+        p_max = float(np.mean(max_arr >= obs["max_abs_lead"] - tol))
+        p_slope = (
+            float(np.mean(slope_arr >= obs["abs_slope"] - tol))
+            if slope_arr.size and np.isfinite(obs["abs_slope"]) else np.nan
+        )
+    else:
+        p_max = float((1 + np.sum(max_arr >= obs["max_abs_lead"] - tol)) / (1 + max_arr.size))
+        p_slope = (
+            float((1 + np.sum(slope_arr >= obs["abs_slope"] - tol)) / (1 + slope_arr.size))
+            if slope_arr.size and np.isfinite(obs["abs_slope"]) else np.nan
+        )
+    flagged = p_max <= 0.05 or (np.isfinite(p_slope) and p_slope <= 0.05)
+    return {
+        "estimator": label,
+        "test": "randomization",
+        "n_leads": obs["n_leads"],
+        "p_value": p_max,
+        "lead_slope_p": p_slope,
+        "max_abs_lead": obs["max_abs_lead"],
+        "lead_slope": obs["abs_slope"],
+        "n_assignments": int(max_arr.size),
+        "ri_exact": exact,
+        "ri_floor": 1.0 / max_arr.size,
+        "verdict": (
+            "RED -- observed leads are extreme among placebo assignments"
+            if flagged else "GREEN -- observed leads are unremarkable among placebo assignments"
+        ),
+    }
+
 # ---------------------------------------------------------------------------
 # plot
 # ---------------------------------------------------------------------------
@@ -568,6 +735,7 @@ _LABELS = {
 def plot_event_study(
     coefs: pd.DataFrame, tests: pd.DataFrame, sample: IdentificationSample, destination
 ) -> None:
+    """Event-study figure with the verdict-basis test named in the subtitle and the anticipation reference period marked."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -623,19 +791,31 @@ def plot_event_study(
         color="#666666",
     )
 
-    sa = tests[tests["estimator"] == "sun_abraham"]
+    sa = tests[(tests["estimator"] == "sun_abraham") & tests.get("is_verdict", True)]
+    if sa.empty:
+        sa = tests[tests["estimator"] == "sun_abraham"]
     if not sa.empty and pd.notna(sa.iloc[0].get("p_value")):
         row = sa.iloc[0]
         p = float(row["p_value"])
         slope_p = row.get("lead_slope_p", float("nan"))
         ok = str(row.get("verdict", "")).startswith("GREEN")
-        txt = (
-            f"Joint test: all {int(row['n_leads'])} pre-treatment leads = 0 (bootstrap sup-t)\n"
-            f"Bootstrap sup-t = {row['wald_stat']:.2f}   p = {p:.3f}\n"
-            f"Lead slope = {row.get('lead_slope', float('nan')):+.3f} $/MWh per month"
-            f"   p = {slope_p:.3f}\n"
-            f"{'✓ no detectable pre-trend' if ok else '✗ PRE-TREND DETECTED'}"
-        )
+        if str(row.get("test", "")) == "randomization":
+            txt = (
+                f"Joint test: are the {int(row['n_leads'])} pre-treatment leads unusual?\n"
+                f"Randomization over {int(row.get('n_assignments', 0))} zone assignments "
+                f"(exact floor {row.get('ri_floor', float('nan')):.3f})\n"
+                f"Largest |lead| = {row['max_abs_lead']:.2f} $/MWh   p = {p:.3f}\n"
+                f"|lead slope| p = {slope_p:.3f}\n"
+                f"{'✓ leads look like any other zone' if ok else '✗ leads are extreme vs placebo zones'}"
+            )
+        else:
+            txt = (
+                f"Joint test: all {int(row['n_leads'])} pre-treatment leads = 0 (bootstrap sup-t)\n"
+                f"Bootstrap sup-t = {row['wald_stat']:.2f}   p = {p:.3f}\n"
+                f"Lead slope = {row.get('lead_slope', float('nan')):+.3f} $/MWh per month"
+                f"   p = {slope_p:.3f}\n"
+                f"{'✓ no detectable pre-trend' if ok else '✗ PRE-TREND DETECTED'}"
+            )
         ax.text(
             0.015,
             0.97,
@@ -711,6 +891,7 @@ def plot_unavailable(sample: IdentificationSample, destination, title: str) -> N
 
 
 def run(cfg, sample: IdentificationSample) -> dict[str, pd.DataFrame]:
+    """Run the pre-trends checks (Sun-Abraham leads, joint tests, randomization test) on the configured sample and write pretrends{suffix}.csv and pretrends_joint_test{suffix}.csv."""
     leads = int(cfg.get("estimation.event_study.leads", 12))
     lags = int(cfg.get("estimation.event_study.lags", 24))
 
@@ -763,6 +944,23 @@ def run(cfg, sample: IdentificationSample) -> dict[str, pd.DataFrame]:
         test["verdict"] = combined_verdict(test)
         tests.append(test)
 
+    for row in tests:
+        row.setdefault("test", "cluster_bootstrap_sup_t")
+
+    # Below the few-treated-clusters bar the bootstrap test is uncalibrated (see the
+    # module docstring), so the verdict comes from randomization inference instead.
+    few_bar = int(cfg.get("estimation.few_treated_clusters", 5))
+    few = sample.n_treated_clusters < few_bar
+    try:
+        ri = randomization_joint_test(
+            sample, sun_abraham, leads, lags, label="sun_abraham", seed=seed
+        )
+    except Exception as exc:  # reported, never hidden
+        LOG.warning("randomization joint test failed: %s: %s", type(exc).__name__, exc)
+        ri = {"estimator": "sun_abraham", "test": "randomization", "p_value": np.nan,
+              "verdict": f"randomization test failed: {type(exc).__name__}: {exc}"}
+    tests.append(ri)
+
     coefs = pd.concat(frames, ignore_index=True) if frames else pd.DataFrame()
     if not coefs.empty:
         coefs["source"] = sample.source
@@ -776,69 +974,82 @@ def run(cfg, sample: IdentificationSample) -> dict[str, pd.DataFrame]:
         tests_df["source"] = sample.source
         tests_df["n_treated_clusters"] = sample.n_treated_clusters
         tests_df["treatment_encoding"] = BINARY
+        tests_df["verdict_basis"] = "randomization" if few else "cluster_bootstrap_sup_t"
+        tests_df["is_verdict"] = (
+            (tests_df["estimator"] == "sun_abraham") & (tests_df["test"] == tests_df["verdict_basis"])
+        )
+        tests_df["few_treated_clusters_bar"] = few_bar
     return {"coefs": coefs, "tests": tests_df}
 
 
 def validate(cfg, seeds=(7, 11, 13, 17, 19, 23, 29, 31, 37, 41)) -> pd.DataFrame:
-    """Does this check have correct size and real power? Evidence, not assertion.
+    """Does each pre-trends test have correct size and real power? Evidence, not assertion.
 
-    Runs the pre-trends machinery over purpose-built panels whose truth is known:
-    `trend_strength = 0` is a true null (a correctly-sized test should pass) and
+    Runs the machinery over purpose-built panels whose truth is known: `trend_strength =
+    0` is a true null (a correctly sized test should pass about 95% of the time) and
     positive values are violations of known magnitude (a test with power should fail).
     Repeated over several seeds because a single draw says nothing about a rejection
-    rate.
+    rate, and over **one, two and ten treated units**, because the real panel has one or
+    two and the bootstrap test behaves very differently there.
+
+    Three tests are scored side by side:
+
+    * `cluster_bootstrap_sup_t` -- the zone-level cluster bootstrap sup-t with the
+      precision-weighted slope (the verdict basis when treated clusters are plentiful);
+    * `randomization` -- the placebo-in-space test (the verdict basis when they are few);
+    * `unclustered_wald` -- the naive analytical joint Wald test on unclustered Sun–Abraham
+      standard errors, kept only as the regenerable record of the defect Phase 4 caught.
     """
     from src.identification.sample import make_parallel_trends_panel
 
     leads = int(cfg.get("estimation.event_study.leads", 12))
     lags = int(cfg.get("estimation.event_study.lags", 24))
-    # Only the primary estimator is validated, with a lighter bootstrap than the
-    # headline run: this loop fits thousands of event studies, and the quantity being
-    # measured is a rejection *rate* over seeds rather than any single p-value.
+    # Lighter bootstrap than the headline run: this loop fits thousands of event studies
+    # and the quantity being measured is a rejection *rate* over seeds.
     n_boot = 200
+    designs = [(10, 0.0), (10, 0.25), (10, 0.60), (2, 0.0), (2, 0.60), (1, 0.0), (1, 0.60)]
 
     rows = []
-    for trend in (0.0, 0.25, 0.60):
+    for n_treated, trend in designs:
         for seed in seeds:
-            sample = make_parallel_trends_panel(trend_strength=trend, seed=seed)
+            sample = make_parallel_trends_panel(
+                n_units=30, n_treated=n_treated, trend_strength=trend, seed=seed
+            )
+            # (a) cluster bootstrap sup-t + slope
             coefs = sun_abraham(sample, leads, lags)
             draws = cluster_bootstrap_paths(
                 sample, sun_abraham, leads, lags, n_boot=n_boot, seed=1
             )
-            coefs = bootstrap_std_errors(coefs, draws)
-            test = joint_test_from_bootstrap(coefs, draws, label="sun_abraham")
-            test.update(lead_slope(coefs))
+            coefs_b = bootstrap_std_errors(coefs, draws)
+            test = joint_test_from_bootstrap(coefs_b, draws, label="sun_abraham")
+            test.update(lead_slope(coefs_b))
             test["verdict"] = combined_verdict(test)
-            rows.append(
-                {
-                    "trend_strength": trend,
-                    "parallel_trends_true": trend == 0.0,
-                    "seed": seed,
-                    "estimator": "sun_abraham",
-                    "sup_t_p": test.get("p_value"),
-                    "sup_t_flags": bool(
-                        pd.notna(test.get("p_value")) and float(test["p_value"]) <= 0.05
-                    ),
-                    "lead_slope": test.get("lead_slope"),
-                    "lead_slope_p": test.get("lead_slope_p"),
-                    "slope_flags": bool(
-                        pd.notna(test.get("lead_slope_p"))
-                        and float(test["lead_slope_p"]) <= 0.05
-                    ),
-                    "flagged": not str(test.get("verdict", "")).startswith("GREEN"),
-                }
+            rows.append(_validation_row(n_treated, trend, seed, "cluster_bootstrap_sup_t", test))
+            # (b) randomization inference across units
+            ri = randomization_joint_test(
+                sample, sun_abraham, leads, lags, label="sun_abraham", seed=seed,
+                max_assignments=60,
             )
+            rows.append(_validation_row(n_treated, trend, seed, "randomization", ri))
+            # (c) the unclustered analytical Wald foil, size only
+            if trend == 0.0:
+                naive = sun_abraham(sample, leads, lags, cluster=False)
+                wald = joint_lead_test(naive, label="sun_abraham")
+                wald["verdict"] = (
+                    "RED" if pd.notna(wald.get("p_value")) and wald["p_value"] <= 0.05 else "GREEN"
+                )
+                rows.append(_validation_row(n_treated, trend, seed, "unclustered_wald", wald))
     detail = pd.DataFrame(rows)
     summary = (
-        detail.groupby(["trend_strength", "parallel_trends_true", "estimator"])
+        detail.groupby(["test", "n_treated", "trend_strength", "parallel_trends_true"])
         .agg(
             n_runs=("flagged", "size"),
             flag_rate=("flagged", "mean"),
-            sup_t_flag_rate=("sup_t_flags", "mean"),
+            median_p=("p_value", "median"),
             slope_flag_rate=("slope_flags", "mean"),
-            mean_lead_slope=("lead_slope", "mean"),
         )
         .reset_index()
+        .sort_values(["test", "n_treated", "trend_strength"])
     )
     # Under the null the flag rate is the false-positive rate (should be near 0.05);
     # under a violation it is the detection rate (should be high).
@@ -850,7 +1061,23 @@ def validate(cfg, seeds=(7, 11, 13, 17, 19, 23, 29, 31, 37, 41)) -> pd.DataFrame
     return summary
 
 
+def _validation_row(n_treated, trend, seed, test_name, test) -> dict[str, object]:
+    p = test.get("p_value")
+    slope_p = test.get("lead_slope_p")
+    return {
+        "test": test_name,
+        "n_treated": n_treated,
+        "trend_strength": trend,
+        "parallel_trends_true": trend == 0.0,
+        "seed": seed,
+        "p_value": p,
+        "slope_flags": bool(pd.notna(slope_p) and float(slope_p) <= 0.05),
+        "flagged": not str(test.get("verdict", "")).startswith("GREEN"),
+    }
+
+
 def main() -> None:
+    """CLI entry point: sub-phase 4.1 -- the event-study pre-trends check."""
     parser = source_argument(base_parser(__doc__))
     parser.add_argument(
         "--validate",
@@ -864,7 +1091,7 @@ def main() -> None:
         banner(LOG, "PHASE 4.1 -- PRE-TRENDS CHECK: SIZE AND POWER VALIDATION")
         summary = validate(cfg)
         path = cfg.table("pretrends_validation.csv")
-        summary.to_csv(path, index=False)
+        write_csv(summary, path)
         LOG.info("\n%s", summary.to_string(index=False))
         LOG.info("wrote %s", path)
         return
@@ -880,21 +1107,28 @@ def main() -> None:
     coef_path = cfg.table(f"pretrends{suffix}.csv")
     test_path = cfg.table(f"pretrends_joint_test{suffix}.csv")
     fig_path = cfg.figure(f"pretrends_event_study{suffix}.png")
-    out["coefs"].to_csv(coef_path, index=False)
-    out["tests"].to_csv(test_path, index=False)
+    write_csv(out["coefs"], coef_path)
+    write_csv(out["tests"], test_path)
 
     if sample.estimable and not out["coefs"].empty:
         plot_event_study(out["coefs"], out["tests"], sample, fig_path)
         for _, r in out["tests"].iterrows():
-            if pd.notna(r.get("p_value")):
+            if not pd.notna(r.get("p_value")):
+                continue
+            if str(r.get("test", "")) == "randomization":
                 LOG.info(
-                    "%-18s joint pre-trends: sup-t=%6.2f n_leads=%2d p=%.4f  slope=%+.4f  -> %s",
-                    r["estimator"],
-                    r["wald_stat"],
-                    r["df"],
-                    r["p_value"],
-                    r.get("lead_slope", float("nan")),
-                    r["verdict"],
+                    "%-18s randomization: max|lead|=%6.2f over %d assignments p=%.4f  "
+                    "|slope| p=%.4f  -> %s%s",
+                    r["estimator"], r["max_abs_lead"], int(r.get("n_assignments", 0)),
+                    r["p_value"], r.get("lead_slope_p", float("nan")), r["verdict"],
+                    "  [VERDICT BASIS]" if bool(r.get("is_verdict", False)) else "",
+                )
+            else:
+                LOG.info(
+                    "%-18s bootstrap sup-t=%6.2f n_leads=%2d p=%.4f  slope=%+.4f  -> %s%s",
+                    r["estimator"], r["wald_stat"], int(r["df"]), r["p_value"],
+                    r.get("lead_slope", float("nan")), r["verdict"],
+                    "  [VERDICT BASIS]" if bool(r.get("is_verdict", False)) else "",
                 )
     else:
         plot_unavailable(sample, fig_path, "Event-study pre-trends")

@@ -436,7 +436,7 @@ for different auctions** and must not be conflated.
 
 ## 7. `data/processed/panel_monthly.parquet` — the estimation panel
 
-Built by [`src/features/panel_build.py`](../src/features/panel_build.py) (`make panel`). One row per (`zone`, `period`): **4,416 rows x 71 columns**, 32 units x 138 months, 2015-01 to 2026-06.
+Built by [`src/features/panel_build.py`](../src/features/panel_build.py) (`make panel`). One row per (`zone`, `period`): **4,416 rows x 87 columns**, 32 units x 138 months, 2015-01 to 2026-06.
 
 The **role** column below is authoritative and comes from [`data/reference/causal_roles.csv`](../data/reference/causal_roles.csv); the reasoning behind each role is in [`docs/dag.md`](dag.md). The control set `X` is *exactly* the `confounder` rows — nothing else may be conditioned on, and [`tests/test_no_bad_controls.py`](../tests/test_no_bad_controls.py) enforces it.
 
@@ -564,7 +564,7 @@ Every variable that was ever filled carries a boolean `<col>_imputed`. Outcome a
 | Flag | True count | Definition |
 |---|---|---|
 | `row_complete_core` | 4,384 | headline outcome **and** every available confounder present |
-| `row_estimable` | 0 | `row_complete_core` **and** the treatment present |
+| `row_estimable` | 1,679 | `row_complete_core` **and** the treatment column present. Read with care: non-PJM donors carry a structural zero, so 1,644 of these are donors; the PJM cells with an evidenced realized dose are the 35 July observations. |
 
 The Phase 3 brief asks that rows missing the outcome or treatment be dropped, and also that the spine be complete. Those cannot both hold, so the panel keeps the complete spine and marks the estimation sample with these flags. The counts a physical drop would have removed are logged by the builder and reported in [`reports/panel_profile.md`](../reports/panel_profile.md).
 

@@ -1,0 +1,21 @@
+claim,artifact,made_by,checked_on
+Mean post-onset gap +2.60 $/MWh for Dominion,results/tables/synthetic_control_estimate.csv,make estimate (src/models/synth.py),2026-09-07
+Per-GW reading +1.25 $/MWh per GW over a 2.08 GW increment,results/tables/synthetic_control_estimate.csv,make estimate (src/models/synth.py per_gw_reading),2026-09-07
+Placebo p = 0.64 over 10 distinct placebo units,results/tables/synthetic_control_placebos.csv,make estimate (src/models/synth.py in_space_placebos),2026-09-07
+Leave-one-donor-out range -5.92 to +2.88 $/MWh,results/tables/synthetic_control_leave_one_out.csv,make estimate,2026-09-07
+The gap does not grow with the dose,results/tables/synthetic_control_dose_response.csv; results/figures/dose_response.png,make estimate; make results,2026-09-07
+PJM-wide bridge = 1.20x the IMM latest-year figure,results/tables/external_validation.csv,make robustness (src/validation/external_validation.py),2026-09-07
+DML nominal 95% interval covers the truth on 62% (balanced) / 50% (unbalanced) of seeded panels; bias -1.4%,results/tables/dml_calibration_summary.csv,make validate (src/validation/dml_calibration.py),2026-09-07
+DML recovers the known synthetic effect; naive OLS does not,results/tables/synthetic_validation_estimates.csv,make validate,2026-09-07
+Identification verdicts per assumption,reports/identification.md,make identify,2026-09-07
+Realized data-center load is evidenced for four zones at July resolution; only DOM and AEP cross 1 GW,data/reference/dc_zone_month_panel.csv; tests/test_treatment_wiring.py,make treatment; make test,2026-09-07
+Every panel cell equals its curated source cell; nothing is interpolated,tests/test_treatment_wiring.py,make test,2026-09-07
+The control set contains no mediator or collider,tests/test_no_bad_controls.py; data/reference/causal_roles.csv,make test,2026-09-07
+The bootstrap pre-trends test fires on 100% of true-null panels with one treated zone,results/tables/pretrends_validation.csv,make identify-validate,2026-09-07
+Cluster-robust t over-rejects and the wild bootstrap under-rejects with one or two treated clusters,results/tables/inference_validation.csv,make identify-validate,2026-09-07
+Goodman-Bacon weights reproduce the TWFE coefficient,tests/test_bacon_identity.py; results/tables/bacon_summary.csv,make test; make identify,2026-09-07
+Null-world placebos return nulls under randomization inference,results/tables/robustness_placebos.csv,make robustness,2026-09-07
+The DML within-transformation is exact on unbalanced panels,tests/test_dml_unbalanced.py,make test,2026-09-07
+Every raw file carries a provenance manifest,tests/test_lineage_and_determinism.py,make manifests; make test,2026-09-07
+The treatment layer regenerates byte-identically,AUDIT.md; tests/test_lineage_and_determinism.py,make treatment,2026-09-07
+PJM cut its 3-year-ahead Dominion forecast every vintage 2015-2021 while realized load tripled,data/reference/pjm_forecast_dose_panel.csv; results/figures/treatment_paths.png,make forecast-dose; make results,2026-09-07

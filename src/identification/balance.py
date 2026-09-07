@@ -41,6 +41,7 @@ from src.identification.sample import (
 )
 from src.utils.config import base_parser, load_config
 from src.utils.logging import banner, get_logger
+from src.utils.io import write_csv
 
 LOG = get_logger("identification.balance")
 
@@ -131,6 +132,7 @@ def standardized_mean_differences(
 
 
 def love_plot(table: pd.DataFrame, sample: IdentificationSample, destination) -> None:
+    """Love plot of standardized mean differences before and after adjustment, one row per confounder."""
     import matplotlib
 
     matplotlib.use("Agg")
@@ -171,6 +173,7 @@ def love_plot(table: pd.DataFrame, sample: IdentificationSample, destination) ->
 
 
 def run(cfg, sample: IdentificationSample) -> pd.DataFrame:
+    """Compute SMD balance across dose groups on the configured sample and write balance{suffix}.csv and the Love plot."""
     if not sample.estimable:
         return not_estimable_row("covariate_balance", sample)
 
@@ -218,6 +221,7 @@ def run(cfg, sample: IdentificationSample) -> pd.DataFrame:
 
 
 def main() -> None:
+    """CLI entry point: sub-phase 4.2a -- pre-treatment covariate balance between treated and control zones."""
     args = source_argument(base_parser(__doc__)).parse_args()
     cfg = load_config(args.config)
     banner(LOG, f"PHASE 4.2a -- COVARIATE BALANCE  [source={args.source}]")
@@ -228,7 +232,7 @@ def main() -> None:
 
     suffix = artifact_suffix(sample)
     path = cfg.table(f"covariate_balance{suffix}.csv")
-    table.to_csv(path, index=False)
+    write_csv(table, path)
 
     fig_path = cfg.figure(f"covariate_balance_love{suffix}.png")
     if "smd" in table.columns:

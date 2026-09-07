@@ -17,18 +17,20 @@ below matters more than the test.
 
 Two checks:
 
-1.  **Near-onset leads.** Test whether `beta_-1 ... beta_-k` differ from zero. This is
-    run with the reference period pushed back to `-(k+1)`, because testing anticipation
-    against a `k = -1` reference that is *itself* contaminated by anticipation would
-    mechanically find nothing -- the contamination would be differenced away into the
-    normalisation. Getting this wrong is the standard way this test is run and produces
-    a false all-clear.
+1.  **Near-onset leads.** Test whether the last `anticipation_window` months before
+    onset already differ from zero, with the reference period pushed back to
+    `anticipation_reference` (k = -4 by default) so the months under test are not
+    normalised against a baseline that is itself contaminated. Getting this wrong is the
+    standard way this test is run and produces a false all-clear. With few treated
+    zones the test is run by **randomization inference across zones** (the same
+    placebo-in-space logic as the pre-trends check), because the bootstrap standard
+    errors it otherwise relies on are uncalibrated at one or two treated clusters.
 
 2.  **Onset-shift sensitivity.** Redefine onset `s` months earlier -- the stand-in for
     the interconnection-approval date, which is when a forward-looking market would
-    react -- and re-estimate. If the effect concentrates *after* the shifted onset and
-    the leads flatten, the earlier date is the better treatment timing and Phase 5
-    should adopt it. The recommendation is recorded, never silently applied.
+    react -- and re-estimate. If the leads flatten and the post-period mass concentrates,
+    the earlier date is the better treatment timing. The recommendation is recorded,
+    never silently applied.
 
 The real panel has no interconnection-approval dates (they would come from the LBNL
 queue data, still pending). So the shift is applied as a fixed offset in months and the
@@ -42,30 +44,62 @@ import numpy as np
 import pandas as pd
 
 from src.identification.pretrends import (
+    _relabel,
     bootstrap_std_errors,
     callaway_santanna,
     cluster_bootstrap_paths,
     joint_test_from_bootstrap,
+    placebo_assignments,
+    randomization_joint_test,
     sun_abraham,
     wald_all_zero,
 )
 from src.identification.sample import (
-    artifact_suffix,
     BINARY,
     IdentificationSample,
+    artifact_suffix,
     not_estimable_row,
     sample_from_args,
     source_argument,
 )
 from src.utils.config import base_parser, load_config
+from src.utils.io import write_csv
 from src.utils.logging import banner, get_logger
 
 LOG = get_logger("identification.anticipation")
 
-# Months of anticipation to test for, and to shift onset by. Interconnection
-# agreements typically precede energization by one to three years.
+# Defaults; conf/config.yaml `estimation.event_study` overrides both.
 ANTICIPATION_WINDOW = 3
 ONSET_SHIFTS = (0, 3, 6, 12)
+
+
+def _settings(cfg) -> tuple[int, int, int, bool]:
+    """(window, reference, few-clusters bar, ...) from config with documented defaults."""
+    window = int(cfg.get("estimation.event_study.anticipation_window", ANTICIPATION_WINDOW))
+    reference = int(cfg.get("estimation.event_study.anticipation_reference", -(window + 1)))
+    if reference >= -window:
+        raise ValueError(
+            f"anticipation_reference ({reference}) must lie outside the window being "
+            f"tested (k = -{window}..-1), otherwise the test normalises against a "
+            "possibly contaminated month"
+        )
+    few_bar = int(cfg.get("estimation.few_treated_clusters", 5))
+    return window, reference, few_bar
+
+
+def _near_onset_estimator(window: int, reference: int):
+    """Callaway–Sant'Anna path with the reference pushed back outside the window."""
+    base_offset = -reference
+
+    def estimator(s, lead_n, lag_n):
+        return callaway_santanna(s, lead_n, lag_n, base_offset=base_offset)
+
+    return estimator
+
+
+def _near_stat(coefs: pd.DataFrame, window: int) -> float:
+    near = coefs[coefs["rel_time"].between(-window, -1)].dropna(subset=["estimate"])
+    return float(near["estimate"].abs().max()) if len(near) else np.nan
 
 
 def near_onset_test(
@@ -73,20 +107,20 @@ def near_onset_test(
     leads: int,
     lags: int,
     window: int = ANTICIPATION_WINDOW,
+    reference: int = -(ANTICIPATION_WINDOW + 1),
     *,
+    few_clusters: bool,
     n_boot: int = 300,
     seed: int = 0,
+    max_assignments: int = 1000,
 ) -> pd.DataFrame:
     """Are the last `window` months before onset already moving?
 
-    Estimated with the reference pushed back to `-(window + 1)` so the months under
-    test are not normalised against a potentially contaminated baseline. Standard
-    errors come from the same zone-level cluster bootstrap the pre-trends check uses.
+    Two inferences are written: the bootstrap Wald test (standard errors from the
+    zone-level cluster bootstrap) and the randomization test (largest near-onset lead
+    among placebo zone assignments). `few_clusters` decides which carries the verdict.
     """
-
-    def estimator(s, lead_n, lag_n):
-        return callaway_santanna(s, lead_n, lag_n, base_offset=window + 1)
-
+    estimator = _near_onset_estimator(window, reference)
     coefs = estimator(sample, leads, lags)
     if coefs.empty:
         return pd.DataFrame()
@@ -102,21 +136,53 @@ def near_onset_test(
                 "rel_time": int(r["rel_time"]),
                 "estimate": r["estimate"],
                 "std_error": r["std_error"],
-                "p_value": r["p_value"],
-                "reference_period": -(window + 1),
+                "reference_period": reference,
             }
         )
     joint = wald_all_zero(near, label="near_onset_joint")
     rows.append(
         {
             "check": "near_onset_joint_test",
-            "rel_time": np.nan,
-            "estimate": np.nan,
-            "std_error": np.nan,
+            "test": "cluster_bootstrap_wald",
             "p_value": joint["p_value"],
-            "reference_period": -(window + 1),
+            "reference_period": reference,
             "n_leads": joint["n_leads"],
             "wald_stat": joint["wald_stat"],
+            "is_verdict": not few_clusters,
+        }
+    )
+
+    # Randomization: hand the onset(s) to every other zone and ask how often the
+    # largest near-onset lead is at least as big as the observed one.
+    rng = np.random.default_rng(seed)
+    observed_stat = _near_stat(coefs, window)
+    assignments, exact = placebo_assignments(sample, max_assignments=max_assignments, rng=rng)
+    stats = []
+    for assignment in assignments:
+        try:
+            stats.append(_near_stat(estimator(_relabel(sample, assignment), leads, lags), window))
+        except Exception:
+            continue
+    arr = np.array([s for s in stats if np.isfinite(s)])
+    if arr.size >= 5 and np.isfinite(observed_stat):
+        p_ri = (
+            float(np.mean(arr >= observed_stat - 1e-12)) if exact
+            else float((1 + np.sum(arr >= observed_stat - 1e-12)) / (1 + arr.size))
+        )
+    else:
+        p_ri = np.nan
+    rows.append(
+        {
+            "check": "near_onset_joint_test",
+            "test": "randomization",
+            "p_value": p_ri,
+            "reference_period": reference,
+            "n_leads": int(len(near)),
+            "max_abs_near_lead": observed_stat,
+            "n_assignments": int(arr.size),
+            "ri_exact": exact,
+            "ri_floor": 1.0 / arr.size if arr.size else np.nan,
+            "is_verdict": few_clusters,
         }
     )
     out = pd.DataFrame(rows)
@@ -160,17 +226,16 @@ def onset_shift_sensitivity(
     lags: int,
     shifts=ONSET_SHIFTS,
     *,
+    few_clusters: bool,
     n_boot: int = 150,
     seed: int = 0,
 ) -> pd.DataFrame:
     """Re-run the event study with onset moved earlier; does the picture improve?
 
-    Reports, per shift: the joint pre-trends p-value, the mean lead, and the mean effect
-    over the first year after the (shifted) onset. If moving onset earlier flattens the
-    leads AND concentrates the post-period mass, the earlier date is the better timing.
-
-    Uses a smaller bootstrap than the headline check -- this is a *comparison across
-    shifts* rather than a level test, and each shift needs its own bootstrap.
+    Reports, per shift: the joint pre-trends p-value (from whichever test carries the
+    verdict at this cluster count), the mean absolute lead, and the mean effect over the
+    first year after the (shifted) onset. If moving onset earlier flattens the leads AND
+    concentrates the post-period mass, the earlier date is the better timing.
     """
     rows = []
     for s in shifts:
@@ -182,19 +247,26 @@ def onset_shift_sensitivity(
             continue
         if coefs.empty:
             continue
-        draws = cluster_bootstrap_paths(
-            shifted, sun_abraham, leads, lags, n_boot=n_boot, seed=seed
-        )
-        coefs = bootstrap_std_errors(coefs, draws)
+        if few_clusters:
+            joint = randomization_joint_test(
+                shifted, sun_abraham, leads, lags, label="sun_abraham", seed=seed
+            )
+            test_used = "randomization"
+        else:
+            draws = cluster_bootstrap_paths(
+                shifted, sun_abraham, leads, lags, n_boot=n_boot, seed=seed
+            )
+            coefs = bootstrap_std_errors(coefs, draws)
+            joint = joint_test_from_bootstrap(coefs, draws, label=f"shift_{s}")
+            test_used = "cluster_bootstrap_sup_t"
         pre = coefs[coefs["rel_time"] < -1]
         post_year = coefs[coefs["rel_time"].between(0, 11)]
-        joint = joint_test_from_bootstrap(coefs, draws, label=f"shift_{s}")
         rows.append(
             {
                 "onset_shift_months": s,
-                "joint_lead_p": joint["p_value"],
-                "wald_stat": joint["wald_stat"],
-                "n_leads": joint["n_leads"],
+                "joint_lead_p": joint.get("p_value"),
+                "joint_test": test_used,
+                "n_leads": joint.get("n_leads"),
                 "mean_abs_lead": float(pre["estimate"].abs().mean()) if len(pre) else np.nan,
                 "mean_post_year_effect": float(post_year["estimate"].mean())
                 if len(post_year)
@@ -221,30 +293,31 @@ def recommend(near: pd.DataFrame, shifts: pd.DataFrame) -> str:
     if near.empty or shifts.empty:
         return "not assessable"
 
-    joint_row = near[near["check"] == "near_onset_joint_test"]
-    p = float(joint_row["p_value"].iloc[0]) if len(joint_row) else np.nan
+    joint_rows = near[(near["check"] == "near_onset_joint_test") & (near["is_verdict"] == True)]  # noqa: E712
+    p = float(joint_rows["p_value"].iloc[0]) if len(joint_rows) else np.nan
+    test_used = str(joint_rows["test"].iloc[0]) if len(joint_rows) else "n/a"
     if not np.isfinite(p):
-        return "not assessable"
+        return "not assessable -- the verdict-basis test could not be computed"
 
     if p > 0.05:
         return (
-            "GREEN -- no detectable movement in the months immediately before onset; "
-            "keep energization as the treatment date"
+            f"GREEN -- no detectable movement in the months immediately before onset "
+            f"({test_used} p = {p:.3f}); keep energization as the treatment date"
         )
 
     baseline = shifts[shifts["onset_shift_months"] == 0]
-    best = shifts.loc[shifts["joint_lead_p"].idxmax()] if len(shifts) else None
+    best = shifts.loc[shifts["joint_lead_p"].idxmax()] if shifts["joint_lead_p"].notna().any() else None
     if best is not None and best["onset_shift_months"] > 0 and len(baseline):
         improved = best["joint_lead_p"] > float(baseline["joint_lead_p"].iloc[0])
         if improved:
             return (
-                f"AMBER -- anticipation detected (near-onset joint p = {p:.3f}). Shifting "
+                f"AMBER -- anticipation detected ({test_used} near-onset p = {p:.3f}). Shifting "
                 f"onset {int(best['onset_shift_months'])} months earlier flattens the "
                 f"leads (p rises to {best['joint_lead_p']:.3f}). RECOMMEND Phase 5 "
                 f"define onset at the interconnection-approval date, not energization."
             )
     return (
-        f"RED -- anticipation detected (near-onset joint p = {p:.3f}) and no tested "
+        f"RED -- anticipation detected ({test_used} near-onset p = {p:.3f}) and no tested "
         "onset shift resolves it. The pre-period is contaminated; a design that "
         "separates announcement from energization is needed before the leads can be "
         "read as a parallel-trends test."
@@ -252,6 +325,7 @@ def recommend(near: pd.DataFrame, shifts: pd.DataFrame) -> str:
 
 
 def run(cfg, sample: IdentificationSample) -> dict[str, pd.DataFrame]:
+    """Run the anticipation checks on the configured sample and write anticipation{suffix}.csv, the onset-shift sensitivity and the recommendation."""
     if not sample.estimable:
         return {
             "near": not_estimable_row("anticipation_near_onset", sample),
@@ -259,16 +333,22 @@ def run(cfg, sample: IdentificationSample) -> dict[str, pd.DataFrame]:
         }
     leads = int(cfg.get("estimation.event_study.leads", 12))
     lags = int(cfg.get("estimation.event_study.lags", 24))
+    window, reference, few_bar = _settings(cfg)
+    few = sample.n_treated_clusters < few_bar
 
     seed = int(cfg.get("seed", 0))
-    near = near_onset_test(sample, leads, lags, seed=seed)
-    shifts = onset_shift_sensitivity(sample, leads, lags, seed=seed)
+    near = near_onset_test(
+        sample, leads, lags, window, reference, few_clusters=few, seed=seed
+    )
+    shifts = onset_shift_sensitivity(sample, leads, lags, few_clusters=few, seed=seed)
     rec = recommend(near, shifts)
 
     for frame in (near, shifts):
         if not frame.empty:
             frame["source"] = sample.source
             frame["treatment_encoding"] = BINARY
+            frame["n_treated_clusters"] = sample.n_treated_clusters
+            frame["verdict_basis"] = "randomization" if few else "cluster_bootstrap_wald"
             frame["recommendation"] = rec
             frame["onset_shift_caveat"] = (
                 "Shifts are fixed month offsets, NOT observed interconnection-approval "
@@ -279,6 +359,7 @@ def run(cfg, sample: IdentificationSample) -> dict[str, pd.DataFrame]:
 
 
 def main() -> None:
+    """CLI entry point: sub-phase 4.4b -- anticipation: does price move before the load arrives?."""
     args = source_argument(base_parser(__doc__)).parse_args()
     cfg = load_config(args.config)
     banner(LOG, f"PHASE 4.4b -- ANTICIPATION  [source={args.source}]")
@@ -290,11 +371,13 @@ def main() -> None:
     suffix = artifact_suffix(sample)
     near_path = cfg.table(f"anticipation_near_onset{suffix}.csv")
     shift_path = cfg.table(f"anticipation_onset_shift{suffix}.csv")
-    out["near"].to_csv(near_path, index=False)
-    out["shifts"].to_csv(shift_path, index=False)
+    write_csv(out["near"], near_path)
+    write_csv(out["shifts"], shift_path)
 
     if "rel_time" in out["near"].columns:
-        LOG.info("\n%s", out["near"].to_string(index=False))
+        show = [c for c in ("check", "test", "rel_time", "estimate", "p_value", "n_assignments",
+                            "is_verdict") if c in out["near"].columns]
+        LOG.info("\n%s", out["near"][show].to_string(index=False))
         LOG.info("\n%s", out["shifts"].drop(columns=["onset_shift_caveat", "recommendation"],
                                             errors="ignore").to_string(index=False))
         LOG.info("RECOMMENDATION: %s", out.get("recommendation"))

@@ -114,7 +114,14 @@ def dimensions_section(cfg: Config, panel: pd.DataFrame) -> str:
         f"({100 * panel['row_complete_core'].mean():.1f}%).",
         f"- **`row_estimable`** (also has the treatment): "
         f"{int(panel['row_estimable'].sum()):,} cells "
-        f"({100 * panel['row_estimable'].mean():.1f}%).",
+        f"({100 * panel['row_estimable'].mean():.1f}%). Read with care: non-PJM donors carry a "
+        f"structural zero dose, so {int(panel.loc[panel['unit_kind'].eq('donor_ba'), 'row_estimable'].sum()):,} "
+        f"of these are donors.",
+        f"- **PJM cells with an evidenced realized dose:** "
+        f"{int((panel['unit_kind'].eq('pjm_zone') & panel['dc_load_gw'].notna()).sum()):,} "
+        f"(PJM's annual July peaks, "
+        f"{panel.loc[panel['unit_kind'].eq('pjm_zone') & panel['dc_load_gw'].notna(), 'zone'].nunique()} zones). "
+        f"This, not `row_estimable`, is the support a realized-dose design has.",
         "",
     ]
     if len(imbalanced):
@@ -610,6 +617,7 @@ def build_report(cfg: Config) -> str:
 
 
 def main() -> None:
+    """CLI entry point: descriptive profile of the Phase 3 panels -- explicitly NOT causal."""
     args = base_parser(__doc__).parse_args()
     cfg = load_config(args.config)
     banner(LOG, "PHASE 3.5 -- PANEL PROFILE")

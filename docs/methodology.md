@@ -80,24 +80,28 @@ actually needs, and which check interrogates it, is tabulated in
 Two points from that phase are worth carrying here because they change how the
 numbers should be read.
 
-**Inference, not just estimation.** With roughly 20 PJM zones—and fewer that ever
-cross the treatment threshold—cluster-robust asymptotics are not credible.
-Standard errors still cluster by zone (prices are serially correlated, and the
-zone is the unit of assignment), but the reported basis is a wild cluster
-bootstrap with the null imposed, plus randomization inference that permutes
-onset across zones. With `G` treated clusters and Rademacher weights only `2^G`
-distinct bootstrap draws exist, so no p-value below `2^-G` is attainable
-regardless of effect size. That floor is a property of the design and is
-reported next to every p-value rather than left implicit.
+**Inference, not just estimation.** With roughly 20 PJM zones—and only one or two that
+ever cross the treatment threshold—cluster-robust asymptotics are not credible. Standard
+errors still cluster by zone (prices are serially correlated, and the zone is the unit
+of assignment), but the reported basis is exact randomization inference over which
+zones carry the observed onsets, with the wild cluster bootstrap alongside. Measured on
+panels with known truth (`results/tables/inference_validation.csv`), the cluster-robust
+t rejects true nulls far too often with one or two treated clusters, the restricted wild
+bootstrap holds size but has little power there, and randomization inference is exact
+but coarse: with one treated zone among twenty its p-value is a multiple of 1/20. That
+floor is a property of the design and is reported next to every p-value. (An earlier
+version of this paragraph claimed a wild-bootstrap floor of 2^−G; that was wrong and is
+retracted in AUDIT.md S2-1.)
 
-**Checks are validated before they are trusted.** Each module runs against the
-real panel and against panels whose truth is known by construction, so its size
-and power are measured rather than assumed. This is not ceremony: it caught two
-defects in Phase 4's own code that would each have produced a confident, wrong
-verdict—unclustered standard errors out of `pyfixest`'s saturated event study
-(80% false-positive rate on true-null panels), and a joint pre-trends test whose
-covariance inversion was miscalibrated. The joint test now uses a bootstrap
-sup-t statistic, which inverts nothing.
+**Checks are validated before they are trusted.** Each identification check runs
+against the real panel and against panels whose truth is known by construction, so its
+size and power are measured rather than assumed (`make identify-validate`). That
+discipline caught three defects: unclustered standard errors out of `pyfixest`'s
+saturated event study, a miscalibrated bootstrap-Wald joint test, and—found in the
+2026-09 audit—a cluster-bootstrap sup-t test that fires on every true-null panel when a
+single zone is treated, which is the real panel's regime. Below five treated zones the
+pre-trends and anticipation verdicts therefore come from randomization inference across
+zones, which needs no standard errors and is exact.
 
 ## Treatment and mediator discipline
 
@@ -113,11 +117,12 @@ series exist, and they answer different questions
   publishes each zone's historical data-center *July coincident peak* where the
   utility supplied it: four zones (AEP, COMED, DOM, PSEG), at July resolution only.
   It is placed in July and nowhere else, because a July peak is not a monthly level
-  ([`docs/qa_report.md`](qa_report.md) §5.5). Only DOM crosses the 1 GW binary
-  threshold inside the window (2017-07), so on this encoding the staggered-DiD arm
-  has no staggering and the wild cluster bootstrap cannot return a p-value below
-  0.5. The earlier Dominion utility-deck series (annual, interpolated to months,
-  and measuring a sub-zonal footprint) was retired for the reasons in the QA report.
+  ([`docs/qa_report.md`](qa_report.md) §5.5). Two zones cross the 1 GW binary
+  threshold inside the window (DOM in 2017-07, AEP in 2025-07), so a binary panel
+  design has two treated clusters and its inference is exact randomization over
+  which zones carry the onsets, a diagnostic rather than a headline. The earlier
+  Dominion utility-deck series (annual, interpolated to months, and measuring a
+  sub-zonal footprint) was retired for the reasons in the QA report.
 - **Anticipated load** is the cumulative like-for-like revision to PJM's three-year-
   ahead zonal peak forecast, complete for all twenty zones and dated by each
   vintage's own cover page. RPM capacity auctions clear against this forecast, so

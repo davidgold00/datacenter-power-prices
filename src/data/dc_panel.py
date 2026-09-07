@@ -347,6 +347,7 @@ def build(cfg: Config) -> tuple[pd.DataFrame, pd.DataFrame]:
 
 
 def main() -> None:
+    """CLI entry point: derived zone-month data-center panel, and the facility registry behind it."""
     ap = base_parser("Derive the facility registry and zone-month data-center panel.")
     args = ap.parse_args()
     cfg = load_config(args.config)

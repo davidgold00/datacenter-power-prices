@@ -95,12 +95,12 @@ treatment:
   # divide the treatment by a function of itself. The denominator is therefore
   # fixed at a pre-window base year.
   # Curation window for the treatment series. Deliberately NOT the panel window:
-  # the panel runs to 2026-06 but the treatment is only observed (rather than
-  # forecast) through 2024-12, and estimation.sample_end already truncates there.
-  # Curating past the last observed month would manufacture flat dose.
+  # the panel runs to 2026-06 but realized load is only observed (rather than
+  # forecast) through the last published July peak (2025-07). Curating past the
+  # last observed month would manufacture flat dose.
   curation_window:
     start: "2015-01"
-    end: "2024-12"
+    end: "2025-12"       # extended 2026-09-06 (D2): PJM published the 2025 July peaks
   dose_denominator:
     basis: "zone_summer_peak_mw"
     base_year: 2014
@@ -171,30 +171,44 @@ estimation:
   alpha: 0.05                   # -> 95% CI
 
   # -------------------------------------------------------------------
-  # Design decisions forced by treatment coverage (confirmed with user
-  # 2026-07-29). See docs/treatment_coverage.md and reports/identification.md.
+  # Design decisions forced by treatment coverage. Revised 2026-09-06 after
+  # the audit (AUDIT.md S1-3, S1-5, S2-1) with the user's approval (D1, D2).
   # -------------------------------------------------------------------
-  # Only DOM has a realized, citable data-center load series, so the panel has
-  # ONE treated zone. With G = 1 treated cluster the wild cluster bootstrap
-  # admits 2^1 draws and no p-value below 0.5 is attainable, and a single-zone
-  # dose is near-collinear with that zone's fixed effect. The staggered-DiD and
-  # DML arms are therefore reported as explicitly underpowered cross-checks, and
-  # the headline is the synthetic control on DOM, whose donor-permutation
-  # inference does not require many treated clusters.
+  # Realized data-center load is PJM's own zonal July peak, evidenced for four
+  # zones; only DOM crosses 1 GW inside the window. A binary panel design with
+  # ONE treated cluster cannot carry inference: the cluster-robust t rejects
+  # most true nulls, the restricted wild bootstrap has essentially no power
+  # (MacKinnon & Webb 2017, 2018; measured in results/tables/inference_validation.csv),
+  # and exact randomization inference over the 20 possible treated zones has a
+  # hard floor of 1/20. The event-study pre-trends test is also uncalibrated at
+  # one treated zone (results/tables/pretrends_validation.csv). The headline is
+  # therefore the synthetic control on DOM, whose inference comes from in-space
+  # placebos over the donor pool; did, dml and causal_forest are reported as
+  # underpowered or not estimable, with the reason written into their tables.
   primary_arm: "synthetic_control"
   underpowered_arms: ["did", "dml", "causal_forest"]
 
-  # The Dominion series is actual only through 2024; 2025 onward is forecast in
-  # the source, so the panel would carry a knowingly FLAT dose across
-  # 2025-01..2026-06 while real load kept growing. That is measurement error in D
-  # that attenuates every estimate, so the estimation sample stops at the last
-  # month the treatment is actually observed. The panel itself still spans the
-  # full window -- this truncates the estimation sample, not the data.
-  sample_end: "2024-12"
+  # Estimation sample. The realized series is observed through 2025-07 (PJM's
+  # last published July) and the retail outcome through 2026-05, so the sample
+  # runs to the outcome's last observed month. The earlier 2024-12 cutoff was
+  # justified by a since-retired series; it is kept as the pre-registered
+  # robustness window and reported alongside, never silently dropped.
+  sample_end: "2026-05"
   sample_end_reason: >
-    Treatment series is right-censored: the published Dominion data-center
-    billing-demand series is actual through 2024 and forecast thereafter. Months
-    after sample_end would carry a flat, knowingly-understated dose.
+    Last month with an observed retail outcome. Realized data-center load is
+    evidenced through 2025-07 and the treatment is absorbing, so no month in
+    the sample carries a knowingly wrong dose.
+  robustness_sample_end: "2024-12"
+  robustness_sample_end_reason: >
+    The window pre-registered before the curated treatment layer existed;
+    reported as a sensitivity so the extension is visible, not assumed.
+
+  # Few-treated-cluster rule for the identification checks: below this many
+  # treated zones the pre-trends and anticipation verdicts come from exact
+  # randomization inference across zones (each zone in turn as the pseudo-
+  # treated unit), not from the zone-level cluster bootstrap, which cannot
+  # resample the treated side and over-rejects (pretrends_validation.csv).
+  few_treated_clusters: 5
 
   learner:
     kind: "lightgbm"            # fallback: "random_forest"
@@ -223,12 +237,40 @@ estimation:
   event_study:
     leads: 12                   # pre-treatment periods to plot/test
     lags: 24                    # post-treatment periods
-    reference_period: -1
+    reference_period: -1        # pre-trends leads are read relative to the month before onset
+    anticipation_window: 3      # months before onset tested for anticipation ...
+    anticipation_reference: -4  # ... against a reference outside that window (RPM prices load ~3 years ahead)
 
   synthetic_control:
     treated_unit: "DOM"
-    treatment_period: null      # null -> inferred from threshold crossing
-    placebo_inference: true     # RMSPE-ratio permutation across donors
+    treatment_period: null      # null -> inferred from the threshold crossing (2017-07)
+    # Donor pool: PJM zones only. Non-PJM balancing authorities share neither
+    # the capacity auction nor the market monitor, and their data-center
+    # exposure is unmeasured (docs/donor_pool_assessment.md); they are run as a
+    # sensitivity labelled as such. Zones with measured data-center exposure
+    # are excluded from the donor pool: a synthetic DOM built partly from AEP
+    # would subtract part of the shock being measured.
+    donor_pool: "pjm_zones"
+    exclude_donors: ["AEP", "COMED", "PSEG", "DAY"]
+    caution_donors: ["PPL", "PECO"]      # forecast-exposed at +4.7% / +2.3%; drop-variant reported
+    predictors:                            # pre-period means; the outcome path enters separately
+      - cooling_degree_days
+      - heating_degree_days
+      - installed_gas_capacity_share
+      - installed_coal_capacity_share
+      - installed_nuclear_capacity_share
+      - installed_renewable_capacity_share
+    n_outcome_predictors: 10               # pre-period outcome values used as special predictors
+    optimizer_maxiter: 2000
+    min_pre_periods: 18
+    # Inference: in-space placebos. Every donor is fitted as the pseudo-treated
+    # unit with the same onset; the p-value is the share of units whose
+    # post/pre RMSPE ratio is at least DOM's. With 15 donors the floor is 1/16.
+    placebo_inference: true
+    # A fit is rejected (hard failure, never written as an estimate) if the
+    # optimizer returns NaN, or if its pre-period loss is not below the loss of
+    # uniform donor weights -- the signature of the silent failure in AUDIT.md S1-3.
+    require_improvement_over_uniform: true
 
 # ---------------------------------------------------------------------
 # Phase 1: synthetic-data validation (run BEFORE touching real data)
@@ -245,6 +287,7 @@ synthetic_validation:
   n_treated: 12
   first_treat_range: [24, 60]   # staggered adoption window
   tolerance_bias: 0.5           # |theta_hat - theta*| must be under this ($/MWh)
+  calibration_seeds: 8          # seeded panels for dml_calibration (bias and coverage across draws; reported, not gated)
   # The Phase 1 gate is a self-contained world with a known theta, so it names
   # its own confounders rather than borrowing conf/config.yaml's production
   # blocks. Decoupling them means a Phase 3 schema change cannot silently
@@ -277,7 +320,7 @@ external_validation:
   source: "Monitoring Analytics / PJM Independent Market Monitor"
   cumulative_cost_billion_usd: 29.4      # across four capacity auctions
   latest_auction_cost_billion_usd: 6.3
-  pjm_annual_load_twh: 800               # approx; refreshed from EIA-930 at runtime
+  pjm_annual_load_twh: 800               # fallback only; src/validation/external_validation.py recomputes it from EIA-930 in the panel
   acceptable_ratio_range: [0.33, 3.0]    # order-of-magnitude agreement bar
 
 # ---------------------------------------------------------------------

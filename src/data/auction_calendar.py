@@ -201,6 +201,7 @@ def build() -> pd.DataFrame:
 
 
 def main() -> None:
+    """CLI entry point: rPM auction calendar: what is documented about each Base Residual Auction."""
     ap = base_parser("Assemble the RPM Base Residual Auction calendar.")
     args = ap.parse_args()
     load_config(args.config)

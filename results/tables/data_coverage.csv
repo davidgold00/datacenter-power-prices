@@ -1,15 +1,17 @@
 source,table,rows,date_min,date_max,n_units,unit_kind,pct_missing_key,key_column,fetch_timestamp,flags,notes,months_spanned
-crosswalk,zone_crosswalk,101,,,32,zone/BA,0.0,pop_weight,2026-07-28T03:49:06+00:00,ok,,0
-eia,retail_sales,23016,2015-01,2026-05,42,state,0.0,retail_price_usd_mwh,2026-07-28T18:08:11+00:00,ok,,137
-eia,henry_hub,138,2015-01,2026-06,0,national,0.0,henry_hub_usd_mmbtu,2026-07-28T18:08:11+00:00,ok,,138
-eia,steo_degree_days,2484,2015-01,2026-06,9,census division,0.0,degree_days,2026-07-28T18:08:11+00:00,ok,,138
-eia,installed_capacity,895294,2014-01,2026-04,42,state,0.0,nameplate_capacity_mw,2026-07-28T18:08:11+00:00,ok,,148
-eia,rto_region,4680,2019-01,2026-06,13,balancing authority,0.0,value_mwh,2026-07-28T18:08:11+00:00,SHORT SPAN (<120m),,90
-eia,rto_fuel,7947,2019-01,2026-06,13,balancing authority,0.0,generation_mwh,2026-07-28T18:08:11+00:00,SHORT SPAN (<120m),,90
-pjm_bra,capacity,220,2018-06,2028-06,20,PJM zone,0.0,capacity_price_usd_mwday,,ok,,121
-pjm,da_lmp,0,,,0,PJM zone,100.0,lmp_usd_mwh,,PENDING KEY,PJM_API_KEY not set; no LMP data fetched or synthesized,0
-treatment_data,pjm_large_load_forecast,5040,2026-01,2046-12,20,PJM zone,0.0,large_load_mw,,FORECAST ONLY -- NOT REALIZED LOAD,PJM Table B-9b forward forecast; only 6 month(s) overlap the panel window ending 2026-06. Not usable as the realized-load treatment.,252
-treatment_data,dc_load_events,121,2015-01,2024-12,1,PJM zone,0.0,mw,,THIN COVERAGE: 1/20 zones,,120
-treatment_data,lbnl_queue,0,,,0,ISO/region,100.0,mw,,PENDING MANUAL DOWNLOAD,emp.lbl.gov blocks automated fetch; save the workbook to /Users/davidgold/datacenter-power-prices/data/raw/treatment/lbnl_queues_latest.xlsx,0
-noaa,degree_days,11552,2015-01,2026-06,42,state,0.0,degree_days,2026-07-28T16:03:46+00:00,ok,,138
-imm,attribution,4,2022/2023-2025/2026,2026/2027,4,published figure,0.0,value_usd,,4 figure(s) secondary-sourced,benchmark for Phase 6 external validation; page refs pending primary confirmation,0
+crosswalk,zone_crosswalk,101,,,32,zone/BA,0,pop_weight,2026-07-28T03:49:06+00:00,ok,,0
+eia,retail_sales,23016,2015-01,2026-05,42,state,0,retail_price_usd_mwh,2026-07-28T18:08:11+00:00,ok,,137
+eia,henry_hub,138,2015-01,2026-06,0,national,0,henry_hub_usd_mmbtu,2026-07-28T18:08:11+00:00,ok,,138
+eia,steo_degree_days,2484,2015-01,2026-06,9,census division,0,degree_days,2026-07-28T18:08:11+00:00,ok,,138
+eia,installed_capacity,895294,2014-01,2026-04,42,state,0,nameplate_capacity_mw,2026-07-28T18:08:11+00:00,ok,,148
+eia,rto_region,4680,2019-01,2026-06,13,balancing authority,0,value_mwh,2026-07-28T18:08:11+00:00,SHORT SPAN (<120m),,90
+eia,rto_fuel,7947,2019-01,2026-06,13,balancing authority,0,generation_mwh,2026-07-28T18:08:11+00:00,SHORT SPAN (<120m),,90
+pjm_bra,capacity,220,2018-06,2028-06,20,PJM zone,0,capacity_price_usd_mwday,,ok,,121
+pjm,da_lmp,0,,,0,PJM zone,100,lmp_usd_mwh,,PENDING KEY,PJM_API_KEY not set; no LMP data fetched or synthesized,0
+treatment_data,pjm_large_load_forecast,5040,2026-01,2046-12,20,PJM zone,0,large_load_mw,,FORECAST ONLY -- NOT REALIZED LOAD,PJM Table B-9b forward forecast; only 6 month(s) overlap the panel window ending 2026-06. Not usable as the realized-load treatment.,252
+treatment_data,dc_load_events,13,2013-01,2020-07,2,PJM zone,0,mw,,THIN COVERAGE: 2/20 zones; SHORT SPAN (<120m),,91
+treatment_curated,dc_zone_month_panel,2640,2015-01,2025-12,20,PJM zone,89.735,dc_load_gw,,THIN COVERAGE: 4/20 zones evidenced; MISSINGNESS >5.0%,"35 evidenced cells (4 zones), 236 lower bounds, 2369 missing; no evidenced zero. Realized data-center load: PJM-published July peaks (evidenced) plus named facility sums (lower bounds). Missing is missing, not zero.",132
+treatment_curated,pjm_forecast_dose_panel,2760,2015-01,2026-06,20,PJM zone,0,forecast_dose_mw,,ok,"2760 evidenced cells (20 zones), 0 lower bounds, 0 missing; no evidenced zero. Anticipatory dose from PJM forecast revisions; complete for all zones.",138
+treatment_data,lbnl_queue,0,,,0,ISO/region,100,mw,,PENDING MANUAL DOWNLOAD,emp.lbl.gov blocks automated fetch; save the workbook to /Users/davidgold/datacenter-power-prices/data/raw/treatment/lbnl_queues_latest.xlsx,0
+noaa,degree_days,11552,2015-01,2026-06,42,state,0,degree_days,2026-07-28T16:03:46+00:00,ok,,138
+imm,attribution,4,2022/2023-2025/2026,2026/2027,4,published figure,0,value_usd,,4 figure(s) secondary-sourced,benchmark for Phase 6 external validation; page refs pending primary confirmation,0

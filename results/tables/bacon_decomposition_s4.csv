@@ -1,5 +1,10 @@
 comparison,treated_group,control_group,estimate,raw_weight,n_treated_units,n_control_units,forbidden,weight,contribution,source,treatment_encoding
-treated vs never-treated,60,0,-0.963605142944175,0.011250000000000001,1,18,False,0.5928853754940712,-0.5713073970024753,real,binarized
-treated vs never-treated,96,0,-7.563155776586925,0.0072000000000000015,1,18,False,0.37944664031620556,-2.869814049614011,real,binarized
-earlier vs later-treated (control not yet treated),60,96,3.7040974777652593,0.0003750000000000001,1,1,False,0.019762845849802375,0.0732035074657166,real,binarized
-later vs earlier-treated (control ALREADY treated),96,60,9.872729415440176,0.00015000000000000004,1,1,True,0.00790513833992095,0.07804529182166148,real,binarized
+treated vs never-treated,60,0,-7.323157331,0.009846022697,1,16,False,0.3352745877,-2.455268555,real,binarized
+treated vs never-treated,120,0,-9.761399084,0.008695188875,2,16,False,0.2960866489,-2.890219943,real,binarized
+treated vs never-treated,96,0,-13.08896027,0.008388299856,1,16,False,0.2856365319,-3.738685218,real,binarized
+earlier vs later-treated (control not yet treated),60,120,-2.713688323,0.0009590281848,1,2,False,0.03265661569,-0.08861987667,real,binarized
+earlier vs later-treated (control not yet treated),96,120,-8.410497941,0.0006137780383,1,2,False,0.02090023404,-0.1757813754,real,binarized
+earlier vs later-treated (control not yet treated),60,96,3.704097478,0.0002877084554,1,1,False,0.009796984706,0.03628898634,real,binarized
+later vs earlier-treated (control ALREADY treated),120,60,19.05006555,0.0002717246524,2,1,True,0.009252707778,0.1762646896,real,binarized
+later vs earlier-treated (control ALREADY treated),96,60,11.76926376,0.0001966007779,1,1,True,0.006694606216,0.07879058632,real,binarized
+later vs earlier-treated (control ALREADY treated),120,96,3.058381965,0.0001086898609,2,1,True,0.003701083111,0.01131932584,real,binarized
