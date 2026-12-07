@@ -1,35 +1,28 @@
-# Data-center load and residential electricity prices in PJM
+# Did data centers raise residential electricity prices in PJM?
 
-**Question.** If a region's data centers draw one more gigawatt, how much does its
-residential electricity price move, in dollars per megawatt-hour, and how sure can we be?
+**The study did not detect a reliable effect on Dominion residential electricity prices through May 2026.** After local data-center load first passed 1 GW in July 2017, residential prices averaged **$2.60/MWh higher** than the study's comparison. That is the point estimate, not a demonstrated increase.
 
-**Finding.** After Dominion's data-center load passed 1 GW in July 2017, its residential
-price ran about **+2.6 $/MWh** (2%) above a synthetic counterfactual built from untreated
-PJM zones, or **+1.25 $/MWh per GW** of added load. **That gap is not distinguishable
-from zero:** untreated zones produce gaps from −16 to +5 $/MWh when fitted the same way
-(placebo p = 0.64), the sign flips when one donor is removed, and the gap did not grow
-as the load quintupled. Scaled PJM-wide, the point estimate lands at 1.2× the market
-monitor's independent $6.3 billion-a-year figure; that agreement is reported and then
-discounted for the same reason. The honest headline is *no detectable retail-price
-effect through May 2026*, with the first data-center-driven capacity auction only one
-year into the bills.
+![Dominion's observed residential price and its synthetic comparison before and after July 2017](results/figures/synthetic_control_path.png)
 
-**Method in a line.** Synthetic control on Dominion against a screened donor pool with
-in-space placebo inference, inside a pipeline that also carries two-way fixed-effects
-double machine learning, staggered difference-in-differences and a causal forest, each
-of which reports either an estimate or the reason it cannot produce one.
+### Why a positive estimate is not enough
 
-| Start here | What it is |
-|---|---|
-| [`RESULTS.md`](RESULTS.md) | The number, its uncertainty, the validation and the caveats, generated from the tables |
-| [`results/index.html`](results/index.html) | The figures, each with a one-paragraph reading |
-| [`docs/explainer.md`](docs/explainer.md) | The story for a non-technical reader |
-| [`docs/model_explained.md`](docs/model_explained.md) | The model in plain terms, what was controlled for and what was deliberately not |
-| [`reports/memo.md`](reports/memo.md) | One-page decision memo |
-| [`reports/identification.md`](reports/identification.md) | Assumption-by-assumption verdict |
-| [`docs/glossary.md`](docs/glossary.md) | One sentence per technical term |
-| [`AUDIT.md`](AUDIT.md) | What was audited, found and fixed, with severities |
-| [`findings_ledger.csv`](findings_ledger.csv) | Every claim mapped to the artifact that produces it |
+| Check | What the study found | How to read it |
+| --- | --- | --- |
+| **Size of the gap** | **+$2.60/MWh** on average over 107 months, or about **+$2.60/month** at 1,000 kWh | The household figure translates units only. It is not an observed change to a household bill. |
+| **Could the same method produce gaps elsewhere?** | **7 of 11** units including Dominion had a post- versus pre-onset fit-error ratio at least as large as Dominion's (placebo p = **0.64**). | Dominion's result was not unusual in this comparison. The test has only 10 distinct comparison price series. |
+| **Does the result depend on the comparison regions?** | Dropping one region at a time moved the estimate from **−$5.92 to +$2.88/MWh**. | Even the direction changes. The range is a sensitivity check, not a confidence interval. |
+
+**What this means for a decision:** This study alone does not establish how much data centers have added to residential rates. Capacity-auction costs answer a different question from retail prices, and the sample includes only the first 12 months of the 2025/26 delivery year. A later retail effect is still possible. [One-page decision memo](reports/memo.md) · [Full results and limitations](RESULTS.md)
+
+## How the comparison was built
+
+The primary model uses **synthetic control**: fit a weighted average of other PJM zones to track Dominion's residential price before July 2017, then compare their paths after that date. The inputs are EIA residential prices, blended from states to zones, and data-center load compiled from PJM's published reports. The placebo test applies the same method to comparison regions. Difference-in-differences, double machine learning and the causal forest are supporting analyses, not separate confirmations of the headline. [Model explained](docs/model_explained.md) · [Identification checks](reports/identification.md) · [Data dictionary](docs/data_dictionary.md)
+
+### Explore the evidence
+
+- **See the shape of the result:** [Charts and figure notes](results/index.html) · [Placebo figure](results/figures/synthetic_control_placebos.png)
+- **Trace the numbers:** [Main estimates](results/tables/synthetic_control_estimate.csv) · [Donor sensitivity](results/tables/synthetic_control_leave_one_out.csv) · [Claim-to-source ledger](findings_ledger.csv) · [Audit](AUDIT.md)
+- **Separate planning tool:** [Tariff Exposure Lab](https://github.com/davidgold00/datacenter-power-prices/tree/tariff-exposure-lab/tariff-lab) compares filed minimum charges and collateral under illustrative load scenarios. It does not change the historical analysis or estimate household savings.
 
 ## Reproduce
 
