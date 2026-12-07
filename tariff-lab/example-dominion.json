@@ -1,0 +1,15 @@
+{
+  "tariff": "dominion",
+  "eligible_new_service": true,
+  "capacity": 100000,
+  "term_months": 168,
+  "decision_months": 1,
+  "annual_discount_rate": 0,
+  "net_investment": 1100000,
+  "assumed_unit_rates": {
+    "distribution": 3,
+    "transmission": 2,
+    "generation": 10
+  },
+  "credit_relief_qualifies": false
+}

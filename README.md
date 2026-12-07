@@ -21,6 +21,7 @@ of which reports either an estimate or the reason it cannot produce one.
 
 | Start here | What it is |
 |---|---|
+| [Tariff Exposure Lab](tariff-lab/README.md) | Separate planning calculator for filed large-load contract terms, with worked scenarios |
 | [`RESULTS.md`](RESULTS.md) | The number, its uncertainty, the validation and the caveats, generated from the tables |
 | [`results/index.html`](results/index.html) | The figures, each with a one-paragraph reading |
 | [`docs/explainer.md`](docs/explainer.md) | The story for a non-technical reader |
