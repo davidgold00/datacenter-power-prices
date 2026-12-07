@@ -1,5 +1,9 @@
 # Data-Center Load and U.S. Electricity Prices
 
+> **Start with the completed study.** The [final branch](https://github.com/davidgold00/datacenter-power-prices/tree/final) contains the real-data analysis, figures, and decision memo. This branch preserves the original design and synthetic validation.
+>
+> **Result through May 2026:** Dominion's residential price was an estimated **$2.60/MWh** above its synthetic comparison. The study did not detect a reliable effect (placebo p = 0.64), and removing one comparison region can flip the sign. [Results and limitations](https://github.com/davidgold00/datacenter-power-prices/blob/final/RESULTS.md) · [Decision memo](https://github.com/davidgold00/datacenter-power-prices/blob/final/reports/memo.md)
+
 This repository estimates how much one additional gigawatt (GW) of data-center
 load changes regional electricity prices. The headline estimand is the average
 marginal effect on residential retail price, measured in dollars per
