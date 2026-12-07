@@ -1,8 +1,13 @@
-# Data-Center Load and U.S. Electricity Prices
+# Did data centers raise residential electricity prices in PJM?
 
-> **Start with the completed study.** The [final branch](https://github.com/davidgold00/datacenter-power-prices/tree/final) contains the real-data analysis, figures, and decision memo. This branch preserves the original design and synthetic validation.
->
-> **Result through May 2026:** Dominion's residential price was an estimated **$2.60/MWh** above its synthetic comparison. The study did not detect a reliable effect (placebo p = 0.64), and removing one comparison region can flip the sign. [Results and limitations](https://github.com/davidgold00/datacenter-power-prices/blob/final/RESULTS.md) · [Decision memo](https://github.com/davidgold00/datacenter-power-prices/blob/final/reports/memo.md)
+**The completed study did not detect a reliable effect on Dominion's residential electricity prices through May 2026.** Prices averaged **$2.60/MWh above** the study's comparison after July 2017. Similar or larger changes in fit occurred in the placebo tests (p = 0.64), and the price gap switched direction when one comparison region was removed. A positive point estimate is not a demonstrated increase.
+
+**[Open the completed study](https://github.com/davidgold00/datacenter-power-prices/tree/final)** · [Full results](https://github.com/davidgold00/datacenter-power-prices/blob/final/RESULTS.md) · [One-page decision memo](https://github.com/davidgold00/datacenter-power-prices/blob/final/reports/memo.md)
+
+[![Dominion's observed residential prices and synthetic comparison](https://github.com/davidgold00/datacenter-power-prices/blob/final/results/figures/synthetic_control_path.png?raw=true)](https://github.com/davidgold00/datacenter-power-prices/tree/final)
+
+<details>
+<summary>Phase 1 archive: original plan and synthetic validation</summary>
 
 This repository estimates how much one additional gigawatt (GW) of data-center
 load changes regional electricity prices. The headline estimand is the average
@@ -82,3 +87,5 @@ Every reported point estimate must include an uncertainty interval and the
 assumptions needed for a causal interpretation. Failed data pulls, weak
 pre-trends, estimator disagreement, and missing coverage are reported rather
 than hidden or replaced with fabricated data.
+
+</details>
