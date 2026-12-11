@@ -20,28 +20,17 @@ The primary model uses **synthetic control**: fit a weighted average of other PJ
 
 ### Explore the evidence
 
-- **See the shape of the result:** [Charts and figure notes](results/index.html) · [Placebo figure](results/figures/synthetic_control_placebos.png)
+- **See the shape of the result:** [Local figure gallery source](results/index.html) · [Placebo figure](results/figures/synthetic_control_placebos.png)
 - **Trace the numbers:** [Main estimates](results/tables/synthetic_control_estimate.csv) · [Donor sensitivity](results/tables/synthetic_control_leave_one_out.csv) · [Claim-to-source ledger](findings_ledger.csv) · [Audit](AUDIT.md)
 - **Separate planning tool:** [Tariff Exposure Lab](https://github.com/davidgold00/datacenter-power-prices/tree/tariff-exposure-lab/tariff-lab) compares filed minimum charges and collateral under illustrative load scenarios. It does not change the historical analysis or estimate household savings.
 
-## Reproduce
+## Read the published results or rerun the analysis
 
-```bash
-uv sync --extra dev          # environment (Python 3.11, locked)
-make validate                # Phase 1 gate: recover a known effect on synthetic data
-make test                    # the suite (about 25 minutes with the slow estimator tests)
-make reproduce               # regenerate every committed artifact from the cached raw layer (~1.5 h, no network)
-make results                 # figures, RESULTS.md, results/index.html, results/predictions.csv, memo
-```
+**Read the checked-in results first.** [RESULTS.md](RESULTS.md), the decision memo and the figures open without an environment or API keys. The figure gallery is a local HTML page. From the repository root, run `python3 -m http.server 8000 --bind 127.0.0.1` and open [the local gallery](http://127.0.0.1:8000/results/). This serves the saved figures; it does not rerun the model.
 
-`make reproduce` runs the treatment layer, the panel, the identification checks (three
-runs), the calibration of the checks, the estimators, the robustness pass and the
-results surfaces, deterministically from `data/raw/`. `make all` additionally re-pulls
-the raw sources, which needs network access and the API keys in `.env` (copy
-`.env.example`). The raw layer is git-ignored; every raw file carries a provenance
-manifest (`make manifests`). `make` exports `PYTHONHASHSEED=0` for every step; if you run a
-module directly with `uv run python -m ...`, set it yourself, or pyfixest's analytical
-standard errors will differ at the fourth digit between runs (`AUDIT.md` S4-5).
+**Rerun with the raw inputs.** A fresh clone does not contain `data/raw/`. Set up the locked Python 3.11 environment with `make setup`. If you already have the cached raw layer used for the study, run `make reproduce` to regenerate the analysis offline (about 1.5 hours). Use `make test` to check the code, including the slow estimator tests. Use `make validate` to check that the method recovers a known effect on synthetic data; this is a validation step, not a real-data result.
+
+To pull inputs rather than use an existing cache, copy [`.env.example`](.env.example) to `.env`, fill in the provider keys, and run `make all`. This contacts the providers; current downloads can differ from the inputs used for the checked-in study. See the [data dictionary](docs/data_dictionary.md) for source and cache notes. `make manifests` records provenance for the raw layer. When running an analysis module directly, set `PYTHONHASHSEED=0` to match Make's setting and avoid fourth-digit differences in pyfixest standard errors ([audit](AUDIT.md), S4-5).
 
 ## What the data are
 
