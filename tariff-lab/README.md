@@ -68,3 +68,7 @@ Out of scope: multi-site/affiliate stacking, existing or incremental ESA vintage
 ## Verification
 
 Twelve hand-worked checks in the companion test cover both Ohio tier boundaries, ramp and ratchet, collateral qualification and Virginia release, non-energization, exit, and investment-hurdle flips. Three constructed cases produce opposite screen results under the flat shortcut. These are diagnostic counterexamples, not an estimate of the frequency of wrong decisions in practice. The tests compare implementation to hand arithmetic from the cited rules. No utility has validated the results or supplied confidential contracts. A clause-finding agent and human time/accuracy benchmark are not part of this release.
+
+## Research extension: tariff clause review
+
+The separate [source-backed review prototype](agent/README.md) compares historical Indiana, Kentucky and Missouri filings, adds a source-ID evidence gate and runs narrow demand-component scenarios only after explicit review. The frozen keyword baseline was incomplete on all three cases. Optional local model uplift and reviewer time have not been measured; the original calculator and retail-price findings are unchanged.
