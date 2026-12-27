@@ -1,0 +1,770 @@
+{
+  "indiana": {
+    "source": "https://www.indianamichiganpower.com/lib/docs/ratesandtariffs/Indiana/IM_IN_TB_20_10-28-2026v1.pdf",
+    "pdf_sha256": "00a3454bee6d73b96400adf4b802cf4bf6531dd9d912a199670c18472b5d9282",
+    "pages": [
+      88,
+      89,
+      90,
+      91,
+      92
+    ],
+    "clauses": [
+      {
+        "id": "p88-1",
+        "page": 88,
+        "text": "I.U.R.C. NO. 20 FIRST REVISED SHEET NO. 21.3 INDIANA MICHIGAN POWER COMPANY CANCELS ORIGINAL SHEET NO. 21.3 STATE OF INDIANA"
+      },
+      {
+        "id": "p88-2",
+        "page": 88,
+        "text": "TARIFF I.P. (Industrial Power)"
+      },
+      {
+        "id": "p88-3",
+        "page": 88,
+        "text": "(Cont’d from Sheet No. 21.2)"
+      },
+      {
+        "id": "p88-4",
+        "page": 88,
+        "text": "Special Terms and Conditions."
+      },
+      {
+        "id": "p88-5",
+        "page": 88,
+        "text": "This tariff is subject to the Company's Terms and Conditions of Service."
+      },
+      {
+        "id": "p88-6",
+        "page": 88,
+        "text": "This tariff is also available to customers having other sources of energy supply who purchase standby or backup service from the Company. Where such conditions exist, the customer shall contract for the maximum amount of demand in kW which the Company might be required to furnish, but not less than 1,000 kW. The Company shall not be obligated to supply demands in excess of that contracted for."
+      },
+      {
+        "id": "p88-7",
+        "page": 88,
+        "text": "Customers with cogeneration and/or small power production facilities shall take service under Rider NMS (Net Metering Service Rider), Tariff COGEN/SPP or by special agreement with the Company."
+      },
+      {
+        "id": "p88-8",
+        "page": 88,
+        "text": "Terms and Conditions for Customer at or Over 70 MW Individually or 150 MW in the Aggregate."
+      },
+      {
+        "id": "p88-9",
+        "page": 88,
+        "text": "Applicability."
+      },
+      {
+        "id": "p88-10",
+        "page": 88,
+        "text": "These provisions apply to customers whose contract capacity is greater than or equal to 70 MW or is reasonably expected to grow to exceed 70 MW at an individual plant, or 150 MW or reasonably expected to grow to exceed 150 MW at one or more aggregated premises, each of 1 MW or larger (“Large Load Customer”). The Company will exercise reasonable discretion when choosing to aggregate premises, with such discretion based on factors including, but not limited to, premises sharing one or more of the following: common owner(s), a common parent company, common local electrical infrastructure, and common control. Large Load Customer’s Initial Contract Term, load ramp, Load Ramp Period, contract capacity, and other terms of service under this Tariff will be defined in the Electric Services Agreement(s) (“ESA(s)”), executed between Company and Large Load Customer. These terms shall only apply to new load, or an expansion of existing load, occurring on or after January 1, 2024."
+      },
+      {
+        "id": "p88-11",
+        "page": 88,
+        "text": "Contract Term."
+      },
+      {
+        "id": "p88-12",
+        "page": 88,
+        "text": "The Large Load Customer’s Initial Contract Term will be made for a period of not less than 12 years. A Large Load Customer may designate a Load Ramp Period, which can be no greater than five (5) years. If a Load Ramp Period is designated by the Large Load Customer, the Initial Contract Term shall commence after the Load Ramp Period ends. The Load Ramp Period is the later period of time from when: (a) electric service is available to the Large Load Customer or (b) the Large Load Customer is scheduled to begin taking electric service, until the time the Large Load Customer’s maximum contract capacity is billed. The Contract Term is the Load Ramp Period plus the Initial Contract Term, and shall remain in effect thereafter unless cancelled or modified pursuant to the terms hereunder. Either party shall give at least 42 months written notice to the other of the intention to discontinue service under the terms of this tariff. Such notice shall not reduce the Contract Term except as provided for in the Exit Fee provision below. (Cont’d to Sheet No. 21.4)"
+      },
+      {
+        "id": "p88-13",
+        "page": 88,
+        "text": "ISSUED BY EFFECTIVE FOR ELECTRIC SERVICE RENDERED STEVEN F. BAKER ON AND AFTER FEBRUARY 19, 2025 PRESIDENT FORT WAYNE, INDIANA ISSUED UNDER AUTHORITY OF THE INDIANA UTILITY REGULATORY COMMISSION DATED FEBRUARY 19, 2025 IN CAUSE NO. 46097"
+      },
+      {
+        "id": "p89-1",
+        "page": 89,
+        "text": "I.U.R.C. NO. 20 ORIGINAL SHEET NO. 21.4 INDIANA MICHIGAN POWER COMPANY STATE OF INDIANA"
+      },
+      {
+        "id": "p89-2",
+        "page": 89,
+        "text": "TARIFF I.P. (Industrial Power)"
+      },
+      {
+        "id": "p89-3",
+        "page": 89,
+        "text": "(Cont’d from Sheet No. 21.3)"
+      },
+      {
+        "id": "p89-4",
+        "page": 89,
+        "text": "Contract Capacity Reductions."
+      },
+      {
+        "id": "p89-5",
+        "page": 89,
+        "text": "Large Load Customer may, without payment of an Exit Fee or any penalty, reduce its contract capacity at any time after the first five (5) years of the Contract Term by up to 20%, in total, by giving the Company at least 42 months written notice prior to the beginning of the PJM Delivery Year for which the reduction is sought. For the avoidance of doubt, regardless of the number of notices provided, the total capacity reduction under this provision shall not exceed 20%, unless by mutual agreement between the Large Load Customer and Company, which the Company shall only grant in circumstances that are beneficial, or at least not detrimental, to the Large Load Customer, the Company, and all other customers."
+      },
+      {
+        "id": "p89-6",
+        "page": 89,
+        "text": "Large Load Customer may terminate its contract or reduce its contract capacity beyond 20% at any time after the first five years of the Contract Term by giving the Company at least 42 months written notice prior to the beginning of the PJM Delivery Year for which the reduction or termination is sought, subject to payment of a capacity reduction/termination fee (“Exit Fee”). The Exit Fee shall be due and payable to the Company upon the effective date of the contract termination or the effective date of the capacity reduction. The Exit Fee shall be calculated as the nominal value of the remaining Minimum Charge for the terminated/reduced capacity in excess of the 20% allowed reduction for the first year of the Exit Fee Period; and for any remaining year of the Exit Fee Period the Exit Fee shall be calculated in the same manner as the first year, minus the OSS/PJM Rider’s (or the same cost addressed in another rider’s) contribution to the Minimum Charge. The Exit Fee Period is defined as the Large Load Customer’s then remaining Initial Contract Term, or any agreed extension. The Exit Fee Period shall not be less than one (1) year and shall not exceed five (5) years. In the event of a permanent closure, the customer shall notify the Company within three (3) business days of making this determination."
+      },
+      {
+        "id": "p89-7",
+        "page": 89,
+        "text": "Following receipt of proper notice, through the Exit Fee Period, the Company will use reasonable efforts, consistent with its obligations as a public utility, to mitigate the Exit Fee amount owed or paid by the Large Load Customer by evaluating the opportunity to assign the terminated/reduced capacity to serve new Large Load Customers, to expand service to existing Large Load Customers, or otherwise secure offsetting expected revenues. The remainder of any mitigating amounts owed to the Large Load Customer shall be delivered to the Large Load Customer, or its designated successor, after all outstanding balances have been resolved."
+      },
+      {
+        "id": "p89-8",
+        "page": 89,
+        "text": "(Cont’d to Sheet No. 21.5)"
+      },
+      {
+        "id": "p89-9",
+        "page": 89,
+        "text": "ISSUED BY EFFECTIVE FOR ELECTRIC SERVICE RENDERED STEVEN F. BAKER ON AND AFTER FEBRUARY 19, 2025 PRESIDENT FORT WAYNE, INDIANA ISSUED UNDER AUTHORITY OF THE INDIANA UTILITY REGULATORY COMMISSION DATED FEBRUARY 19, 2025 IN CAUSE NO. 46097"
+      },
+      {
+        "id": "p90-1",
+        "page": 90,
+        "text": "I.U.R.C. NO. 20 ORIGINAL SHEET NO. 21.5 INDIANA MICHIGAN POWER COMPANY STATE OF INDIANA"
+      },
+      {
+        "id": "p90-2",
+        "page": 90,
+        "text": "TARIFF I.P. (Industrial Power)"
+      },
+      {
+        "id": "p90-3",
+        "page": 90,
+        "text": "(Cont’d from Sheet No. 21.4)"
+      },
+      {
+        "id": "p90-4",
+        "page": 90,
+        "text": "If there is an issue concerning the calculation of the Exit Fee or delivery of any mitigation amounts, that either the Company or Large Load Customer view as in need of escalation, either the Company or Large Load Customer may request escalation. Such request shall be made in writing and within 14 business days of the Large Load Customer being notified regarding the Exit Fee calculation. In such instance, management representatives for the Company and for the Large Load Customer will discuss and seek to resolve any issues. The management discussion shall occur within 14 business days of a request, unless otherwise agreed to in writing by the Company and Large Load Customer. The Company and Large Load Customer agree to use this escalation process in good faith, escalating only those matters appropriate for management’s consideration. This dispute resolution process does not limit or otherwise affect the ability of either Large Load Customer or the Company to file a formal proceeding requesting the Commission to resolve the dispute."
+      },
+      {
+        "id": "p90-5",
+        "page": 90,
+        "text": "Large Load Customer shall not assign any of its rights or delegate any of its obligations under the Contract without the written consent of the Company. An assignment will not relieve the Large Load Customer of its financial obligation hereunder unless the Company so consents in writing. Such consent(s) shall not be unreasonably withheld. An assignment or delegation in violation of these Terms and Conditions is null and void."
+      },
+      {
+        "id": "p90-6",
+        "page": 90,
+        "text": "Monthly Billing Demand."
+      },
+      {
+        "id": "p90-7",
+        "page": 90,
+        "text": "The Monthly Billing Demands for Large Load Customers in kW for each plant shall be taken each month as the single-highest 15-minute integrated peak in kW, as registered at such plant during the month by a demand meter or indicator, subject to the Off-Peak Hour Provision, but the monthly demand so established shall in no event be less than the greater of (a) 80 percent of the Large Load Customer's contract capacity specified for the applicable time period of the Contract Term; or (b) 80 percent of the Large Load Customer's highest previously established Monthly Billing Demand during the past 11 months. The Metered Voltage adjustment, as set forth above, shall not apply to the Large Load Customer's minimum Monthly Billing Demand."
+      },
+      {
+        "id": "p90-8",
+        "page": 90,
+        "text": "(Cont’d to Sheet No. 21.6)"
+      },
+      {
+        "id": "p90-9",
+        "page": 90,
+        "text": "ISSUED BY EFFECTIVE FOR ELECTRIC SERVICE RENDERED STEVEN F. BAKER ON AND AFTER FEBRUARY 19, 2025 PRESIDENT FORT WAYNE, INDIANA ISSUED UNDER AUTHORITY OF THE INDIANA UTILITY REGULATORY COMMISSION DATED FEBRUARY 19, 2025 IN CAUSE NO. 46097"
+      },
+      {
+        "id": "p91-1",
+        "page": 91,
+        "text": "I.U.R.C. NO. 20 ORIGINAL SHEET NO. 21.6 INDIANA MICHIGAN POWER COMPANY STATE OF INDIANA"
+      },
+      {
+        "id": "p91-2",
+        "page": 91,
+        "text": "TARIFF I.P. (Industrial Power)"
+      },
+      {
+        "id": "p91-3",
+        "page": 91,
+        "text": "(Cont’d from Sheet No. 21.5)"
+      },
+      {
+        "id": "p91-4",
+        "page": 91,
+        "text": "Minimum Charge."
+      },
+      {
+        "id": "p91-5",
+        "page": 91,
+        "text": "Large Load Customers are subject to a minimum monthly charge for each plant equal to the sum of: (a) the Monthly Service Charge; (b) the product of the Minimum Demand Charge and the Monthly Billing Demand; (c) the product of the Step 1 Embedded Capacity Charge and the Monthly Billing Demand; and (d) the sum of the product of each demand charge in all applicable demand related riders in effect at the time and the Monthly Billing Demand. The Step 1 Embedded Capacity Charge rate will be computed as follows: (Block 1 Energy Rate less Block 2 Energy Rate) multiplied by Block 1 Energy Hours less (Minimum Demand Charge less Demand Charge)."
+      },
+      {
+        "id": "p91-6",
+        "page": 91,
+        "text": "The Step 1 Embedded Capacity Charge under this tariff shall be as follows: Step 1 Embedded Capacity Charge Tariff Code Service Voltage ($/kW)"
+      },
+      {
+        "id": "p91-7",
+        "page": 91,
+        "text": "327 Secondary 13.289 322 Primary 12.427 323 Subtransmission 12.271 324 Transmission 10.959"
+      },
+      {
+        "id": "p91-8",
+        "page": 91,
+        "text": "(Cont’d to Sheet No. 21.7)"
+      },
+      {
+        "id": "p91-9",
+        "page": 91,
+        "text": "ISSUED BY EFFECTIVE FOR ELECTRIC SERVICE RENDERED STEVEN F. BAKER ON AND AFTER FEBRUARY 19, 2025 PRESIDENT FORT WAYNE, INDIANA ISSUED UNDER AUTHORITY OF THE INDIANA UTILITY REGULATORY COMMISSION DATED FEBRUARY 19, 2025 IN CAUSE NO. 46097"
+      },
+      {
+        "id": "p92-1",
+        "page": 92,
+        "text": "I.U.R.C. NO. 20 FIRST REVISED SHEET NO. 21.7 INDIANA MICHIGAN POWER COMPANY CANCELS ORIGINAL SHEET NO. 21.7 STATE OF INDIANA"
+      },
+      {
+        "id": "p92-2",
+        "page": 92,
+        "text": "TARIFF I.P. (Industrial Power)"
+      },
+      {
+        "id": "p92-3",
+        "page": 92,
+        "text": "(Cont’d from Sheet No. 21.6)"
+      },
+      {
+        "id": "p92-4",
+        "page": 92,
+        "text": "Collateral Requirements."
+      },
+      {
+        "id": "p92-5",
+        "page": 92,
+        "text": "In addition to the terms in Items 4 and 14 of the Company’s Terms and Conditions of Service, the Large Load Customer shall provide collateral to the Company (“Collateral Requirement”) based upon the creditworthiness of the Large Load Customer and as outlined below. The amount of collateral to be provided within 10 business days of contract signing is equal to twenty-four (24) multiplied by: (a) during the first year of the contract, the maximum expected monthly non-fuel bill; or (b) after the first year of the contract, the Large Load Customer’s previous maximum monthly non-fuel bill. The amount of collateral under the foregoing calculation will be recomputed annually, and the Large Load Customer shall have to provide within 10 business days of the request the recomputed amount if it is 10% or more greater than the current amount held. A Large Load Customer with a credit rating of at least A- from S&P and A3 from Moody’s and liquidity greater than ten times the Collateral Requirement shall be exempt from the Collateral Requirements. A Large Load Customer that does not have a credit rating from S&P and Moody’s but maintains liquidity greater than ten times the Collateral Requirement (evidenced by providing quarterly financial statements and certification that on the date financial statements are provided that the Large Load Customer’s liquidity meets the ten times threshold) shall be exempt from 50 percent of the Collateral Requirements not to exceed an exemption of more than $250 million. The Collateral Requirement must be provided in one or more of the following forms:"
+      },
+      {
+        "id": "p92-6",
+        "page": 92,
+        "text": "a. A guarantee from the ultimate parent or a corporate affiliate of the Large Load Customer for the full Collateral Requirement, so long as the guarantor has both (a) a credit rating of at least A- from S&P and A3 from Moody’s and (b) liquidity greater than ten times the Collateral Requirement; or"
+      },
+      {
+        "id": "p92-7",
+        "page": 92,
+        "text": "b. A standby irrevocable letter of credit (“Letter of Credit”) for the full Collateral Requirement. The Letter of Credit must be issued by a U.S. bank or the U.S. branch of a foreign bank, which is not affiliated with the Large Load Customer or its guarantor, with a Credit Rating of at least A- from S&P and A3 from Moody’s. Such security must be issued for a minimum term of 360 days. The Large Load Customer must cause the renewal or extension of the security for additional consecutive terms of 360 days or more no later than 30 days prior to each expiration date of the security. If the security is not renewed or extended as required herein, the Company will have the right to draw immediately upon the Letter of Credit and be entitled to hold the amounts so drawn as security. The Letter of Credit must be in a format acceptable to and approved by the Company; or"
+      },
+      {
+        "id": "p92-8",
+        "page": 92,
+        "text": "c. Cash for the full Collateral Requirement."
+      },
+      {
+        "id": "p92-9",
+        "page": 92,
+        "text": "ISSUED BY EFFECTIVE FOR ELECTRIC SERVICE RENDERED MARYAM S. BROWN ON AND AFTER JUNE 24, 2026 PRESIDENT FORT WAYNE, INDIANA ISSUED UNDER AUTHORITY OF THE INDIANA UTILITY REGULATORY COMMISSION DATED JUNE 24, 2026 IN 30-DAY FILING NO. 50910"
+      }
+    ]
+  },
+  "kentucky": {
+    "source": "https://psc.ky.gov/tariffs/Electric/Louisville%20Gas%20and%20Electric%20Company/Tariff.pdf",
+    "pdf_sha256": "6df78550d7496fab17db7a2684ccd59f0c6c58c7a476228218799a51e1321ac2",
+    "pages": [
+      33,
+      34,
+      35
+    ],
+    "clauses": [
+      {
+        "id": "p33-1",
+        "page": 33,
+        "text": "Louisville Gas and Electric Company P.S.C. Electric No. 14, First Revision of Original Sheet No. 26 Canceling P.S.C. Electric No. 14, Original Sheet No. 26 Standard Rate EHLF Extremely High Load Factor Service"
+      },
+      {
+        "id": "p33-2",
+        "page": 33,
+        "text": "APPLICABLE In all territory served. AVAILABILITY Available only for new Customers: 1) with a contract capacity greater than 50 MVA, and 2) an expected average monthly load factor above 85%. Company has the authority to aggregate accounts for the purpose of accurately evaluating the actual minimum capacity threshold of a customer or facility and require the customer(s) to take service under Rate EHLF when reasonable. Therefore, if Company determines a Customer is attempting to circumvent the availability of Rate EHLF by siting multiple electric consuming facilities that would, in aggregate, meet the availability criteria of Rate EHLF, Company will serve each such facility under the terms of Rate EHLF. The terms and conditions of service under this schedule shall apply upon a request for service by an eligible Customer but service to Customers under this schedule will not commence until the Company has sufficient capacity to meet the contractual load requirements. Customer’s initial contract term, load ramp, load ramp period, contract capacity, and other terms of service will be prescribed in the Electric Service Agreement executed between Company and Customer. All EHLF Electric Service Agreements will be filed with the Kentucky Public Service Commission. RATE Basic Service Charge per day: $63.55"
+      },
+      {
+        "id": "p33-3",
+        "page": 33,
+        "text": "Energy Charge per kWh: $0.03302 I"
+      },
+      {
+        "id": "p33-4",
+        "page": 33,
+        "text": "Maximum Load Charge per kVA: $19.98"
+      },
+      {
+        "id": "p33-5",
+        "page": 33,
+        "text": "Where: the monthly billing demand for the Maximum Load Charge is the greater of: 1. the maximum measured load in the current billing period, or 2. the highest measured load in the preceding eleven (11) monthly billing periods, or 3. 80% of the contract capacity based on the maximum load expected on the system or on facilities specified by Customer."
+      },
+      {
+        "id": "p33-6",
+        "page": 33,
+        "text": "ADJUSTMENT CLAUSES The bill amount computed at the charges specified above shall be increased or decreased in accordance with the following: Demand-Side Management Cost Recovery Mechanism Sheet No. 86 Fuel Adjustment Clause Sheet No. 85 Off-System Sales Adjustment Clause Sheet No. 88 Environmental Cost Recovery Surcharge Sheet No. 87 Retired Asset Recovery Sheet No. 89 Pilot Generation Recovery Sheet No. 83 Franchise Fee Sheet No. 91 School Tax Sheet No. 92"
+      },
+      {
+        "id": "p33-7",
+        "page": 33,
+        "text": "DATE OF ISSUE: August 28, 2026"
+      },
+      {
+        "id": "p33-8",
+        "page": 33,
+        "text": "DATE EFFECTIVE: With Service Rendered On and After September 1, 2026"
+      },
+      {
+        "id": "p33-9",
+        "page": 33,
+        "text": "ISSUED BY: /s/ Robert M. Conroy, Vice President State Regulation and Rates Louisville, Kentucky"
+      },
+      {
+        "id": "p33-10",
+        "page": 33,
+        "text": "Issued by Authority of an Order of the Public Service Commission in Case No. 2025-00341 dated August 18, 2026"
+      },
+      {
+        "id": "p34-1",
+        "page": 34,
+        "text": "Louisville Gas and Electric Company P.S.C. Electric No. 14, Original Sheet No. 26.1 Standard Rate EHLF N Extremely High Load Factor Service"
+      },
+      {
+        "id": "p34-2",
+        "page": 34,
+        "text": "DETERMINATION OF MAXIMUM LOAD The load will be measured and will be the average kVA demand delivered to Customer during the 15- minute period of maximum use each month. DUE DATE OF BILL Customer's payment will be due within sixteen (16) business days (no less than twenty-two (22) calendar days) from the date of the bill."
+      },
+      {
+        "id": "p34-3",
+        "page": 34,
+        "text": "LATE PAYMENT CHARGE If full payment is not received by the due date of the bill, a 1% late payment charge will be assessed on the current month’s charges."
+      },
+      {
+        "id": "p34-4",
+        "page": 34,
+        "text": "TERM OF CONTRACT Contracts under this rate schedule shall be made for an Initial Contract Term of not less than fifteen (15) years."
+      },
+      {
+        "id": "p34-5",
+        "page": 34,
+        "text": "Monthly billing will begin 30 days after the stated start date provided by the customer within the Electric Service Agreement whether or not electricity is being provided at that time."
+      },
+      {
+        "id": "p34-6",
+        "page": 34,
+        "text": "Either party shall give at least 60 months advance written notice to the other party of its intention to discontinue service under the terms of this rate schedule. Such notice shall not reduce the Initial Contract Term except as provided for in the Exit Fee provision."
+      },
+      {
+        "id": "p34-7",
+        "page": 34,
+        "text": "CHANGES TO CONTRACT CAPACITY Customer must provide Company 60 months advance written notice of a reduction of contract capacity after the first five (5) years of the Initial Contract Term, and such reduction of capacity will be subject to payment of a Capacity Reduction Fee and 60 months. The Capacity Reduction Fee shall be due and payable to the Company upon the effective date of the capacity reduction. The Capacity Reduction Fee shall be calculated as the nominal value of the remaining minimum non-fuel revenue change from the original contract capacity over the remaining term."
+      },
+      {
+        "id": "p34-8",
+        "page": 34,
+        "text": "TERMINATION OF CONTRACT If Customer provides the required 60 months advance notice of termination prior to expiration of the Initial Contract term, Customer will be subject to payment of an Exit Fee. The Exit Fee shall be due and payable to the Company upon the effective date of the contract termination. The Exit Fee shall be calculated as the nominal value of the remaining minimum non-fuel revenue over the remaining term."
+      },
+      {
+        "id": "p34-9",
+        "page": 34,
+        "text": "DATE OF ISSUE: March 6, 2026"
+      },
+      {
+        "id": "p34-10",
+        "page": 34,
+        "text": "DATE EFFECTIVE: With Service Rendered On and After February 16, 2026"
+      },
+      {
+        "id": "p34-11",
+        "page": 34,
+        "text": "ISSUED BY: /s/ Robert M. Conroy, Vice President State Regulation and Rates Louisville, Kentucky"
+      },
+      {
+        "id": "p34-12",
+        "page": 34,
+        "text": "Issued by Authority of an Order of the Public Service Commission in Case No. 2025-00114 dated February 16, 2026"
+      },
+      {
+        "id": "p35-1",
+        "page": 35,
+        "text": "Louisville Gas and Electric Company P.S.C. Electric No. 14, Original Sheet No. 26.2 Standard Rate EHLF N Extremely High Load Factor Service"
+      },
+      {
+        "id": "p35-2",
+        "page": 35,
+        "text": "COLLATERAL REQUIREMENTS Customer or its guarantor shall provide collateral in the form of cash or Letter of Credit equal to 24 months of the minimum billed amounts at the largest contract capacity value. If Customer or its guarantor has an S&P Credit Rating of at least A and a Moody’s Credit Rating of at least A2 with cash and cash equivalents on its audited balance sheet of at least 10 times the collateral requirement, Customer or its guarantor shall provide cash or a Letter of Credit equal to 12 months of the annual minimum billed amounts at the largest contract capacity value. The collateral requirement is due at the signing of the Electric Service Agreement. If Company becomes aware of an adverse change to Customer’s or its guarantor’s creditworthiness, Customer or its guarantor shall provide Company the increased collateral requirement due within three business days after written notice."
+      },
+      {
+        "id": "p35-3",
+        "page": 35,
+        "text": "“Credit Rating” is Customer’s or its guarantor’s senior unsecured long-term debt rating (not supported by third-party credit enhancements) assigned by S&P and Moody’s, or, if unavailable, Customer’s or its guarantor’s issuer credit rating assigned by S&P and Moody’s."
+      },
+      {
+        "id": "p35-4",
+        "page": 35,
+        "text": "“Letter of Credit” is an irrevocable, non-transferable, standby letter of credit issued by a Qualified Institution other than Customer or its guarantor or any affiliate of Customer or its guarantor in form and content reasonably acceptable to Company. All costs related to any Letter of Credit shall be borne by Customer."
+      },
+      {
+        "id": "p35-5",
+        "page": 35,
+        "text": "“Qualified Institution” shall mean a major U.S. commercial bank or foreign bank with a U.S. branch office having an asset base of at least $10 billion, with such bank having a credit rating of at least “A-” by S&P and “A3” by Moody’s."
+      },
+      {
+        "id": "p35-6",
+        "page": 35,
+        "text": "RENEWABLE ENERGY GOALS Upon Customer’s request, Company will work with Customer in good faith to reach any necessary agreements to reasonably accommodate Customer’s renewable energy goals. Such an agreement could also address Customer’s use of distributed energy resources such as demand-side management, energy efficiency, and battery storage. 1. 1. In considering supply-side resources, Company will not place any limitations on the size of the resource considered or brought forward by Customer. For example, solar resources of 10-20 MW may be considered. Any such agreements will also address any system upgrades or other items necessary to accommodate requested resources, including the appropriate cost allocation and recovery of the costs for such upgrades or other items. 2. Company will work with Customer to reach an agreement to determine cost recovery from Customer for the selected resources and any appropriate credit to Customer’s bill, including consideration of any related Renewable Energy Certificates. 3. 3. Any such agreement would include appropriate, circumstance-specific terms and conditions, including collateral requirements, negotiated by Company and Customer. 4. Company will submit all such agreements to the Kentucky Public Service Commission for review and approval."
+      },
+      {
+        "id": "p35-7",
+        "page": 35,
+        "text": "TERMS AND CONDITIONS Service will be furnished under Company's Terms and Conditions applicable hereto."
+      },
+      {
+        "id": "p35-8",
+        "page": 35,
+        "text": "DATE OF ISSUE: March 6, 2026"
+      },
+      {
+        "id": "p35-9",
+        "page": 35,
+        "text": "DATE EFFECTIVE: With Service Rendered On and After February 16, 2026"
+      },
+      {
+        "id": "p35-10",
+        "page": 35,
+        "text": "ISSUED BY: /s/ Robert M. Conroy, Vice President State Regulation and Rates Louisville, Kentucky"
+      },
+      {
+        "id": "p35-11",
+        "page": 35,
+        "text": "Issued by Authority of an Order of the Public Service Commission in Case No. 2025-00114 dated February 16, 2026"
+      }
+    ]
+  },
+  "missouri": {
+    "source": "https://efis.psc.mo.gov/Document/Display/866165",
+    "pdf_sha256": "a1473434cf7177b97cfa876064c45fc19840962504e18f3d06db281723c33f1f",
+    "pages": [
+      7,
+      8,
+      9,
+      10,
+      11,
+      12
+    ],
+    "clauses": [
+      {
+        "id": "p7-1",
+        "page": 7,
+        "text": "EVERGY MISSOURI WEST, INC. d/b/a EVERGY MISSOURI WEST P.S.C. MO. No. 1 Original Sheet No. 187 Canceling P.S.C. MO. No. Revised Sheet No. For Missouri Retail Service Area LARGE LOAD POWER SERVICE Schedule LLPS"
+      },
+      {
+        "id": "p7-2",
+        "page": 7,
+        "text": "AVAILABILITY Electric service is available under this rate schedule at points on the Company’s existing facilities."
+      },
+      {
+        "id": "p7-3",
+        "page": 7,
+        "text": "Schedule LLPS Customers shall receive service at either substation or transmission voltage levels. Where a Schedule LLPS Customer receives transmission level voltage the Customer will own, lease, or otherwise bear financial responsibility for construction and operation of the distribution substation."
+      },
+      {
+        "id": "p7-4",
+        "page": 7,
+        "text": "A facility served under Schedule LLPS shall generally mean a single point of interconnection, though the Company and Customer may use multiple meters if determined appropriate. The Company maintains full discretion to evaluate whether multiple meters or facilities may or may not be aggregated for purposes of Schedule LLPS eligibility, and in its sole reasonable discretion may require multiple meters or premises to be considered an aggregate load that shall take service under Schedule LLPS."
+      },
+      {
+        "id": "p7-5",
+        "page": 7,
+        "text": "APPLICABILITY Service under this schedule is required for,"
+      },
+      {
+        "id": "p7-6",
+        "page": 7,
+        "text": "1. Any new facility beginning service after the effective date of Schedule LLPS with a peak load forecast reasonably expected to be equal to or in excess of a monthly maximum demand of seventy-five megawatts (75 MW) at any time during the Term; or 2. Any existing customers, who expand such that, after March 9, 2026, have a monthly maximum demand that is reasonably expected to exceed their pre-existing demand by seventy-five megawatts (75 MW), then this rate shall be applicable to the expansion load."
+      },
+      {
+        "id": "p7-7",
+        "page": 7,
+        "text": "Alternatively, should customers qualify, service may be received under the Company’s Special High-Load Factor Market Rate, Schedule MKT. Any customer with a service agreement executed prior to the effective date of this tariff may elect to continue receiving service under their existing schedule or opt in to Schedule LLPS subject to the applicability to expansion load for existing customers as outlined in this section."
+      },
+      {
+        "id": "p7-8",
+        "page": 7,
+        "text": "For Customer facilities taking service under the Schedule LLPS Tariff due to expansion, the Company may install metering equipment necessary to measure the incremental load subject to the Schedule LLPS Tariff. The Company reserves the right to make the determination of whether such load will be separately metered or sub-metered. If the Company determines that the nature of the expansion is such that either separate metering or sub-metering is impractical or economically infeasible, the Company will determine, based on historical usage, what portion of the Customer's load in excess of the monthly baseline, if any, will be subject to the provisions of the Schedule LLPS Tariff and the Customer’s applicable LLPS Service Agreement."
+      },
+      {
+        "id": "p7-9",
+        "page": 7,
+        "text": "Customers locating in the state as a result of a state program established for attracting large capital investments in new facilities and operations by businesses engaged in advanced manufacturing, aerospace, distribution, logistics, and transportation, food and agriculture; or professional and technical services have the option to choose to receive service under this schedule or, upon reaching an agreement with the Company, to enter into a special contract with the Company for the provision of electric service that is approved by the Commission under its applicable standards or Company tariff."
+      },
+      {
+        "id": "p7-10",
+        "page": 7,
+        "text": "TERM Schedule LLPS Customers shall take service for a minimum term that includes up to five (5) years of an optional transitional load ramp period plus twelve (12) years. The Term shall commence on the date permanent service begins, or as set forth in the LLPS Service Agreement. During the transitional load ramp period, the Customer’s maximum load may be lower than seventy-five megawatts (75 MW). Specific details of the Customer’s Load Ramp may be addressed in the LLPS Service Agreement."
+      },
+      {
+        "id": "p7-11",
+        "page": 7,
+        "text": "Issued: February 5, 2026 Effective: March 9, 2026 Issued by: Darrin R. Ives, Senior Vice President 1200 Main, Kansas City, MO 64105"
+      },
+      {
+        "id": "p8-1",
+        "page": 8,
+        "text": "EVERGY MISSOURI WEST, INC. d/b/a EVERGY MISSOURI WEST P.S.C. MO. No. 1 Original Sheet No. 187 Canceling P.S.C. MO. No. Revised Sheet No. For Missouri Retail Service Area LARGE LOAD POWER SERVICE Schedule LLPS"
+      },
+      {
+        "id": "p8-2",
+        "page": 8,
+        "text": "Unless otherwise mutually agreed in the LLPS Service Agreement, the LLPS Service Agreement will automatically extend for periods of five years (“Extension Term”) at the end of the Term or any Extension Term, unless either party to the LLPS Service Agreement provides at least thirty-six (36) months’ written notice to the other party prior to the end of the Term or any Extension Term of its intent not to renew the LLPS Service Agreement."
+      },
+      {
+        "id": "p8-3",
+        "page": 8,
+        "text": "A Customer providing notice of non-extension will remain subject to the Exit Fee and Early Termination Fee based upon the remainder of the Term or Extension Term to the extent applicable under the Customer’s LLPS Service Agreement."
+      },
+      {
+        "id": "p8-4",
+        "page": 8,
+        "text": "Service shall remain in effect throughout the Term and any Extension Term unless cancelled, modified, or terminated in writing and pursuant to the terms of Schedule LLPS or the LLPS Service Agreement, or the Customer changes to another applicable Company rate schedule pursuant to the terms of Schedule LLPS."
+      },
+      {
+        "id": "p8-5",
+        "page": 8,
+        "text": "RATE"
+      },
+      {
+        "id": "p8-6",
+        "page": 8,
+        "text": "A. CUSTOMER CHARGE (per month): Summer Season Winter Season $675.00 $675.00"
+      },
+      {
+        "id": "p8-7",
+        "page": 8,
+        "text": "B. GRID CHARGE Summer Season Winter Season Per kW of Grid Demand per month-Substation $4.811 $4.811 Per kW of Grid Demand per month-Trans. $4.750 $4.750"
+      },
+      {
+        "id": "p8-8",
+        "page": 8,
+        "text": "C. DEMAND CHARGE: Per kW of Billing Demand per month Summer Season Winter Season All kW $17.074 $15.074"
+      },
+      {
+        "id": "p8-9",
+        "page": 8,
+        "text": "D. ENERGY CHARGE: Summer Season Winter Season All kWh: $0.02881 per kWh $0.02881 per kWh"
+      },
+      {
+        "id": "p8-10",
+        "page": 8,
+        "text": "DETERMINATION OF DEMANDS Demand shall be determined by demand instruments or, at the Company's option, by demand tests."
+      },
+      {
+        "id": "p8-11",
+        "page": 8,
+        "text": "Monthly Maximum Demand - The Monthly Maximum Demand is defined as the highest demand indicated in any 15-minute interval during the month on all meters."
+      },
+      {
+        "id": "p8-12",
+        "page": 8,
+        "text": "Grid Demand - Grid Demand shall be equal to the highest Monthly Maximum Demand occurring in the last twelve (12) months including the current month."
+      },
+      {
+        "id": "p8-13",
+        "page": 8,
+        "text": "Minimum Demand - Minimum Demand shall be 80% of the annual Contract Capacity."
+      },
+      {
+        "id": "p8-14",
+        "page": 8,
+        "text": "Billing Demand - Billing Demand shall be the higher of: (a) the Monthly Maximum Demand in the current month or (b) the Minimum Demand."
+      },
+      {
+        "id": "p8-15",
+        "page": 8,
+        "text": "INTERIM CAPACITY If the Company determines that the Customer’s load cannot be served by the Company’s existing system capabilities, the Company may enter into specific market contract agreements to provide the necessary capacity requirements of the Customer until sufficient system capacity may be supplied by the Company. The Customer and the Company must mutually agree on the terms for the Interim Capacity procured by the Company pursuant to an Interim Capacity Agreement. The Customer shall be subject to an additional demand charge (the “Interim Capacity Adjustment”) calculated according to the terms of an Interim Capacity Agreement, with Customer responsible for the full costs thereof and the terms of the Customer’s Interim Capacity Agreement."
+      },
+      {
+        "id": "p8-16",
+        "page": 8,
+        "text": "Issued: February 5, 2026 Effective: March 9, 2026 Issued by: Darrin R. Ives, Senior Vice President 1200 Main, Kansas City, MO 64105"
+      },
+      {
+        "id": "p9-1",
+        "page": 9,
+        "text": "EVERGY MISSOURI WEST, INC. d/b/a EVERGY MISSOURI WEST P.S.C. MO. No. 1 Original Sheet No. 188 Canceling P.S.C. MO. No. Revised Sheet No. For Missouri Retail Service Area LARGE LOAD POWER SERVICE Schedule LLPS"
+      },
+      {
+        "id": "p9-2",
+        "page": 9,
+        "text": "REACTIVE DEMAND ADJUSTMENT Company shall determine the customer’s monthly maximum 15-minute reactive demand in kilovars. In each month a charge of $0.46 per month shall be made for each kilovar by which such maximum reactive demand is greater than fifty percent (50%) of the customer’s Monthly Maximum Demand (kW) in that month. The maximum reactive demand in kilovars shall be computed similarly to the Monthly Maximum Demand as defined in the Determination of Demands section."
+      },
+      {
+        "id": "p9-3",
+        "page": 9,
+        "text": "CONTRACT CAPACITY The LLPS Service Agreement will include a Contract Capacity schedule specifying the Customer’s forecasted annual steady-state peak load requirement for the post-load ramp period of the Term. The Contract Capacity schedule will specify the peak load requirement during the Load Ramp, if any."
+      },
+      {
+        "id": "p9-4",
+        "page": 9,
+        "text": "Unless otherwise agreed by the parties, the Contract Capacity during any Extension Term shall be the same as the steady-state Contract Capacity for the last year of the Term."
+      },
+      {
+        "id": "p9-5",
+        "page": 9,
+        "text": "A Customer taking service under Schedule LLPS may request to reduce the Contract Capacity during the Term or any Extension Term, with the effective date of any such reduction occurring at any time after the first five (5) years of the term by up to twenty-five megawatts (25 MW) or ten (10) percent of the Contract Capacity (whichever figure is lower on a MW basis) (“Permissible Capacity Reduction”), in total, without charge for such reduction. To do so, the Customer must provide the Company with written notice prior to the beginning of the year for which the reduction is sought."
+      },
+      {
+        "id": "p9-6",
+        "page": 9,
+        "text": "For Permissible Capacity Reductions of twenty-five megawatts (25 MW) or less, the Customer must provide at least twenty-four (24)-months’ prior notice. In addition, the Customer may request to reduce its Contract Capacity beyond the Permissible Capacity Reduction, with the effective date of any such reduction occurring at any time after the first five (5) years of the term by giving the Company at least thirty-six (36) months’ written notice prior to the beginning of the year for which the reduction is sought, subject to payment of a Capacity Reduction Fee."
+      },
+      {
+        "id": "p9-7",
+        "page": 9,
+        "text": "The Capacity Reduction Fee shall be calculated as the difference between (a) the nominal value of the remaining Minimum Monthly Bill using the Contract Capacity specified in the Customer’s LLPS Service Agreement, minus the Permissible Capacity Reduction, times the number of months remaining in the Term or Extension Term, or for twelve (12) months, whichever is greater, and (b) the nominal value of the remaining Minimum Monthly Bill following the reduction in capacity, times the number of months remaining in the Term or Extension Term, or for twelve (12) months, whichever is greater."
+      },
+      {
+        "id": "p9-8",
+        "page": 9,
+        "text": "The Company will use reasonable efforts to mitigate the Capacity Reduction Fee amount owed by the Customer. The Company shall invoice the Customer no earlier than ninety (90) days prior to the date the Customer has indicated the capacity reduction will occur for any unmitigated amounts of the Capacity Reduction Fee based on the calculation described above. The Customer shall pay the Capacity Reduction Fee within thirty (30) days of the date it receives an invoice from the Company for the fee."
+      },
+      {
+        "id": "p9-9",
+        "page": 9,
+        "text": "To the extent the Customer seeks to reduce its Contract Capacity on less notice, and the Company can reasonably reassign Contract Capacity, the Company in its sole reasonable discretion may agree to a variance from these provisions. Any notice to reduce capacity is irrevocable once given by the Customer unless the Company in its sole reasonable discretion determines that it can accommodate a revocation of such notice. Any capacity reduction is permanent for the Term and any Extension Term, and any request by the customer to reinstate such capacity will be subject to following the terms of Section 2.05 of the General Rules and Regulations."
+      },
+      {
+        "id": "p9-10",
+        "page": 9,
+        "text": "Issued: February 5, 2026 Effective: March 9, 2026 Issued by: Darrin R. Ives, Senior Vice President 1200 Main, Kansas City, MO 64105"
+      },
+      {
+        "id": "p10-1",
+        "page": 10,
+        "text": "EVERGY MISSOURI WEST, INC. d/b/a EVERGY MISSOURI WEST P.S.C. MO. No. 1 Original Sheet No. 189 Canceling P.S.C. MO. No. Revised Sheet No. For Missouri Retail Service Area LARGE LOAD POWER SERVICE Schedule LLPS"
+      },
+      {
+        "id": "p10-2",
+        "page": 10,
+        "text": "MINIMUM MONTHLY BILL Customers taking service under Schedule LLPS shall be subject to a Minimum Monthly Bill that includes and is the sum of each of the following charges: 1. Demand Charge; 2. Customer Charge; 3. Grid Charge; 4. Reactive Demand Adjustment; 5. Other Demand-Based Riders approved by the Commission in the future; and, 6. Cost Stabilization Rider."
+      },
+      {
+        "id": "p10-3",
+        "page": 10,
+        "text": "The Customer’s Minimum Demand shall be used to determine these charges."
+      },
+      {
+        "id": "p10-4",
+        "page": 10,
+        "text": "SUMMER AND WINTER SEASONS For determination of seasonal periods, the four (4) summer months shall be defined as the four (4) calendar months of June through September. The eight (8) winter months shall be defined as the eight (8) calendar months of October through May. Customer billing periods shall align with calendar months. In the event that a rate or rider rate changes within a calendar month, Customer charges and demand-based rates will be prorated based on the number of days of the month subject to each rate, and energy rates will be calculated based on actual usage under each applicable rates."
+      },
+      {
+        "id": "p10-5",
+        "page": 10,
+        "text": "TERMINATION OR CHANGE OF SCHEDULE In order to terminate or change rate schedules before the end of the Term or any Extension Term, the Customer must provide written notice thirty-six (36) months prior to the requested date of termination or schedule change. In such circumstance, the Customer will be subject to an Exit Fee equal to the nominal value of the Minimum Monthly Bill times the number of months remaining in the Term or Extension Term, or for twelve (12) months, whichever is greater (the “Exit Fee”). An additional fee shall apply if the Customer seeks to terminate with less than thirty-six (36)-months’ notice (the “Early Termination Fee”). In such case, the Early Termination Fee shall be equal to the Exit Fee plus two (2) times the nominal value of the Minimum Monthly Bill times the number months less than the thirty-six (36)-months’ notice required for termination."
+      },
+      {
+        "id": "p10-6",
+        "page": 10,
+        "text": "The Company will use reasonable efforts to mitigate the Exit Fee amount owed by the Customer. The Company shall invoice the Customer no earlier than ninety (90) days prior to the date the Customer has indicated the termination will occur for any unmitigated costs of the Exit Fee and Early Termination Fee based on the calculation described above. The Exit Fee and Early Termination Fee (if applicable) shall be due in full within thirty (30) days of the date it receives an invoice from the Company for such fees."
+      },
+      {
+        "id": "p10-7",
+        "page": 10,
+        "text": "If the Customer seeks to change to another rate schedule for which it qualifies, such change will require prior approval from the Company, in its sole reasonable discretion. In the event that the Company approves Customer’s change to another rate schedule, the Company, in its sole reasonable discretion, may waive the thirty-six (36) months’ notice requirement, the Exit Fee, and the Early Termination Fee (if applicable) if the Company reasonably determines that such costs are fully covered by the Customer under the new rate schedule and not borne by other Customers."
+      },
+      {
+        "id": "p10-8",
+        "page": 10,
+        "text": "CUSTOMER CREDITWORTHINESS The Schedule LLPS Customer, or the entity who owns the facility where the Customer takes service and assumes all financial obligations associated with the facility under Schedule LLPS and the LLPS Service Agreement, or an entity who otherwise assumes all financial obligations associated with the facility under Schedule LLPS and the LLPS Service Agreement, must be reasonably creditworthy as determined in the Company’s sole reasonable discretion. As such, the Company retains discretion to evaluate the creditworthiness and credit support of the entity who assumes all contractual obligations under Schedule LLPS and the LLPS Service Agreement, and to require reasonable assurances if necessary to address Customer creditworthiness."
+      },
+      {
+        "id": "p10-9",
+        "page": 10,
+        "text": "Issued: February 5, 2026 Effective: March 9, 2026 Issued by: Darrin R. Ives, Senior Vice President 1200 Main, Kansas City, MO 64105"
+      },
+      {
+        "id": "p11-1",
+        "page": 11,
+        "text": "EVERGY MISSOURI WEST, INC. d/b/a EVERGY MISSOURI WEST P.S.C. MO. No. 1 Original Sheet No. 190 Canceling P.S.C. MO. No. Revised Sheet No. For Missouri Retail Service Area LARGE LOAD POWER SERVICE Schedule LLPS"
+      },
+      {
+        "id": "p11-2",
+        "page": 11,
+        "text": "COLLATERAL REQUIREMENTS The Company will require Schedule LLPS Customers to provide collateral in an amount equal to two (2) years of Minimum Monthly Bills, as calculated by the Company (the “Collateral Requirement”)."
+      },
+      {
+        "id": "p11-3",
+        "page": 11,
+        "text": "A Customer together with a guarantor, which can include its ultimate parent, corporate affiliate, a tenant, or any other entity with a financial interest in the Customer (“Guarantor”) that guarantees the Collateral Requirement under Schedule LLPS and the LLPS Service Agreement (i) has a credit rating of at least A- from Standard & Poor’s (“S&P”) and A3 from Moody’s, (ii) and if rated A- or A3 has not been placed on credit watch by either such rating agency if either the Customer’s credit rating by such agency is equal (and not greater to) to the foregoing rating, and (iii) has liquidity greater than ten (10) times the collateral requirement as of the end of applicable period (and which must be shown by providing quarterly financial statements and a chief financial officer or a third-party certified public accountant certification accompanying such financial statements, no later than forty-five (45) days after the end of the period) (collectively, “60% Eligibility Requirements”) will be exempt from sixty (60) percent of the Collateral Requirement, with the sixty (60) percent discount not to exceed $175 million."
+      },
+      {
+        "id": "p11-4",
+        "page": 11,
+        "text": "A Customer that does not have an A- credit rating from S&P and A3 rating from Moody’s, but (together with a Guarantor that guarantees the Collateral Requirement under Schedule LLPS and the LLPS Service Agreement) (i) has at least a BBB+ credit rating from S&P and Baa1 credit rating from Moody’s, (ii) has not been placed on credit watch by either such rating agency if either the Customer’s credit rating by such agency is equal (and not greater to) to the foregoing rating, and (iii) has liquidity greater than ten (10) times the Collateral Requirement as of the end of the applicable quarter (as determined in the Company’s reasonable discretion, and which must be shown by providing quarterly financial statements and a chief financial officer or a third-party certified public accountant certification accompanying such financial statements, no later than forty-five (45) days after the end of the quarter) (collectively, “50% Eligibility Requirements”) will be exempt from fifty (50) percent of the Collateral Requirement, with the fifty (50) percent discount not to exceed $150 million."
+      },
+      {
+        "id": "p11-5",
+        "page": 11,
+        "text": "A Customer that does not have an A- credit rating from S&P and A3 rating from Moody’s, but (together with a Guarantor that guarantees the Collateral Requirement under Schedule LLPS and the LLPS Service Agreement) (i) has at least a BBB- credit rating from S&P and Baa3 credit rating from Moody’s, (ii) has not been placed on credit watch by either such rating agency if either the Customer’s credit rating by such agency is equal (and not greater to) to the foregoing rating, and (iii) has liquidity greater than ten (10) times the Collateral Requirement as of the end of the applicable quarter (as determined in the Company’s reasonable discretion, and which must be shown by providing quarterly financial statements and a chief financial officer or a third-party certified public accountant certification accompanying such financial statements, no later than forty-five (45) days after the end of the quarter) (collectively, “40% Eligibility Requirements”) will be exempt from forty (40) percent of the Collateral Requirement, with the forty (40) percent discount not to exceed $125 million."
+      },
+      {
+        "id": "p11-6",
+        "page": 11,
+        "text": "A Customer that does not have an A- credit rating from S&P and A3 rating from Moody’s, but (together with a Guarantor that guarantees the Collateral Requirement under Schedule LLPS and the LLPS Service Agreement) either (i) has at least a BBB- credit rating from S&P and Baa3 credit rating from Moody’s, and has not been placed on credit watch by either such rating agency if either the Customer’s credit rating by such agency is equal (and not greater to) to the foregoing rating, or (ii) has liquidity greater than ten (10) times the Collateral Requirement as of the end of the applicable quarter (as determined in the Company’s reasonable discretion, and which must be shown by providing quarterly financial statements and a chief financial officer or a third-party certified public accountant certification accompanying such financial statements, no later than forty-five (45) days after the end of the quarter) (collectively, “25% Eligibility Requirements”) will be exempt from twenty-five (25) percent of the Collateral Requirement, with the twenty-five (25) percent discount not to exceed $75 million."
+      },
+      {
+        "id": "p11-7",
+        "page": 11,
+        "text": "The 60% Eligibility Requirements, the 50% Eligibility Requirements, the 40% Eligibility Requirements, and the 25% Eligibility Requirements are collectively referred to as the “Discount Eligibility Requirements.”"
+      },
+      {
+        "id": "p11-8",
+        "page": 11,
+        "text": "The Collateral Requirement must be provided in one or more of the following forms: Issued: February 5, 2026 Effective: March 9, 2026 Issued by: Darrin R. Ives, Senior Vice President 1200 Main, Kansas City, MO 64105"
+      },
+      {
+        "id": "p12-1",
+        "page": 12,
+        "text": "EVERGY MISSOURI WEST, INC. d/b/a EVERGY MISSOURI WEST P.S.C. MO. No. 1 Original Sheet No. 191 Canceling P.S.C. MO. No. Revised Sheet No. For Missouri Retail Service Area LARGE LOAD POWER SERVICE Schedule LLPS"
+      },
+      {
+        "id": "p12-2",
+        "page": 12,
+        "text": "1. A guarantee from the Customer’s Guarantor for the applicable Collateral Requirement, so long as the Guarantor meets the applicable Discount Eligibility Requirement, provided that the dollar amount of the Collateral Requirement that may be provided under the guarantee is subject to credit review by the Company. The guarantee must be in a format acceptable to and approved by the Company, and must include (i) if the Guarantor’s creditworthiness is considered for determining the Discount Eligibility Requirements, a commitment from the Guarantor to pay the Collateral Requirement if the Customer fails to make such payments (without a dollar limit), and (ii) a provision that automatically increases the dollar amount of collateral covered by the guarantee if either the Customer or Guarantor no longer satisfies the applicable Discount Eligibility Requirement; or,"
+      },
+      {
+        "id": "p12-3",
+        "page": 12,
+        "text": "2. A standby irrevocable Letter of Credit (“Letter of Credit”) for the applicable Collateral Requirement. The Letter of Credit must be issued by a U.S. bank or the U.S. branch of a foreign bank, which is not affiliated with the Schedule LLPS Customer or its Guarantor, with a credit rating of at least A- from S&P and A3 from Moody’s and a minimum of $2 billion in assets. Such security must be issued for a minimum term of three hundred sixty (360) days. The Customer must cause the renewal or extension of the security for additional consecutive terms of three hundred sixty (360) days or more, no later than thirty (30) days prior to each expiration date of the security. If the Customer no longer satisfies the applicable Discount Eligibility Requirement, it must increase the amount covered by the Letter of Credit within ten (10) days. If the security is not renewed, extended, or increased as required herein, the Company will have the right to draw immediately upon the Letter of Credit and/or demand cash collateral in the amount of the required increase and be entitled to hold the amounts so drawn or received as security until the Customer has either (i) come back into compliance with the requirements for use of a Letter of Credit or, (ii) if required by the Company, has provided an alternative form of collateral consistent with Schedule LLPS. The Letter of Credit must be in a format acceptable to and approved by the Company; or,"
+      },
+      {
+        "id": "p12-4",
+        "page": 12,
+        "text": "3. A cash deposit for the applicable Collateral Requirement."
+      },
+      {
+        "id": "p12-5",
+        "page": 12,
+        "text": "The Collateral Requirement must be provided at the time of executing the LLPS Service Agreement."
+      },
+      {
+        "id": "p12-6",
+        "page": 12,
+        "text": "Any collateral provided to satisfy the Collateral Requirement shall not accrue interest while held by the Company."
+      },
+      {
+        "id": "p12-7",
+        "page": 12,
+        "text": "The Company will, in its sole reasonable discretion, after the Customer has achieved their peak load and has been operating above seventy-five megawatts (75 MWs) for at least three (3) years, annually consider reducing the Schedule LLPS Customer’s collateral obligation over the course of its contract period, on a schedule generally corresponding to the reduction of risk to the Company and its Customers. The Company will consider the customer’s performance criteria, which includes, but is not limited to the customer’s: (i) financial condition, (ii) load performance, (iii) payment history (including timeliness and amounts paid), (iv) credit rating, and (v) any default history."
+      },
+      {
+        "id": "p12-8",
+        "page": 12,
+        "text": "The amount of the Collateral Requirement under the foregoing calculation will be recomputed quarterly based upon the Customer’s rolling twenty-four (24)-month load forecast as of the first date of the next quarter, and the Customer shall provide the recomputed amount if greater than the current amount held. A Customer must notify the Company within ten (10) business days if it no longer meets the applicable Discount Eligibility Requirements, including if the Customer has been placed on credit watch, if applicable to such eligibility."
+      },
+      {
+        "id": "p12-9",
+        "page": 12,
+        "text": "In case of an uncured breach by the Customer of the LLPS Service Agreement, an uncured breach of the Guarantor under the parent guaranty, or any notice of termination or refusal to continue the Letter of Credit by the issuing bank, the Company may draw on the applicable collateral, as further set forth in the LLPS Service Agreement."
+      },
+      {
+        "id": "p12-10",
+        "page": 12,
+        "text": "If, at any time after Customer’s initial delivery of the collateral, the Customer fails to comply with the Collateral Requirement, the Company may thereafter pursue any and all rights and remedies at law or in equity, and may take any other action consistent with the LLPS Service Agreement, Schedule LLPS, and the Company’s General Rules and Regulations, including but not limited to suspension or curtailment of service. Issued: February 5, 2026 Effective: March 9, 2026 Issued by: Darrin R. Ives, Senior Vice President 1200 Main, Kansas City, MO 64105"
+      }
+    ]
+  }
+}
