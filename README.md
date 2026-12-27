@@ -22,7 +22,7 @@ The primary model uses **synthetic control**: fit a weighted average of other PJ
 
 - **See the shape of the result:** [Local figure gallery source](results/index.html) · [Placebo figure](results/figures/synthetic_control_placebos.png)
 - **Trace the numbers:** [Main estimates](results/tables/synthetic_control_estimate.csv) · [Donor sensitivity](results/tables/synthetic_control_leave_one_out.csv) · [Claim-to-source ledger](findings_ledger.csv) · [Audit](AUDIT.md)
-- **Separate planning tool:** [Tariff Exposure Lab](https://github.com/davidgold00/datacenter-power-prices/tree/tariff-exposure-lab/tariff-lab) compares filed minimum charges and collateral under illustrative load scenarios. It does not change the historical analysis or estimate household savings.
+- **Separate planning tool:** [Tariff Exposure Lab](https://github.com/davidgold00/datacenter-power-prices/tree/tariff-exposure-lab/tariff-lab) compares filed minimum charges and collateral under illustrative load scenarios. It does not change the historical analysis or estimate household savings. A separate [tariff source-review draft](https://github.com/davidgold00/datacenter-power-prices/pull/1) adds source-linked clause review and a deterministic scenario calculator for actual Indiana, Kentucky and Missouri tariff filings. Human approval is required before calculation. A small local CPU-model feasibility run returned no valid packets in three attempts; the planned extraction improvement and reviewer-time gates are not demonstrated. This is research-only and does not replace the calculator or historical study.
 
 ## Read the published results or rerun the analysis
 
